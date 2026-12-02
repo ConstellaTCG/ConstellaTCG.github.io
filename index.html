@@ -597,7 +597,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rc.noart .zd-void { display: block; }
 .zd-wm { position: absolute; left: 0; right: 0; top: 24cqw; text-align: center; font: 400 54cqw/1 var(--font-name); color: rgba(255, 233, 166, .13); letter-spacing: .02em; }
 .zd-const { position: absolute; z-index: 3; left: 9cqw; right: 9cqw; top: 17cqw; width: 82cqw; height: 82cqw; overflow: visible; pointer-events: none; }
-.rc.zod .rc-in { isolation: isolate; contain: paint; transform: translateZ(0); }
+.rc.zod .rc-in { isolation: isolate; }
 .zd-const line { stroke: rgba(255, 238, 190, .78); stroke-width: .42; stroke-linecap: round; stroke-dasharray: 80; stroke-dashoffset: 80; animation: zdline 1.8s ease-out forwards; animation-delay: calc(var(--i) * .13s + .2s); }
 .zd-const circle { fill: #FFF8E0; }
 .zd-const circle.hl { fill: rgba(255, 214, 120, .22); }
@@ -1060,7 +1060,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .cfp.c2 { background: #4F5FB5; }
 .duel .cfp.c3 { background: #C9763B; border-radius: 50%; width: 9px; height: 9px; }
 @keyframes endconf { 0% { transform: translate3d(0, -4vh, 0) rotate(0); opacity: 0; } 8% { opacity: .9; } 100% { transform: translate3d(24px, 108dvh, 0) rotate(560deg); opacity: .9; } }
-.duel .end-c { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 3.2dvh) 20px max(16px, env(safe-area-inset-bottom, 0px)); text-align: center; }
+.duel .end-c { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 3.2dvh) 20px max(16px, env(safe-area-inset-bottom, 0px)); text-align: center; }
 .duel .end-who { margin: 0; padding: 4px 16px; border-radius: 999px; background: rgba(31, 42, 92, .1); font: 600 13px var(--font-display); letter-spacing: .06em; animation: fade .5s both; }
 .duel .end-c > h2 { margin: 4px 0 8px; font: 800 clamp(44px, 13.5vw, 62px)/1 var(--font-display); letter-spacing: -.01em; color: #1F2A5C; }
 .duel .end-c > h2 span { display: inline-block; padding: 0 6px 6px; background: linear-gradient(#E3A93B, #E3A93B) 50% 100% / 100% 5px no-repeat; animation: endin .7s cubic-bezier(.2, 1.4, .4, 1) both .1s; }
@@ -1069,7 +1069,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 @keyframes endin { from { transform: scale(.55); opacity: 0; } }
 .duel .end-stage { position: relative; flex: none; display: grid; place-items: center; padding: 6px 0 4px; }
 .duel .end-stage::before { content: ""; position: absolute; width: 130%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(255, 244, 205, .0) 62%); pointer-events: none; }
-.duel .end-card { position: relative; flex: none; width: min(56vw, 250px, calc((100dvh - 500px) * 5 / 7)); min-width: 150px; aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 8px; box-shadow: 0 18px 28px -10px rgba(50, 30, 90, .55), 0 2px 0 rgba(255, 255, 255, .6) inset; animation: deal .6s cubic-bezier(.2, .9, .3, 1.2) backwards .2s, endbob 5s ease-in-out 1s infinite; overflow: hidden; }
+.duel .end-card { position: relative; flex: none; width: min(56vw, 250px, calc((100dvh - 600px) * 5 / 7)); min-width: 110px; aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 8px; box-shadow: 0 18px 28px -10px rgba(50, 30, 90, .55), 0 2px 0 rgba(255, 255, 255, .6) inset; animation: deal .6s cubic-bezier(.2, .9, .3, 1.2) backwards .2s, endbob 5s ease-in-out 1s infinite; overflow: hidden; }
 @keyframes endbob { 50% { transform: translateY(-5px) rotate(.6deg); } }
 .duel .du-end.lose .end-card { filter: saturate(.75); }
 .duel .end-shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%); translate: -120% 0; animation: endshine 1.3s ease-out .9s both; pointer-events: none; }
@@ -1095,7 +1095,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .xp-t span { font-size: 12px; }
 .duel .xp-bar { margin-top: 6px; height: 8px; border-radius: 6px; background: rgba(122, 76, 12, .18); overflow: hidden; }
 .duel .xp-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#F2C265, #E3A93B); transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
-.duel .end-b { margin-top: auto; padding-top: 14px; display: grid; gap: 10px; width: min(100%, 340px); }
+.duel .end-b { margin-top: auto; padding-top: 14px; padding-bottom: 4px; display: grid; gap: 10px; width: min(100%, 340px); }
 .duel .end-b .cta { width: 100%; }
 .duel .end-b .cta.ghost { background: #fff; color: #1F2A5C; box-shadow: 0 5px 10px rgba(110, 80, 30, .15); }
 @media (max-width: 380px) {
@@ -1147,6 +1147,13 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .du-peek .pk-e { display: flex; gap: 2px; }
 .duel .du-peek .pk-e svg, .duel .du-peek .pk-e img { width: 18px; height: 18px; }
 .duel .du-peek .pk-list b { font: 700 14px var(--font-display); color: #6E6A58; }
+
+/* en combat (aperçu agrandi, victoire) : pas de calques animés sur les cartes Mythique et Constellation */
+.duel .rc .fx-drift, .duel .rc::before, .duel .rc::after { display: none !important; }
+.duel .rc *, .duel .rc { will-change: auto !important; }
+.duel .rc .zd-const line { animation: none; stroke-dashoffset: 0; }
+.duel .rc .zd-const g { animation: none; }
+.duel .rc .zd-art img { transition: none; transform: scale(1.05); }
 
 [data-e="all"] { --el: #C4B5FF; --ed: #5B43C9; --ea: #FFD98A; --ei1: #241A7A; --ei2: #0B0826; --ev: #7C5CFF; }
 /* Common, uncommon and rare: no screen-blend wash over the art (it looked like a white veil). A soft coloured edge glow instead. */
