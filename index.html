@@ -1848,6 +1848,18 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .mod-l b { display: block; color: #fff; font: 700 15px var(--font-display); overflow-wrap: anywhere; }
 .mod-l small { color: rgba(255,255,255,.65); font-size: 12px; }
 .mod-l .cta { width: auto; padding: 8px 12px; font-size: 13px; }
+.mod-sh { gap: 12px; }
+.mod-h { margin: 6px 0 0; color: #F6E2A8; font: 800 15px var(--font-display); }
+.mod-find { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+.mod-find .cta { width: auto; }
+.mod-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.07); }
+.mod-card > b { color: #fff; font: 800 17px var(--font-display); }
+.mod-card > small { color: rgba(255,255,255,.7); }
+.mod-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mod-acts .cta { width: 100%; font-size: 13px; padding: 10px 8px; }
+.mod-acts .cta:first-child { grid-column: 1 / -1; }
+.mod-note { margin: 0; color: rgba(255,255,255,.6); font-size: 12px; }
+.ban-why { padding: 10px 12px; border-radius: 12px; background: rgba(255,180,171,.12); color: #FFD3CD !important; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -6626,7 +6638,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ach: cnt(m.ach, 20),
         ctr: { dq: num(ct.dq, 0, 0, 1e6), ko: num(ct.ko, 0, 0, 1e6), evo: num(ct.evo, 0, 0, 1e6), gard: num(ct.gard, 0, 0, 1e6) },
         welcome: m.welcome ? 1 : 0, offer: { t0: num(of.t0, 0, 0, 1e15), bought: of.bought ? 1 : 0 },
-        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999),
+        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999), sban: num(m.sban, -1, -1, 1e15), sseen: num(m.sseen, 0, 0, 99), sreason: str(m.sreason).slice(0, 120),
         tu: { s: num(tu.s, 0, 0, 20), o: num(tu.o, 0, 0, 1e9), q: num(tu.q, 0, 0, 1e6), end: m.tu ? (tu.end ? 1 : 0) : (m.welcome ? 1 : 0), rw: tu.rw ? 1 : 0, np: tu.np ? 1 : 0, seen: tu.seen ? 1 : 0, hi: (tu.hi || tu.s > 0 || !m.tu) ? 1 : 0, c: tu.c ? 1 : (m.tu ? 0 : (m.welcome ? 1 : 0)) }
       };
     }
@@ -6652,7 +6664,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
     }
     return {
-      cguGate: cguGate,
+      cguGate: cguGate, popup: popup,
       avKey: avKey,
       ev: function (k, n) { try { ev(k, n); } catch (e) {} }, fightEnd: function (o) { try { fightEnd(o); } catch (e) {} },
       render: render, claimEverything: claimEverything, renderHome: renderHome, renderProfile: renderProfile, name: pfName, checkName: cleanName, badName: nameBad, paint: paint, boot: boot, reset: reset, sanitize: sanitize,
@@ -6845,7 +6857,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       requestAnimationFrame(frame);
       if (!root && T() && (!T().end || !T().c) && !OFF && S.m.welcome) build();
       if (!root) return;
-      if (document.getElementById("splash") || document.getElementById("cguGate")) { engaged = false; root.classList.remove("on"); return; }
+      if (document.getElementById("splash") || document.getElementById("cguGate") || document.getElementById("banGate")) { engaged = false; root.classList.remove("on"); return; }
       var st = null;
       if (now - lastLogic > 90) { lastLogic = now; st = logic(); root.__st = st; } else st = root.__st;
       if (!st) { engaged = false; root.classList.remove("on"); return; }
@@ -6887,7 +6899,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (!engaged || !root || !root.classList.contains("on")) return;
       var t = e.target, st = root.__st, tg = root.__tg;
       if (!st || !tg || !(t instanceof Element)) return;
-      if (document.getElementById("splash") || document.getElementById("cguGate") || t.closest(".tu,.lv-bg,.ms-bg,.tu-say,.splash,.pv-inv,.cgu-gate")) return;
+      if (document.getElementById("splash") || document.getElementById("cguGate") || document.getElementById("banGate") || t.closest(".tu,.lv-bg,.ms-bg,.tu-say,.splash,.pv-inv,.cgu-gate")) return;
       if (tg.contains(t)) return;
       if (st.allow) for (var i = 0; i < st.allow.length; i++) if (t.closest(st.allow[i])) return;
       e.stopPropagation();
@@ -7631,7 +7643,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var pend = S.m && S.m.pf && S.m.pf.pend;
       return '<div class="ms-sec"><div class="ms-h"><b>Compte</b></div><div class="cl-rows">' +
         (pend ? '<div class="cl-row"><span class="cl-t"><b>Nom en attente</b><small>« ' + esc(pend) + ' » est en cours de vérification</small></span></div>' : "") +
-        (isMod() ? '<button type="button" class="cl-row" data-cl="mod"><span class="cl-t"><b>Noms à valider</b><small>Modération (visible par toi seule)</small></span><i class="cl-go" aria-hidden="true"></i></button>' : "") +
+        (isMod() ? '<button type="button" class="cl-row" data-cl="mod"><span class="cl-t"><b>Modération</b><small>Noms à valider, avertissements, suspensions (visible par toi seule)</small></span><i class="cl-go" aria-hidden="true"></i></button>' : "") +
         (u ? '<button type="button" class="cl-row" data-cl="acc"><span class="cl-t"><b>Connecté' + (u.google ? " avec Google" : "") + "</b><small>" + esc(u.email || "compte sans e-mail") + '</small></span><i class="cl-go" aria-hidden="true"></i></button>'
            : '<button type="button" class="cl-row cl-login" data-cl="login"><span class="cl-t"><b>Se connecter</b><small>Sauvegarde, amis, échanges et classement</small></span><i class="cl-go" aria-hidden="true"></i></button>') +
         "</div></div>";
@@ -7712,11 +7724,89 @@ var Duel = (function (LINEAGES, ENERGIES) {
         });
       }).catch(function () {});
     }
+    /* ===== Sanctions (barème des CGU) : sanctions/<id joueur>, écrit par Stella seulement ===== */
+    var DAY = 86400000;
+    function banActive(b) { return b === -1 || (b > 0 && b > Date.now()); }
+    function fmtDate(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+    function showBan() {
+      var b = S.m && S.m.sban; if (!banActive(b) || document.getElementById("banGate")) return;
+      var g = document.createElement("div"); g.id = "banGate"; g.className = "cgu-gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
+      g.innerHTML = '<div class="cgu-box"><img class="cgu-logo" src="ui/logo-c.webp" alt="Constella TCG"><h2>' + (b === -1 ? "Compte banni" : "Compte suspendu") + "</h2>" +
+        "<p>" + (b === -1 ? "Ce compte a été banni définitivement" : "Ce compte est suspendu jusqu'au <b>" + fmtDate(b) + "</b>") + ", conformément aux conditions d'utilisation (article 10 : Sanctions).</p>" +
+        (S.m.sreason ? '<p class="ban-why">Motif : ' + esc(S.m.sreason) + "</p>" : "") +
+        "<p>Pour contester cette décision, écris à <b>constellatcg.contact@gmail.com</b>.</p>" +
+        '<div class="cgu-links"><a href="https://constellatcg.github.io/cgu.html" target="_blank" rel="noopener">Lire les conditions d\'utilisation</a></div></div>';
+      document.body.appendChild(g);
+    }
+    function sanctionCheck() {
+      if (!on || !db) return Promise.resolve();
+      return wait(db.doc("sanctions/" + uid).get()).then(function (s) {
+        var x = s.exists ? s.data() || {} : {}, n = +x.n || 0, ban = typeof x.ban === "number" ? x.ban : 0;
+        S.m.sban = ban; S.m.sreason = String(x.reason || "").slice(0, 120); save();
+        var gate = document.getElementById("banGate");
+        if (banActive(ban)) { showBan(); return; }
+        if (gate) gate.remove();
+        if (n > (S.m.sseen || 0)) {
+          S.m.sseen = n; save();
+          whenFree(function () {
+            Missions.popup('<h2>Avertissement n°' + n + "</h2>" + (x.reason ? '<p class="ms-sm">Motif : ' + esc(x.reason) + "</p>" : "") +
+              '<p class="ms-sm">Ton comportement ou ton nom ne respecte pas les conditions d\'utilisation. ' + (n >= 2 ? "<b>Au prochain manquement, ton compte sera suspendu 30 jours.</b>" : "Au 3e manquement, le compte est suspendu 30 jours, puis banni définitivement.") + "</p>" +
+              '<div class="ms-bt"><button type="button" class="cta sm" data-ok>J\'ai compris</button></div>');
+          });
+        }
+      }).catch(function () {});
+    }
+    /* barème : 1er et 2e manquement = avertissement, 3e = 30 jours, ensuite = définitif */
+    function sanction(target, kind, reason) {
+      var ref = db.doc("sanctions/" + target.uid);
+      return wait(ref.get()).then(function (s) {
+        var x = s.exists ? s.data() || {} : {}, n = +x.n || 0, ban = typeof x.ban === "number" ? x.ban : 0, log = Array.isArray(x.log) ? x.log.slice(-19) : [], now = Date.now();
+        if (kind === "step") { n += 1; ban = n === 3 ? now + 30 * DAY : n >= 4 ? -1 : ban; }
+        else if (kind === "perma") { n = Math.max(n + 1, 4); ban = -1; }
+        else if (kind === "lift") { ban = 0; }
+        else if (kind === "reset") { n = 0; ban = 0; }
+        log.push({ t: now, k: kind, n: n, r: String(reason || "").slice(0, 120) });
+        var doc = { n: n, ban: ban, reason: String(reason || x.reason || "").slice(0, 120), name: target.n, log: log, t: now };
+        return wait(ref.set(doc)).then(function () { return doc; });
+      });
+    }
+    function sancLabel(x) { var n = +x.n || 0, b = typeof x.ban === "number" ? x.ban : 0; return (b === -1 ? "Banni définitivement" : banActive(b) ? "Suspendu jusqu'au " + fmtDate(b) : n ? n + " avertissement" + (n > 1 ? "s" : "") : "Aucune sanction"); }
     function isMod() { return typeof DEV_TOOLS !== "undefined" && DEV_TOOLS && on; }
     function modSheet() {
       if (!isMod()) return;
-      openSheet("Noms à valider", '<div class="cl-sh"><p class="cl-n">Chargement…</p></div>', function (root) {
-        var box = root.querySelector(".cl-sh");
+      openSheet("Modération", '<div class="cl-sh mod-sh"><h3 class="mod-h">Sanctionner un joueur</h3><div class="mod-find"><input class="acc-in" id="modQ" type="text" placeholder="Nom du joueur" maxlength="16" autocomplete="off"><button type="button" class="cta sm" data-s="find">Chercher</button></div><div id="modP"></div><h3 class="mod-h">Noms à valider</h3><div class="cl-sh" id="modPend"><p class="cl-n">Chargement…</p></div></div>', function (root) {
+        var box = root.querySelector("#modPend"), pbox = root.querySelector("#modP"), cur = null;
+        function drawP(x) {
+          if (!cur) { pbox.innerHTML = ""; return; }
+          pbox.innerHTML = '<div class="mod-card"><b>' + esc(cur.n) + '</b><small>' + esc(sancLabel(x || {})) + "</small>" +
+            '<input class="acc-in" id="modWhy" type="text" maxlength="120" placeholder="Motif (montré au joueur)">' +
+            '<div class="mod-acts"><button type="button" class="cta sm" data-s="step">Sanction suivante (barème)</button><button type="button" class="cta sm ghost" data-s="name">Retirer son nom</button><button type="button" class="cta sm ghost" data-s="perma">Bannir définitivement</button><button type="button" class="cta sm ghost" data-s="lift">Lever la suspension</button><button type="button" class="cta sm ghost" data-s="reset">Tout effacer</button></div>' +
+            '<p class="mod-note">Barème : 1er et 2e = avertissement, 3e = 30 jours, 4e = définitif.</p></div>';
+        }
+        root.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-s]"); if (!b || b.disabled) return; SFX.tap();
+          var k = b.dataset.s;
+          if (k === "find") {
+            var q = root.querySelector("#modQ").value.trim(); if (!q) return;
+            b.disabled = true;
+            wait(db.doc("names/" + nameKey(q)).get()).then(function (s) {
+              b.disabled = false;
+              if (!s.exists) { cur = null; pbox.innerHTML = '<p class="cl-n">Aucun joueur avec ce nom.</p>'; return; }
+              var d = s.data() || {}; cur = { uid: d.uid, n: d.n || q, k: nameKey(q) };
+              return wait(db.doc("sanctions/" + cur.uid).get()).then(function (z) { drawP(z.exists ? z.data() : {}); });
+            }, function () { b.disabled = false; toast("Recherche impossible"); });
+            return;
+          }
+          if (!cur) return;
+          var why = (root.querySelector("#modWhy") || {}).value || "";
+          b.disabled = true;
+          if (k === "name") {
+            wait(db.doc("nameRules/" + cur.k).set({ ok: false, n: cur.n, t: Date.now() })).then(function () { return sanction(cur, "step", why || "Nom contraire aux règles"); })
+              .then(function (x) { toast("Nom retiré et sanction appliquée", true); drawP(x); }, function () { b.disabled = false; toast("Impossible pour l'instant"); });
+            return;
+          }
+          sanction(cur, k, why).then(function (x) { toast(sancLabel(x), true); drawP(x); }, function () { b.disabled = false; toast("Impossible pour l'instant"); });
+        });
         function draw() {
           wait(db.collection("pending").limit(50).get()).then(function (q) {
             var L = q.docs.map(function (d) { var x = d.data() || {}; return { id: d.id, n: String(x.n || ""), old: String(x.old || ""), t: +x.t || 0 }; }).sort(function (a, b) { return a.t - b.t; });
@@ -7738,7 +7828,11 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function ensureName() {
       if (!namesOn() || !on) return Promise.resolve();
       var n = S.m && S.m.pf && S.m.pf.name; if (!n) return Promise.resolve();
-      return claimName(n, "").then(function (r) {
+      return nameRule(n).then(function (rule) {
+        if (rule === false) { S.m.pf.name = ""; S.m.pf.nts = 0; save(); renderAll(); toast("Ton nom « " + n + " » a été retiré car il ne respecte pas les règles. Choisis-en un autre dans ton profil."); db.doc("names/" + nameKey(n)).delete().catch(function () {}); return { gone: 1 }; }
+        return claimName(n, "");
+      }).then(function (r) {
+        if (!r || r.gone) return;
         if (r.taken && r.suggest) { S.m.pf.name = r.suggest; save(); renderAll(); toast("« " + n + " » était déjà pris : tu t'appelles maintenant « " + r.suggest + " ». Tu peux le changer dans ton profil.", true); }
       }).catch(function () {});
     }
@@ -7850,6 +7944,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
             else renderAll();
           });
         }
+        setTimeout(showBan, 1600);
         if (on || booting) return;
         booting = true;
         Promise.all([Backend.use("db"), Backend.use("user")]).then(function (a) {
@@ -7858,7 +7953,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }).then(function () {
           if (!db || !uid) return;
           on = true; setState("busy");
-          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { if (location.hash === "#moderation") setTimeout(function () { if (isMod()) modSheet(); }, 800); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
+          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { if (location.hash === "#moderation") setTimeout(function () { if (isMod()) modSheet(); }, 800); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
         }).catch(function () { setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
