@@ -1621,6 +1621,21 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .ms-hist em { font-style: normal; opacity: .75; }
 
 .sh-lim { margin: 0; font-size: 13px; opacity: .8; }
+/* Acceptation des conditions au premier lancement */
+.cgu-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at top, #2a1f5c, #0f1230 65%); overflow-y: auto; animation: cguIn .4s ease both; }
+.cgu-gate.out { opacity: 0; transition: opacity .35s; }
+@keyframes cguIn { from { opacity: 0; } to { opacity: 1; } }
+.cgu-box { width: 100%; max-width: 420px; display: grid; gap: 14px; text-align: center; color: #ECE8F6; }
+.cgu-logo { width: 72%; max-width: 280px; margin: 0 auto; filter: drop-shadow(0 6px 20px rgba(240,207,126,.25)); }
+.cgu-box h2 { margin: 0; font: 800 24px var(--font-display); color: #F6E2A8; }
+.cgu-box p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(236,232,246,.82); }
+.cgu-links { display: grid; gap: 8px; }
+.cgu-links a { display: block; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(240,207,126,.3); color: #F6E2A8; font: 700 14px var(--font-display); text-decoration: none; }
+.cgu-ck { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.05); font-size: 14px; line-height: 1.45; cursor: pointer; }
+.cgu-ck input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: #E8C878; }
+.cgu-ck b { color: #F6E2A8; }
+.cgu-box .cta { width: 100%; }
+.cgu-box .cta:disabled { opacity: .45; filter: grayscale(.5); }
 
 /* ----- tutoriel guidé ----- */
 .tu { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity .22s; }
@@ -6611,12 +6626,33 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ach: cnt(m.ach, 20),
         ctr: { dq: num(ct.dq, 0, 0, 1e6), ko: num(ct.ko, 0, 0, 1e6), evo: num(ct.evo, 0, 0, 1e6), gard: num(ct.gard, 0, 0, 1e6) },
         welcome: m.welcome ? 1 : 0, offer: { t0: num(of.t0, 0, 0, 1e15), bought: of.bought ? 1 : 0 },
-        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0,
+        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999),
         tu: { s: num(tu.s, 0, 0, 20), o: num(tu.o, 0, 0, 1e9), q: num(tu.q, 0, 0, 1e6), end: m.tu ? (tu.end ? 1 : 0) : (m.welcome ? 1 : 0), rw: tu.rw ? 1 : 0, np: tu.np ? 1 : 0, seen: tu.seen ? 1 : 0, hi: (tu.hi || tu.s > 0 || !m.tu) ? 1 : 0, c: tu.c ? 1 : (m.tu ? 0 : (m.welcome ? 1 : 0)) }
       };
     }
 
+    /* ===== Acceptation obligatoire des conditions au premier lancement (et à chaque nouvelle version des CGU) ===== */
+    var CGU_V = 1, LEGAL_URL = "https://constellatcg.github.io/";
+    function cguGate() {
+      if (/[?&]nopop\b/.test(location.search) || (S.m.cgu && S.m.cguv >= CGU_V) || document.getElementById("cguGate")) return;
+      var g = document.createElement("div"); g.id = "cguGate"; g.className = "cgu-gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
+      g.innerHTML = '<div class="cgu-box"><img class="cgu-logo" src="ui/logo-c.webp" alt="Constella TCG"><h2>Bienvenue, voyageur</h2>' +
+        '<p>Avant de jouer, lis et accepte les règles du jeu. Elles expliquent notamment ce qui est interdit (triche, insultes, propos haineux) et comment tes données sont protégées.</p>' +
+        '<div class="cgu-links"><a href="' + LEGAL_URL + 'cgu.html" target="_blank" rel="noopener">Conditions d\'utilisation</a><a href="' + LEGAL_URL + 'confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></div>' +
+        '<label class="cgu-ck"><input type="checkbox" id="cguCk"><span>J\'ai lu et j\'accepte les conditions d\'utilisation et la politique de confidentialité, et j\'ai <b>13 ans ou plus</b>.</span></label>' +
+        '<button type="button" class="cta" id="cguGo" disabled>Commencer l\'aventure</button></div>';
+      document.body.appendChild(g);
+      var ck = g.querySelector("#cguCk"), go = g.querySelector("#cguGo");
+      ck.addEventListener("change", function () { go.disabled = !ck.checked; try { SFX.tap(); } catch (e) {} });
+      go.addEventListener("click", function () {
+        if (!ck.checked) return;
+        S.m.cgu = Date.now(); S.m.cguv = CGU_V; save();
+        try { SFX.coin(); } catch (e) {}
+        g.classList.add("out"); setTimeout(function () { g.remove(); }, 350);
+      });
+    }
     return {
+      cguGate: cguGate,
       avKey: avKey,
       ev: function (k, n) { try { ev(k, n); } catch (e) {} }, fightEnd: function (o) { try { fightEnd(o); } catch (e) {} },
       render: render, claimEverything: claimEverything, renderHome: renderHome, renderProfile: renderProfile, name: pfName, checkName: cleanName, badName: nameBad, paint: paint, boot: boot, reset: reset, sanitize: sanitize,
@@ -6809,7 +6845,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       requestAnimationFrame(frame);
       if (!root && T() && (!T().end || !T().c) && !OFF && S.m.welcome) build();
       if (!root) return;
-      if (document.getElementById("splash")) { engaged = false; root.classList.remove("on"); return; }
+      if (document.getElementById("splash") || document.getElementById("cguGate")) { engaged = false; root.classList.remove("on"); return; }
       var st = null;
       if (now - lastLogic > 90) { lastLogic = now; st = logic(); root.__st = st; } else st = root.__st;
       if (!st) { engaged = false; root.classList.remove("on"); return; }
@@ -6851,7 +6887,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (!engaged || !root || !root.classList.contains("on")) return;
       var t = e.target, st = root.__st, tg = root.__tg;
       if (!st || !tg || !(t instanceof Element)) return;
-      if (document.getElementById("splash") || t.closest(".tu,.lv-bg,.ms-bg,.tu-say,.splash,.pv-inv")) return;
+      if (document.getElementById("splash") || document.getElementById("cguGate") || t.closest(".tu,.lv-bg,.ms-bg,.tu-say,.splash,.pv-inv,.cgu-gate")) return;
       if (tg.contains(t)) return;
       if (st.allow) for (var i = 0; i < st.allow.length; i++) if (t.closest(st.allow[i])) return;
       e.stopPropagation();
@@ -8183,7 +8219,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
   regen(Date.now()); save();
   document.documentElement.classList.add("is-home");
   buildHero(); renderHUD(); setView("menu"); Missions.boot(); League.boot(); Cloud.boot();
-  window.__onStart = function () { try { SFX.start(); } catch (e) {} try { Music.refresh(); } catch (e) {} };
+  window.__onStart = function () { try { SFX.start(); } catch (e) {} try { Music.refresh(); } catch (e) {} setTimeout(function () { try { Missions.cguGate(); } catch (e) {} }, 700); };
+  /* sans écran titre (déjà passé) : on demande quand même l'accord aux conditions */
+  setTimeout(function () { if (!document.getElementById("splash")) { try { Missions.cguGate(); } catch (e) {} } }, 1500);
   window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
 })();
 </script>
