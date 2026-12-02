@@ -3772,8 +3772,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
         "auth/too-many-requests": "Trop d'essais. Réessaie dans quelques minutes.",
         "auth/network-request-failed": "Pas de connexion internet.",
         "auth/popup-closed-by-user": "Connexion annulée.",
-        "auth/requires-recent-login": "Pour ta sécurité, reconnecte-toi puis recommence."
-      })[c] || (e && /^load /.test(e.message || "") ? "Serveur injoignable : vérifie ta connexion internet." : "Impossible pour l'instant. Réessaie.");
+        "auth/requires-recent-login": "Pour ta sécurité, reconnecte-toi puis recommence.",
+        "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).",
+        "auth/operation-not-allowed": "Ce mode de connexion n'est pas activé dans Firebase.",
+        "auth/web-storage-unsupported": "Ce navigateur bloque la connexion : ouvre le jeu dans Chrome.",
+        "auth/popup-blocked": "Fenêtre de connexion bloquée : autorise les fenêtres pour ce site ou ouvre-le dans Chrome."
+      })[c] || (e && /^load /.test(e.message || "") ? "Serveur injoignable : vérifie ta connexion internet." : "Impossible pour l'instant. Réessaie." + (c ? " (" + c + ")" : ""));
     }
     function google() {
       return fb().then(function (f) {
