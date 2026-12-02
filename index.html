@@ -778,7 +778,15 @@ img { -webkit-user-drag: none; user-drag: none; }
 /* ----- sortilèges ----- */
 .spc { --sc: #FFC878; position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 7cqw; overflow: hidden; color: #F6F1E2; isolation: isolate; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .85);
   background: radial-gradient(circle at 20% 12%, rgba(255, 255, 255, .8) 0 .35cqw, transparent .5cqw), radial-gradient(circle at 82% 22%, rgba(255, 255, 255, .6) 0 .3cqw, transparent .5cqw), radial-gradient(circle at 72% 78%, rgba(255, 255, 255, .55) 0 .3cqw, transparent .5cqw), radial-gradient(circle at 14% 70%, rgba(255, 255, 255, .5) 0 .3cqw, transparent .5cqw), linear-gradient(165deg, #34397E 0%, #1B1E52 55%, #12143C 100%); }
-.spc[data-k="aurore"] { --sc: #FF9FB8; } .spc[data-k="poussiere"] { --sc: #8FD8FF; } .spc[data-k="boussole"] { --sc: #C9B4FF; } .spc[data-k="maree"] { --sc: #8FF0CC; } .spc[data-k="voile"] { --sc: #F2E6B8; }
+/* sortilèges : cadre argent sur fond bleu nuit froid, médaillon rond (les Gardiens : cadre doré, portrait rectangulaire) */
+.spc:not(.gd) { --sv: #DCE6F7; background: radial-gradient(circle at 20% 12%, rgba(255, 255, 255, .8) 0 .35cqw, transparent .5cqw), radial-gradient(circle at 82% 22%, rgba(255, 255, 255, .6) 0 .3cqw, transparent .5cqw), radial-gradient(circle at 72% 78%, rgba(255, 255, 255, .55) 0 .3cqw, transparent .5cqw), radial-gradient(circle at 14% 70%, rgba(255, 255, 255, .5) 0 .3cqw, transparent .5cqw), radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--sc) 22%, transparent), transparent 60%), linear-gradient(170deg, #173A55 0%, #0C1A36 55%, #050817 100%); }
+.spc:not(.gd)::after { border-color: var(--sv); opacity: .9; }
+.spc:not(.gd)::before { border-color: color-mix(in srgb, var(--sv) 40%, transparent); border-style: dashed; }
+.spc:not(.gd) .spc-tag { color: var(--sv); }
+.spc:not(.gd) .spc-nm::after { background: linear-gradient(90deg, transparent, var(--sv), transparent); }
+.spc:not(.gd) .spc-ft { border-top-color: color-mix(in srgb, var(--sv) 35%, transparent); }
+.spc[data-k="trou"] { --sc: #B98CFF; } .spc[data-k="vent"] { --sc: #FFC878; } .spc[data-k="poussiere"] { --sc: #8FD8FF; } .spc[data-k="telescope"] { --sc: #C9B4FF; } .spc[data-k="maree"] { --sc: #8FF0CC; }
+.spc[data-k="appel"] { --sc: #E58AFF; } .spc[data-k="meteores"] { --sc: #FF9F7A; } .spc[data-k="gravite"] { --sc: #9FB8FF; } .spc[data-k="nova"] { --sc: #FFE58A; } .spc[data-k="rappel"] { --sc: #9FF0E0; }
 .spc::after { content: ""; position: absolute; inset: 2.4cqw; border-radius: 4.8cqw; border: .6cqw solid var(--sc); opacity: .85; pointer-events: none; z-index: 3; }
 .spc::before { content: ""; position: absolute; inset: 4.6cqw; border-radius: 3cqw; border: .25cqw solid color-mix(in srgb, var(--sc) 45%, transparent); pointer-events: none; z-index: 3; }
 .spc-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 9cqw 10cqw 8cqw; text-align: center; }
@@ -804,8 +812,8 @@ img { -webkit-user-drag: none; user-drag: none; }
 .gchip { position: absolute; white-space: nowrap; height: 22px; padding: 0 10px; border-radius: 11px; background: #F3D58A; color: #3B2308; font: 700 11px/22px var(--font-body); box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
 .gchip.me { left: 0; bottom: 38px; } .gchip.me + .gchip.me { bottom: 64px; }
 .gchip.opp { right: 0; top: 38px; } .gchip.opp + .gchip.opp { top: 64px; }
-/* sortilèges illustrés : même cadre que les Gardiens */
-.spc:not(.gd) .spc-art.pic { width: 100%; height: 62cqw; margin-top: 4cqw; border-radius: 3cqw; overflow: hidden; background: #070A2C; box-shadow: 0 0 0 .5cqw var(--sc); }
+/* sortilèges illustrés : un médaillon rond (différent du portrait des Gardiens) */
+.spc:not(.gd) .spc-art.pic { width: 62cqw; height: 62cqw; margin-top: 5cqw; border-radius: 50%; overflow: hidden; background: #070A2C; box-shadow: 0 0 0 .6cqw var(--sv), 0 0 0 1.6cqw color-mix(in srgb, var(--sc) 35%, transparent), 0 0 6cqw color-mix(in srgb, var(--sc) 45%, transparent); }
 .spc:not(.gd) .spc-art.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ----- éditeur de deck (papier ivoire, comme l'Accueil) ----- */
@@ -2498,13 +2506,19 @@ var Duel = (function (LINEAGES, ENERGIES) {
   }
   /* ---------- sortilèges : cartes à usage unique, jouées de la main (1 par tour) ---------- */
   var SPELL_BASE = 1000;
+  /* les sortilèges jouent sur le terrain, les orbes et les cartes ; les Gardiens, eux, renforcent les créatures (soin, attaque, défense, pioche) : aucun effet en double
+     l'ordre fixe les numéros (1001…) : les anciens sortilèges des decks deviennent les nouveaux au même rang */
   var SPELLS = [
-    { k: "soin", name: "Rayon de soleil", ico: "heal", tgt: "mine", text: "Soigne 30 PV à l'une de tes créatures." },
-    { k: "aurore", name: "Grande aurore", ico: "heal2", tgt: "mine", text: "Soigne 60 PV à l'une de tes créatures. Tu ne peux pas attaquer ce tour." },
-    { k: "poussiere", name: "Poussière d'étoile", ico: "orb", tgt: null, text: "Récupère tout de suite ton prochain orbe (celui qui est affiché) : tu peux en attacher un de plus ce tour." },
-    { k: "boussole", name: "Boussole", ico: "cards", tgt: null, text: "Pioche 2 cartes." },
+    { k: "trou", name: "Trou noir", ico: "void", tgt: null, text: "Retire 1 orbe à la créature active adverse." },
+    { k: "vent", name: "Vent solaire", ico: "wind", tgt: "bench", text: "Déplace 1 orbe d'une créature de ton banc vers ta créature active." },
+    { k: "poussiere", name: "Poussière d'étoile", ico: "orb", tgt: null, text: "Récupère tout de suite ton prochain orbe : tu peux en attacher un de plus ce tour." },
+    { k: "telescope", name: "Télescope", ico: "scope", tgt: null, text: "Prends au hasard une créature de départ dans ton deck et ajoute-la à ta main." },
     { k: "maree", name: "Marée lunaire", ico: "swap", tgt: "bench", text: "Échange ta créature active avec une du banc, sans défausser d'orbe." },
-    { k: "voile", name: "Voile d'étoiles", ico: "veil", tgt: null, text: "Pendant le prochain tour de ton adversaire, ta créature active subit 20 dégâts de moins." }
+    { k: "appel", name: "Appel du Vide", ico: "pull", tgt: null, text: "La créature du banc adverse qui a le moins de PV prend la place de la créature active adverse." },
+    { k: "meteores", name: "Pluie de météores", ico: "meteor", tgt: null, text: "Inflige 10 dégâts à chaque créature adverse, sans pouvoir la mettre K.O." },
+    { k: "gravite", name: "Gravité", ico: "down", tgt: null, text: "Ton adversaire remet une carte au hasard de sa main dans son deck." },
+    { k: "nova", name: "Nova", ico: "nova", tgt: null, text: "Ce tour-ci, les attaques de ta créature active coûtent 1 orbe de moins." },
+    { k: "rappel", name: "Rappel stellaire", ico: "back", tgt: null, text: "Reprends au hasard dans ta main une créature de départ de ta défausse." }
   ];
   /* ---------- Gardiens : des protecteurs du ciel, 1 par manche (entre deux points), 3 par deck, 1 exemplaire de chacun ---------- */
   /* k : gdraw = pioche n cartes · gshuf = remélange main + deck et repioche autant · gpeek = voir le deck adverse · gdrain = vole n PV à la créature adverse active et les ajoute à l'une des tiennes (même au-delà du maximum)
@@ -2534,10 +2548,21 @@ var Duel = (function (LINEAGES, ENERGIES) {
     { key: "eclat", name: "Maître des éclats", k: "gatk", n: 30, f: { e: "comete" }, rar: 2, ico: "blade", img: true },
     { key: "tisseuse", name: "Tisseuse de destins", k: "gshuf", n: 0, f: null, rar: 2, ico: "swap", img: true },
     { key: "ancetre", name: "Aïeule nébuleuse", k: "gheal", n: 60, f: { e: "nebuleuse" }, rar: 2, ico: "heal2", img: true },
+    /* deuxième série (illustrations à venir : ils tombent en booster dès que leur image est prête) */
+    { key: "forgeronne", name: "Forgeronne lunaire", k: "gatk", n: 20, f: { e: "lune" }, rar: 1, ico: "blade", img: false },
+    { key: "brumes", name: "Veilleur des brumes", k: "gdef", n: 20, f: { e: "nebuleuse" }, rar: 1, ico: "veil", img: false },
+    { key: "herboriste", name: "Herboriste des comètes", k: "gheal", n: 30, f: { e: "comete" }, rar: 1, ico: "heal", img: false },
+    { key: "foyer", name: "Gardien du foyer solaire", k: "gheal", n: 30, f: { e: "soleil" }, rar: 1, ico: "heal", img: false },
+    { key: "chasseuse", name: "Chasseuse d'ombres", k: "gatk", n: 30, f: { e: "vide" }, rar: 2, ico: "blade", img: false },
+    { key: "doyen", name: "Doyen des cimes", k: "gdef", n: 30, f: { t: "adult" }, rar: 2, ico: "veil", img: false },
+    { key: "mentor", name: "Mentor des jeunes pousses", k: "gatk", n: 30, f: { t: "basic" }, rar: 2, ico: "blade", img: false },
+    { key: "soigneuse", name: "Soigneuse des étoiles", k: "gheal", n: 40, f: null, rar: 2, ico: "heal2", img: false },
     /* légendaires : un pouvoir exceptionnel */
     { key: "champion", name: "Champion de l'aube", k: "gatk", n: 40, f: null, rar: 3, ico: "blade", img: true },
     { key: "dernier", name: "Gardien du dernier rempart", k: "gdef", n: 40, f: null, rar: 3, ico: "veil", img: true },
-    { key: "voleur", name: "Voleur d'étoiles", k: "gdrain", n: 20, f: null, rar: 3, ico: "siphon", img: true }
+    { key: "voleur", name: "Voleur d'étoiles", k: "gdrain", n: 20, f: null, rar: 3, ico: "siphon", img: true },
+    { key: "reine", name: "Reine des marées célestes", k: "gheal", n: 999, f: null, rar: 3, ico: "heal2", img: false },
+    { key: "oracle", name: "Oracle du firmament", k: "gdraw", n: 3, f: null, rar: 3, ico: "cards", img: false }
   ];
 
   var EN = { soleil: "Soleil", lune: "Lune", comete: "Comète", nebuleuse: "Nébuleuse", vide: "Vide" };
@@ -2553,6 +2578,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (g.k === "gshuf") return "Remélange ta main et ton deck, puis repioche autant de cartes qu'avant.";
     if (g.k === "gpeek") return "Regarde les cartes qui restent dans le deck de ton adversaire.";
     if (g.k === "gdrain") return "Transfère " + g.n + " PV de la créature active adverse à l'une de tes créatures, même si elle a déjà tous ses PV.";
+    if (g.n >= 999) return "Soigne entièrement l'une de tes créatures.";
     return "Soigne " + g.n + " PV à " + (g.f && g.f.e ? "l'une de tes créatures " + EN[g.f.e] : "l'une de tes créatures") + ".";
   }
   function isSpell(id) { return id > SPELL_BASE && id <= GARD_BASE; }
@@ -2710,7 +2736,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   /* ---------- turn flow ---------- */
   function startTurn(G) {
     var p = G.cur, P = G.players[p];
-    G.t++; P.tn++; P.attacked = false; P.retreated = false; P.att = 0; P.spelled = false; P.noAtk = false; P.gdef = null;
+    G.t++; P.tn++; P.attacked = false; P.retreated = false; P.att = 0; P.spelled = false; P.noAtk = false; P.gdef = null; P.nova = false;
     inPlay(P).forEach(function (c) { c.fx = {}; });          /* effects of my last turn end now */
     ev(G, { t: "turn", p: p, tn: P.tn, g: G.t });
     for (var k = 0; k < R.ORB_PER_TURN; k++) {
@@ -2806,7 +2832,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   }
   /* attach one orb of the Ciel (index si) to a creature of the player's choice */
   function canSpell(G, p, id, uid) {
-    var P = G.players[p], d = (isSpell(id) || isGardien(id)) ? def(id) : null, c;
+    var P = G.players[p], Q = G.players[opp(p)], d = (isSpell(id) || isGardien(id)) ? def(id) : null, c;
     if (!d || !canAct(G, p) || P.hand.indexOf(id) < 0) return false;
     if (d.gardien) {
       if (P.gm === G.manche) return false;                                  /* 1 Gardien par manche */
@@ -2820,11 +2846,16 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     if (P.spelled) return false;
     switch (d.k) {
-      case "soin": case "aurore": c = findCreature(P, uid); return !!c && c.dmg > 0;
+      case "trou": return !!Q.active && Q.active.orbs.length > 0;
+      case "vent": c = P.bench.filter(function (b) { return b.uid === uid; })[0]; return !!P.active && !!c && c.orbs.length > 0 && P.active.orbs.length < R.MAX_ATT;
       case "poussiere": return P.sky.length <= R.SKY;
-      case "boussole": return P.deck.length > 0;
+      case "telescope": return P.deck.some(function (x) { return !isSpell(x) && def(x).basic; });
       case "maree": return !!P.active && P.bench.some(function (b) { return b.uid === uid; });
-      case "voile": return !!P.active && !P.active.fx.reduce;
+      case "appel": return !!Q.active && Q.bench.length > 0;
+      case "meteores": return inPlay(Q).some(function (x) { return hpLeft(x) > 10; });
+      case "gravite": return Q.hand.length > 0;
+      case "nova": return !!P.active && !P.nova && !P.attacked;
+      case "rappel": return P.disc.some(function (x) { return !isSpell(x) && def(x).basic; });
     }
     return false;
   }
@@ -2859,15 +2890,37 @@ var Duel = (function (LINEAGES, ENERGIES) {
     P.spelled = true;
     ev(G, { t: "spell", p: p, id: id, uid: uid || 0 });
     switch (d.k) {
-      case "soin": heal(G, p, findCreature(P, uid), 30); break;
-      case "aurore": heal(G, p, findCreature(P, uid), 60); P.noAtk = true; break;
+      case "trou": var Qa = G.players[opp(p)].active, oi = ri(G, Qa.orbs.length), oe = Qa.orbs.splice(oi, 1)[0]; ev(G, { t: "burn", p: opp(p), uid: Qa.uid, e: oe }); break;
+      case "vent":
+        c = findCreature(P, uid); var ad = def(P.active.id), vi = -1;
+        for (i = c.orbs.length - 1; i >= 0; i--) if (ad.es.indexOf(c.orbs[i]) >= 0) { vi = i; break; }
+        if (vi < 0) vi = c.orbs.length - 1;
+        var ve = c.orbs.splice(vi, 1)[0]; P.active.orbs.push(ve);
+        ev(G, { t: "dump", p: p, uid: c.uid, e: ve, n: 1, moved: true }); ev(G, { t: "attach", p: p, uid: P.active.uid, e: ve }); break;
+      case "telescope":
+        var tb = []; P.deck.forEach(function (x, k) { if (!isSpell(x) && def(x).basic) tb.push(k); });
+        var tk = tb[ri(G, tb.length)], tid = P.deck.splice(tk, 1)[0]; P.hand.push(tid); P.deck = shuffle(G, P.deck);
+        ev(G, { t: "note", p: p, txt: "fetch", id: tid }); break;
+      case "appel":
+        var Qp2 = G.players[opp(p)], lo = 0;
+        for (i = 1; i < Qp2.bench.length; i++) if (hpLeft(Qp2.bench[i]) < hpLeft(Qp2.bench[lo])) lo = i;
+        c = Qp2.bench.splice(lo, 1)[0]; Qp2.bench.push(Qp2.active); Qp2.active = c;
+        ev(G, { t: "pull", p: opp(p), uid: c.uid }); break;
+      case "meteores":
+        inPlay(G.players[opp(p)]).forEach(function (x) { var n = Math.min(10, hpLeft(x) - 10); if (n > 0) { x.dmg += n; ev(G, { t: "hit", p: p, uid: x.uid, n: n, bench: true }); } }); break;
+      case "gravite":
+        var Qg = G.players[opp(p)], gi = ri(G, Qg.hand.length), gid = Qg.hand.splice(gi, 1)[0]; Qg.deck.push(gid); Qg.deck = shuffle(G, Qg.deck);
+        ev(G, { t: "note", p: p, txt: "gravity" }); break;
+      case "nova": P.nova = true; ev(G, { t: "note", p: p, txt: "nova" }); break;
+      case "rappel":
+        var rb = []; P.disc.forEach(function (x, k) { if (!isSpell(x) && def(x).basic) rb.push(k); });
+        var rid = P.disc.splice(rb[ri(G, rb.length)], 1)[0]; P.hand.push(rid);
+        ev(G, { t: "note", p: p, txt: "recall", id: rid }); break;
       case "poussiere": orb = P.next; P.sky.push(orb); P.att -= 1; ev(G, { t: "orb", p: p, e: orb, lost: false }); P.next = rollOrb(G, P); break;
-      case "boussole": draw(G, p, 2); break;
       case "maree":
         for (i = 0; i < P.bench.length; i++) if (P.bench[i].uid === uid) break;
         c = P.bench.splice(i, 1)[0]; P.bench.push(P.active); P.active = c;
         ev(G, { t: "retreat", p: p, uid: uid, lost: 0 }); break;
-      case "voile": P.active.fx.reduce = 20; ev(G, { t: "buff", p: p, uid: P.active.uid, what: "reduce", n: 20 }); break;
     }
     return true;
   }
@@ -2890,11 +2943,16 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     return have.length >= free;
   }
+  /* le coût réel d'une attaque (Nova retire 1 orbe : d'abord un incolore, sinon le dernier) */
+  function costFor(P, a) {
+    if (!P.nova || !a.cost.length) return a.cost;
+    var c = a.cost.slice(), i = c.indexOf("*"); c.splice(i >= 0 ? i : c.length - 1, 1); return c;
+  }
   function canAttack(G, p, ai) {
     var P = G.players[p];
     if (!canAct(G, p) || P.attacked || P.noAtk || !P.active || (G.t === 1 && R.FIRST_NO_DRAW)) return false;
     var d = def(P.active.id), a = d.atks[ai];
-    return !!a && affordable(P.active, a.cost);
+    return !!a && affordable(P.active, costFor(P, a));
   }
   function damageTo(G, p, c, n, src) {
     c.dmg += n;
@@ -3119,7 +3177,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
 
   return {
     R: R, KEYS: KEYS, def: def, nextForm: nextForm, create: create, clone: clone, setupPlace: setupPlace, playBasic: playBasic, evolve: evolve, canEvolve: canEvolve,
-    retreat: retreat, canRetreat: canRetreat, canSpell: canSpell, castSpell: castSpell, SPELLS: SPELLS, SPELL_BASE: SPELL_BASE, isSpell: isSpell, isGardien: isGardien, GARDIENS: GARDIENS, GARD_BASE: GARD_BASE, matchF: matchF, attach: attach, canAttach: canAttach, affordable: affordable, attack: attack, canAttack: canAttack, endTurn: endTurn, drawTap: drawTap, promote: promote, actions: actions, apply: apply,
+    retreat: retreat, canRetreat: canRetreat, canSpell: canSpell, castSpell: castSpell, SPELLS: SPELLS, SPELL_BASE: SPELL_BASE, isSpell: isSpell, isGardien: isGardien, GARDIENS: GARDIENS, GARD_BASE: GARD_BASE, matchF: matchF, attach: attach, canAttach: canAttach, affordable: affordable, costFor: costFor, attack: attack, canAttack: canAttack, endTurn: endTurn, drawTap: drawTap, promote: promote, actions: actions, apply: apply,
     botSetup: botSetup, botStep: botStep, botTurn: botTurn, botPromote: botPromote, playAuto: playAuto,
     deckEnergies: deckEnergies, validateDeck: validateDeck, starterDeck: starterDeck, botDeck: botDeck, costOf: costOf, rnd: rnd, ri: ri,
     inPlay: inPlay, hpLeft: hpLeft, maxHp: maxHp, totalHp: totalHp, energiesInPlay: energiesInPlay, score: score
@@ -4778,6 +4836,14 @@ var Duel = (function (LINEAGES, ENERGIES) {
     blade: '<path d="M50 16l24 26H26z"/><path d="M50 44l24 26H26z"/><path d="M50 74v12"/>',
     eye: '<path d="M12 50c10-17 24-26 38-26s28 9 38 26c-10 17-24 26-38 26S22 67 12 50z"/><circle cx="50" cy="50" r="11"/><circle cx="50" cy="50" r="3" fill="currentColor"/>',
     siphon: '<circle cx="30" cy="50" r="13"/><circle cx="72" cy="50" r="13" opacity=".5"/><path d="M46 44h16l-6-6M54 56H38l6 6"/>',
+    void: '<circle cx="50" cy="50" r="11" fill="currentColor"/><path d="M50 18c18 0 32 14 32 32M82 50c0 18-14 32-32 32M50 82c-18 0-32-14-32-32M18 50c0-18 14-32 32-32" opacity=".55"/><path d="M50 30a20 20 0 0 1 20 20M70 50a20 20 0 0 1-20 20M50 70a20 20 0 0 1-20-20M30 50a20 20 0 0 1 20-20"/>',
+    wind: '<path d="M14 38h44a10 10 0 1 0-10-10"/><path d="M14 54h58a10 10 0 1 1-10 10"/><path d="M14 70h30"/>',
+    scope: '<path d="M20 62l44-26 6 10-44 26z"/><path d="M64 36l10-6 6 10-10 6"/><path d="M38 66l-8 20M44 62l12 24"/><circle cx="84" cy="20" r="2.6"/>',
+    pull: '<path d="M50 14v50M34 48l16 16 16-16"/><path d="M24 82h52" opacity=".55"/><circle cx="50" cy="14" r="4"/>',
+    meteor: '<circle cx="64" cy="64" r="13"/><path d="M54 54L20 20M60 50L36 16M50 60L16 36"/>',
+    down: '<circle cx="50" cy="34" r="16"/><path d="M50 56v26M38 70l12 12 12-12"/><path d="M26 34h-8M82 34h-8" opacity=".55"/>',
+    nova: '<path d="M50 12l6 26 26-6-20 18 20 18-26-6-6 26-6-26-26 6 20-18-20-18 26 6z"/>',
+    back: '<path d="M30 34h32a16 16 0 0 1 0 32H34"/><path d="M42 22L28 34l14 12"/>',
     veil: '<path d="M50 14l27 9v21c0 18-11 31-27 38-16-7-27-20-27-38V23z"/><path d="M50 36l3.600 7.600 8.400 1-6.200 5.700 1.700 8.200L50 54l-7.500 4.500 1.700-8.200-6.200-5.700 8.400-1z"/>'
   };
   function spellHTML(id) {
@@ -5329,11 +5395,16 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     if (P.spelled) return "Un seul sortilège par tour.";
     switch (d.k) {
-      case "soin": case "aurore": return "Aucune de tes créatures n'est blessée.";
+      case "trou": return "La créature active adverse n'a aucun orbe.";
+      case "vent": return "Il faut une créature de ton banc qui porte un orbe (et de la place sur ta créature active).";
       case "poussiere": return "Tu as déjà reçu un orbe en plus ce tour.";
-      case "boussole": return "Ta pioche est vide.";
+      case "telescope": return "Plus de créature de départ dans ton deck.";
       case "maree": return "Il te faut une créature sur le banc.";
-      case "voile": return "Ta créature active est déjà protégée.";
+      case "appel": return "Ton adversaire n'a pas de créature sur son banc.";
+      case "meteores": return "Les créatures adverses ont déjà trop peu de PV.";
+      case "gravite": return "La main de ton adversaire est vide.";
+      case "nova": return "Nova est déjà active, ou tu as déjà attaqué.";
+      case "rappel": return "Aucune créature de départ dans ta défausse.";
     }
     return "Impossible pour le moment.";
   }
@@ -5367,8 +5438,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (P.noAtk) return "Grande aurore : pas d'attaque ce tour.";
     if (P.attacked) return "Tu as déjà attaqué ce tour.";
     if (G.t === 1) return "Pas d'attaque au 1er tour.";
-    if (Duel.affordable(P.active, a.cost)) return "";
-    var m = missingOrbs(P.active, a);
+    if (Duel.affordable(P.active, Duel.costFor(P, a))) return "";
+    var m = missingOrbs(P.active, { cost: Duel.costFor(P, a) });
     return "Il manque " + m.join(" et ") + " sur " + d.name + ". Attache-lui l'orbe de ton tour.";
   }
   function canAttachNow() {
@@ -5468,7 +5539,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (!P.drew) info += '<span class="ihint warn">Touche d\'abord ta pioche.</span>';
         else if (!so.length) info += '<span class="ihint warn">' + spellWhy(id) + "</span>";
         else if (d.tgt === null) btns += '<button type="button" class="ib1" data-ia="spell" data-uid="0">' + (d.gardien ? "Invoquer " : "Lancer ") + d.name + "</button>";
-        else so.forEach(function (u) { var cc = tokenById(u); btns += '<button type="button" class="ib1" data-ia="spell" data-uid="' + u + '">' + (d.tgt === "bench" ? "Échanger avec " : (d.k === "gdrain" ? "PV pour " : "Soigner ")) + Duel.def(cc.id).name + (cc === P.active ? " (active)" : " (banc)") + "</button>"; });
+        else so.forEach(function (u) { var cc = tokenById(u); btns += '<button type="button" class="ib1" data-ia="spell" data-uid="' + u + '">' + (d.k === "vent" ? "Prendre l'orbe de " : d.tgt === "bench" ? "Échanger avec " : (d.k === "gdrain" ? "PV pour " : "Soigner ")) + Duel.def(cc.id).name + (cc === P.active ? " (active)" : " (banc)") + "</button>"; });
       } else if (d.basic) {
         var full = P.bench.length >= Duel.R.BENCH;
         btns += '<button type="button" class="ib1' + (full ? " off" : "") + '" data-ia="play"' + (full ? ' data-why="Le banc est complet."' : "") + ">Poser sur le banc</button>";
@@ -5864,7 +5935,13 @@ var Duel = (function (LINEAGES, ENERGIES) {
         case "shuffle": SFX.draw(); logTxt(who(e.p) + (mineP ? " remélanges ta main et ton deck" : " remélange sa main et son deck")); render(); await wait(announce ? 700 : 500); break;
         case "peek": if (mineP) { SFX.draw(); logTxt("Tu regardes le deck de " + D.name); await peekSheet(e.ids); } break;
         case "burn": SFX.fizz(); logTxt("Un orbe " + eName(e.e) + " est défaussé de " + nm(e.uid)); float(e.uid, "−1 orbe", "blk"); await wait(600); break;
-        case "dump": SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + " " + eName(e.e) + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "blk"); await wait(500); break;
+        case "pull": SFX.swap(); logTxt(nm(e.uid) + " est attirée au combat"); await wait(announce ? 600 : 300); break;
+        case "note":
+          if (e.txt === "nova") logTxt((mineP ? "Tes attaques coûtent" : "Ses attaques coûtent") + " 1 orbe de moins ce tour");
+          else if (e.txt === "gravity") logTxt((mineP ? D.name + " remet" : "Tu remets") + " une carte de sa main dans son deck".replace("sa main dans son", mineP ? "sa main dans son" : "ta main dans ton"));
+          else if (e.txt === "fetch" || e.txt === "recall") logTxt(mineP ? nmAny(e.id) + " rejoint ta main" : D.name + " récupère une créature");
+          render(); await wait(announce ? 600 : 350); break;
+        case "dump": if (e.moved) { SFX.swap(); float(e.uid, "Orbe déplacé", "blk"); await wait(350); break; } SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + " " + eName(e.e) + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "blk"); await wait(500); break;
         case "buff": SFX.shield(); if (e.what === "block") float(e.uid, "Protégé", "blk"); else if (e.what === "reduce") float(e.uid, "−" + e.n + " reçus", "blk"); else float(e.uid, "Épines", "blk"); await wait(450); break;
         case "noblock": logTxt("Pas deux blocages d'affilée"); await wait(500); break;
         case "promote": SFX.drop(); logTxt(who(e.p) + (mineP ? " envoies " : " envoie ") + nm(e.uid) + " au combat"); await wait(announce ? 500 : 250); break;
@@ -8736,7 +8813,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   window.__onStart = function () { try { SFX.start(); } catch (e) {} try { Music.refresh(); } catch (e) {} setTimeout(function () { try { Missions.cguGate(); } catch (e) {} }, 700); };
   /* sans écran titre (déjà passé) : on demande quand même l'accord aux conditions */
   setTimeout(function () { if (!document.getElementById("splash")) { try { Missions.cguGate(); } catch (e) {} } }, 1500);
-  window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
+  window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { Duel: Duel, L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
 })();
 </script>
 
