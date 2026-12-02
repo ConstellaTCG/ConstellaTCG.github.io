@@ -6149,6 +6149,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       }
       if (r.zod) { var zid = pickZod(); giveCard(zid); out.cards.push(zid); out.lines.push('<li class="gl">' + LINEAGES[idLi(zid)].forms[0] + "<small>Constellation</small></li>"); }
       if (s) { S.charges += s; out.lines.unshift("<li>" + STAR.replace("%C", "on") + " +" + nf(s) + " étoile" + plur(s, "", "s") + "</li>"); }
+      /* boosters offerts : crédités en étoiles (1 booster = COST étoiles), à ouvrir quand on veut */
+      if (r.b) { S.charges += r.b * COST; out.lines.push('<li class="gl">' + r.b + " booster" + plur(r.b, "", "s") + " offert" + plur(r.b, "", "s") + "<small>+" + nf(r.b * COST) + " étoiles pour les ouvrir quand tu veux</small></li>"); }
       if (r.d) { S.dust += r.d; out.lines.push("<li>" + DUST + " +" + nf(r.d) + " poussière" + plur(r.d, "", "s") + " d'étoiles</li>"); }
       if (r.cos) { var c = cosOf(r.cos); if (c && !S.m.cos.own[c.id]) { S.m.cos.own[c.id] = 1; out.lines.push('<li class="gl">' + c.n + "<small>Cosmétique · à équiper dans ton profil</small></li>"); } }
       if (r.xp) { var xi = grantXp(r.xp); out.ups = xi.ups; }
@@ -7028,8 +7030,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       { n: "Argent", at: 150, c: ["#EEF1F6", "#98A2B8"], r: { s: 8, d: 30 } },
       { n: "Or", at: 400, c: ["#FFE08A", "#E0A02E"], r: { s: 12, d: 60 } },
       { n: "Platine", at: 750, c: ["#CFF3F2", "#4DB7C2"], r: { s: 20, d: 120 } },
-      { n: "Diamant", at: 1200, c: ["#C9DBFF", "#4F6FE0"], r: { s: 30, d: 250, g: 1 } },
-      { n: "Constellation", at: 1800, c: ["#E3C8FF", "#7A47D6"], r: { s: 60, d: 500, g: 1 } }  /* pas de carte Constellation en récompense : elles restent les plus rares, obtenables seulement en booster */
+      { n: "Diamant", at: 1200, c: ["#C9DBFF", "#4F6FE0"], r: { s: 30, d: 250, b: 1 } },
+      { n: "Constellation", at: 1800, c: ["#E3C8FF", "#7A47D6"], r: { s: 60, d: 500, b: 2 } }  /* des boosters plutôt que des cartes : les Constellations restent les plus rares, obtenables seulement en booster */
     ];
     var CAP = 12, WIN = 25, LOSE = 12, DRAW = 5;
     var EV_NAME = { soleil: "Semaine du Soleil", lune: "Semaine de la Lune", comete: "Semaine de la Comète", nebuleuse: "Semaine de la Nébuleuse", vide: "Semaine du Vide" };
@@ -7097,7 +7099,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* ===== affichage ===== */
     function rwTxt(r) {
       var a = [];
-      if (r.s) a.push(r.s + " étoiles"); if (r.d) a.push(r.d + " poussières"); if (r.g) a.push("1 Gardien rare"); if (r.zod) a.push("1 Constellation");
+      if (r.s) a.push(r.s + " étoiles"); if (r.d) a.push(r.d + " poussières"); if (r.b) a.push(r.b + " booster" + (r.b > 1 ? "s" : "")); if (r.g) a.push("1 Gardien rare"); if (r.zod) a.push("1 Constellation");
       return a.join(" · ");
     }
     var RK_IMG = ["bronze", "argent", "or", "platine", "diamant", "constellation"];
