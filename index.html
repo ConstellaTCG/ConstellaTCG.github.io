@@ -1900,6 +1900,19 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .adm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .adm-acts .cta { width: 100%; font-size: 13px; padding: 10px 8px; }
 .adm-acts .cta:first-child { grid-column: 1 / -1; }
+button.ib-it { display: block; width: 100%; font: inherit; color: inherit; cursor: pointer; }
+.ib-it header { align-items: center; }
+.ib-it time { margin-left: auto; }
+.ib-new { padding: 2px 8px; border-radius: 999px; background: #E5484D; color: #fff; font: 800 10.5px var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.ib-it:not(.new) { opacity: .78; }
+.ib-full { position: fixed; inset: 0; z-index: 9200; overflow-y: auto; background: radial-gradient(ellipse at top, #2a1f5c, #0f1230 65%); color: #ECE8F6; padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); animation: cguIn .25s ease both; }
+.ib-fbox { max-width: 640px; margin: 0 auto; display: grid; gap: 10px; }
+.ib-back { justify-self: start; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font: 700 15px var(--font-display); }
+.ib-full .ib-k { margin-top: 10px; }
+.ib-full.k-warn .ib-k, .ib-full.k-msg .ib-k { color: #FFB4AB; }
+.ib-full h2 { margin: 0; font: 800 28px/1.2 var(--font-display); color: #fff; text-wrap: balance; }
+.ib-full time { color: rgba(255,255,255,.6); font-size: 14px; }
+.ib-txt { margin-top: 8px; padding: 18px; border-radius: 18px; background: rgba(255,255,255,.07); font-size: 17px; line-height: 1.6; color: rgba(255,255,255,.92); }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -2025,7 +2038,7 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
   <section class="view miss profv" id="v-prof" hidden></section>
 
   <nav class="nav" aria-label="Navigation">
-    <button type="button" data-v="menu" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Accueil</button>
+    <button type="button" data-v="menu" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Accueil<span class="badge" id="ibBadge" hidden>0</span></button>
     <button type="button" data-v="col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="8" height="11" rx="1.5"/><rect x="13" y="4" width="8" height="11" rx="1.5"/><path d="M3 19h18"/></svg>Collection<span class="badge" id="newBadge" hidden>0</span></button>
     <button type="button" data-v="miss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h12l-2.500 4 2.500 4H5"/></svg>Missions<span class="badge" id="msBadge" hidden>0</span></button>
     <button type="button" data-v="fight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6z"/></svg>Combats</button>
@@ -6627,6 +6640,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var b = $("hStelN"); if (b) b.textContent = cnf(S.stel);
       var dd = $("mDustN"); if (dd) dd.textContent = cnf(S.dust);
       var sh = $("shBadge"); if (sh) sh.hidden = !offerOn();
+      var ib = $("ibBadge"), iu = typeof Inbox !== "undefined" ? Inbox.unread() : 0; if (ib) { ib.hidden = iu === 0; ib.textContent = iu; }
     }
     function paintTimers() {
       var nodes = document.querySelectorAll("[data-cd]"), i, k, t;
@@ -6687,7 +6701,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ach: cnt(m.ach, 20),
         ctr: { dq: num(ct.dq, 0, 0, 1e6), ko: num(ct.ko, 0, 0, 1e6), evo: num(ct.evo, 0, 0, 1e6), gard: num(ct.gard, 0, 0, 1e6) },
         welcome: m.welcome ? 1 : 0, offer: { t0: num(of.t0, 0, 0, 1e15), bought: of.bought ? 1 : 0 },
-        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999), sban: m.sbv ? num(m.sban, 0, -1, 1e15) : 0, sbv: 1, /* sbv : corrige l'ancienne valeur par défaut (-1 = banni) donnée par erreur à tout le monde */ sseen: num(m.sseen, 0, 0, 99), sren: num(m.sren, 0, 0, 99), ibs: num(m.ibs, 0, 0, 1e15), first: num(m.first, 0, 0, 1e15), sreason: str(m.sreason).slice(0, 120),
+        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999), sban: m.sbv ? num(m.sban, 0, -1, 1e15) : 0, sbv: 1, /* sbv : corrige l'ancienne valeur par défaut (-1 = banni) donnée par erreur à tout le monde */ sseen: num(m.sseen, 0, 0, 99), sren: num(m.sren, 0, 0, 99), ibs: num(m.ibs, 0, 0, 1e15), ibr: (Array.isArray(m.ibr) ? m.ibr : []).filter(function (x) { return typeof x === "string" && x.length <= 40; }).slice(-150), first: num(m.first, 0, 0, 1e15), sreason: str(m.sreason).slice(0, 120),
         tu: { s: num(tu.s, 0, 0, 20), o: num(tu.o, 0, 0, 1e9), q: num(tu.q, 0, 0, 1e6), end: m.tu ? (tu.end ? 1 : 0) : (m.welcome ? 1 : 0), rw: tu.rw ? 1 : 0, np: tu.np ? 1 : 0, seen: tu.seen ? 1 : 0, hi: (tu.hi || tu.s > 0 || !m.tu) ? 1 : 0, c: tu.c ? 1 : (m.tu ? 0 : (m.welcome ? 1 : 0)) }
       };
     }
@@ -8344,8 +8358,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
   var Inbox = (function () {
     var news = [], mine = [], loaded = false, busy = false;
     function db() { return Cloud.db(); }
-    function seen() { return (S.m && S.m.ibs) || 0; }
-    function unread() { var s = seen(); return news.concat(mine).filter(function (x) { return x.t > s; }).length; }
+    /* lu / non lu : chaque message garde sa pastille « Nouveau » jusqu'à ce qu'on l'ouvre */
+    function isRead(x) { return (S.m.ibr || []).indexOf(x.id) !== -1; }
+    function markRead(x) { var r = S.m.ibr || (S.m.ibr = []); if (r.indexOf(x.id) === -1) { r.push(x.id); if (r.length > 150) r.splice(0, r.length - 150); save(); } }
+    function unread() { return news.concat(mine).filter(function (x) { return !isRead(x); }).length; }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function when(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
     function rd(d) { var x = d.data() || {}; return { id: d.id, title: String(x.title || "").slice(0, 80), body: String(x.body || "").slice(0, 1500), kind: String(x.kind || "info"), t: +x.t || 0 }; }
@@ -8355,7 +8371,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       return Promise.all([
         d.collection("news").orderBy("t", "desc").limit(30).get().then(function (q) { news = q.docs.map(rd); }, function () {}),
         d.collection("inbox/" + me + "/m").orderBy("t", "desc").limit(40).get().then(function (q) { mine = q.docs.map(function (x) { var r = rd(x); r.priv = 1; return r; }); }, function () {})
-      ]).then(function () { busy = false; loaded = true; try { if (typeof view !== "undefined" && view === "menu") Missions.renderHome(); } catch (e) {} });
+      ]).then(function () { busy = false; loaded = true; refresh(); });
     }
     function homeHTML() {
       if (!Cloud.db() || !loaded) return "";
@@ -8372,14 +8388,29 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     function draw() {
       if (!sheetEl || !sheetEl.querySelector(".ib-sh")) return;
-      var all = news.concat(mine).sort(function (a, b) { return b.t - a.t; }), s = seen();
+      var all = news.concat(mine).sort(function (a, b) { return b.t - a.t; });
       var h = '<div class="cl-sh ib-sh">' + (all.length ? all.map(function (x) {
-        return '<article class="ib-it k-' + esc(x.kind) + (x.t > s ? " new" : "") + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span><time>" + when(x.t) + "</time></header>" +
-          "<h3>" + esc(x.title) + "</h3><p>" + esc(x.body).replace(/\n/g, "<br>") + "</p></article>";
+        var nw = !isRead(x), pv = x.body.replace(/\s+/g, " ");
+        return '<button type="button" class="ib-it k-' + esc(x.kind) + (nw ? " new" : "") + '" data-ibo="' + esc(x.id) + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span>" + (nw ? '<span class="ib-new">Nouveau</span>' : "") + "<time>" + when(x.t) + "</time></header>" +
+          "<h3>" + esc(x.title) + "</h3><p>" + esc(pv.length > 110 ? pv.slice(0, 108) + "…" : pv) + "</p></button>";
       }).join("") : '<p class="cl-n">Aucun message pour le moment.</p>') + "</div>";
       sheetEl.querySelector(".ib-sh").outerHTML = h;
-      S.m.ibs = Date.now(); save(); try { Missions.renderHome(); } catch (e) {}
     }
+    function full(x) {
+      markRead(x); refresh();
+      var old = document.getElementById("ibFull"); if (old) old.remove();
+      var f = document.createElement("div"); f.id = "ibFull"; f.className = "ib-full k-" + x.kind; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true");
+      var d = ""; try { d = new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+      f.innerHTML = '<div class="ib-fbox"><button type="button" class="ib-back" data-ibx>‹ Retour</button><span class="ib-k">' + (KIND[x.kind] || "Info") + '</span><h2>' + esc(x.title) + '</h2><time>' + esc(d) + '</time><div class="ib-txt">' + esc(x.body).replace(/\n/g, "<br>") + "</div></div>";
+      document.body.appendChild(f);
+      f.addEventListener("click", function (e) { if (e.target.closest("[data-ibx]") || e.target === f) { SFX.tap(); f.remove(); draw(); } });
+    }
+    function refresh() { try { Missions.paint(); if (typeof view !== "undefined" && view === "menu") Missions.renderHome(); } catch (e) {} }
+    document.addEventListener("click", function (e) {
+      var o = e.target.closest && e.target.closest("[data-ibo]"); if (!o) return;
+      var x = news.concat(mine).filter(function (m) { return m.id === o.dataset.ibo; })[0]; if (!x) return;
+      SFX.touch(); full(x);
+    });
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ib]"); if (!b) return; SFX.touch(); sheet(); });
     setInterval(function () { if (!document.hidden && Cloud.db()) load(); }, 3 * 60000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && Cloud.db()) load(); });
