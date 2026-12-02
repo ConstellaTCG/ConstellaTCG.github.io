@@ -166,7 +166,6 @@ img { -webkit-user-drag: none; user-drag: none; }
 /* récap ×10 : chaque carte isolée (badges sous la barre de boutons), sections hors écran non dessinées, effets brillants en pause pendant le défilement */
 .op.bulk .sum-btns.sticky::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: #0A0820; }
 .op.bulk .bk-row .sum-card { isolation: isolate; contain: layout paint; }
-.op.bulk .bkx { content-visibility: auto; contain-intrinsic-size: auto 190px; }
 .op.scrolling .sum-card, .op.scrolling .sum-card *, .op.scrolling .sum-card *::before, .op.scrolling .sum-card *::after { animation-play-state: paused !important; transition: none !important; }
 .op-skip { border: 0; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font: 600 13px var(--font-display); }
 .op-stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
@@ -567,7 +566,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rc[data-t="6"] .nm h2 { background: linear-gradient(90deg, #FFE9A6, #FFFFFF, #FFD27A); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
 .rc[data-t="6"] .gem { background: conic-gradient(#FFE9A6, #8E7CE0, #4FD0F0, #FF8AD0, #FFE9A6); }
 .fx-ring { position: absolute; z-index: 1; left: 50%; top: 46%; width: 112cqw; height: 112cqw; border-radius: 50%; background: radial-gradient(circle, rgba(6, 4, 20, .92) 0 50%, rgba(255, 236, 170, .95) 53%, rgba(255, 184, 70, .4) 60%, transparent 70%); transform: translate(calc(-50% + var(--px, 0) * 2.4cqw), calc(-50% + var(--py, 0) * 2.4cqw)); }
-.fx-drift { position: absolute; inset: 0; z-index: 4; pointer-events: none; background-image: radial-gradient(circle, rgba(255, 233, 166, .9) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 2px); background-size: 46px 61px, 71px 83px; background-position: 0 0, 20px 30px; mix-blend-mode: screen; animation: drift 9s linear infinite; }
+.fx-drift { position: absolute; left: 0; right: 0; top: 0; bottom: -244px; z-index: 4; pointer-events: none; background-image: radial-gradient(circle, rgba(255, 233, 166, .9) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 2px); background-size: 46px 61px, 71px 122px; background-position: 0 0, 20px 30px; animation: drift 12s linear infinite; will-change: transform; }
 
 /* Static design details, no motion. Tiers 2 to 5 get progressively richer framing. */
 .rc-in::before { content: ""; position: absolute; inset: 1.6cqw; border-radius: 3.8cqw; border: .3cqw solid transparent; pointer-events: none; z-index: 4; }
@@ -578,7 +577,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rc[data-t="5"] .rc-in::after { content: ""; position: absolute; inset: 2.8cqw; border-radius: 2.8cqw; border: .2cqw solid rgba(255, 233, 166, .4); pointer-events: none; z-index: 4; }
 .rc[data-t="6"] .rc-in::before { border-color: rgba(255, 233, 166, .6); }
 .fx-aurora { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 18% 14%, color-mix(in srgb, var(--ea) 38%, transparent), transparent 55%), radial-gradient(ellipse at 88% 72%, color-mix(in srgb, var(--el) 40%, transparent), transparent 55%); }
-.fx-stars { position: absolute; inset: 0; z-index: 1; background-image: radial-gradient(circle, rgba(255, 233, 166, .95) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .85) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 233, 166, .7) 0 .8px, transparent 1.6px); background-size: 46px 61px, 71px 83px, 31px 37px; background-position: 0 0, 20px 30px, 9px 14px; mix-blend-mode: screen; }
+.fx-stars { position: absolute; inset: 0; z-index: 1; background-image: radial-gradient(circle, rgba(255, 233, 166, .95) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .85) 0 1px, transparent 2px), radial-gradient(circle, rgba(255, 233, 166, .7) 0 .8px, transparent 1.6px); background-size: 46px 61px, 71px 83px, 31px 37px; background-position: 0 0, 20px 30px, 9px 14px; }
 
 /* Holo layers: only the mythic tier shows them */
 .rc::before, .rc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6; }
@@ -595,14 +594,15 @@ img { -webkit-user-drag: none; user-drag: none; }
 .zd-void { display: none; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ea) 85%, white) 0 3%, transparent 5%), radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ea) 55%, transparent), transparent 40%), radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--ev) 55%, transparent), transparent 68%); }
 .rc.noart .zd-void { display: block; }
 .zd-wm { position: absolute; left: 0; right: 0; top: 24cqw; text-align: center; font: 400 54cqw/1 var(--font-name); color: rgba(255, 233, 166, .13); letter-spacing: .02em; }
-.zd-const { position: absolute; z-index: 3; left: 9cqw; right: 9cqw; top: 17cqw; width: 82cqw; height: 82cqw; overflow: visible; filter: drop-shadow(0 0 1.3cqw rgba(255, 214, 120, .85)); pointer-events: none; }
+.zd-const { position: absolute; z-index: 3; left: 9cqw; right: 9cqw; top: 17cqw; width: 82cqw; height: 82cqw; overflow: visible; pointer-events: none; }
+.rc.zod .rc-in { isolation: isolate; contain: paint; transform: translateZ(0); }
 .zd-const line { stroke: rgba(255, 238, 190, .78); stroke-width: .42; stroke-linecap: round; stroke-dasharray: 80; stroke-dashoffset: 80; animation: zdline 1.8s ease-out forwards; animation-delay: calc(var(--i) * .13s + .2s); }
 .zd-const circle { fill: #FFF8E0; }
 .zd-const circle.hl { fill: rgba(255, 214, 120, .22); }
 .zd-const path { fill: #FFFBEA; opacity: .95; }
 .zd-const g { transform-box: fill-box; transform-origin: center; animation: zdtw 3.4s ease-in-out infinite; animation-delay: var(--d); }
 @keyframes zdline { to { stroke-dashoffset: 0; } }
-@keyframes zdtw { 0%, 100% { opacity: .55; scale: .86; } 50% { opacity: 1; scale: 1.12; } }
+@keyframes zdtw { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .zd-cn { position: absolute; z-index: 5; width: 3.2cqw; height: 3.2cqw; background: #FFE2A0; rotate: 45deg; box-shadow: 0 0 2cqw rgba(255, 214, 120, .9); pointer-events: none; }
 .zd-cn.a { left: 1.4cqw; top: 1.4cqw; } .zd-cn.b { right: 1.4cqw; top: 1.4cqw; } .zd-cn.c { left: 1.4cqw; bottom: 1.4cqw; } .zd-cn.d { right: 1.4cqw; bottom: 1.4cqw; }
 .rc[data-t="7"] .nm h2 { background: linear-gradient(90deg, #FFF3C8, #FFD27A 45%, #FFFFFF); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 .3cqw .8cqw rgba(0, 0, 0, .8)); }
@@ -633,7 +633,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 @keyframes holo-slide { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 @keyframes twinkle { from { opacity: calc(var(--h2) * .5); } to { opacity: var(--h2); } }
 @keyframes spin { to { --ang: 360deg; } }
-@keyframes drift { to { background-position: 0 -183px, 20px -136px; } }
+@keyframes drift { to { transform: translateY(-244px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .rc, .rc::before, .rc::after, .fx-drift { animation: none !important; transition: none; }
@@ -2104,243 +2104,243 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   };
   var LINEAGES = [
     { k: "soleil", animal: "la tortue", forms: ["Solète", "Solarion", "Héliodor"], st: [
-      { hp: 60,  a: [["Rayon tiède", 1, 10, "Soigne 10 PV."]] },
-      { hp: 110, a: [["Carapace ardente", 1, 20, "L'attaquant subit 10 dégâts."], ["Aube brûlante", 3, 70]] },
+      { hp: 70,  a: [["Rayon tiède", 1, 10, "Soigne 10 PV."]] },
+      { hp: 120, a: [["Carapace ardente", 1, 20, "L'attaquant subit 10 dégâts."], ["Aube brûlante", 3, 70]] },
       { hp: 180, a: [["Rempart doré", 2, 40, "Dégâts reçus -20 au tour suivant."], ["Zénith", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "lune", animal: "le cerf-oiseau", forms: ["Lunule", "Sélénide", "Sélénor"], st: [
-      { hp: 55,  a: [["Lueur douce", 1, 20, "Pioche 1 carte."]] },
-      { hp: 95,  a: [["Croissant d'argent", 1, 30], ["Marée calme", 2, 50, "Soigne 20 PV d'une créature du banc."]] },
+      { hp: 65,  a: [["Lueur douce", 1, 20, "Pioche 1 carte."]] },
+      { hp: 105,  a: [["Croissant d'argent", 1, 30], ["Marée calme", 2, 50, "Soigne 20 PV d'une créature du banc."]] },
       { hp: 145, a: [["Marée d'étoiles", 2, 50, "Pioche 1 carte."], ["Éclipse totale", 4, 120, "Bloque l'attaque adverse au tour suivant."]] }
     ] },
     { k: "comete", animal: "le poisson-comète", forms: ["Cométin", "Cométaire", "Astranar"], st: [
-      { hp: 55,  a: [["Étincelle", 1, 30]] },
-      { hp: 95,  a: [["Sillage", 1, 40], ["Pluie de météores", 2, 20, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 70,  a: [["Étincelle", 1, 30]] },
+      { hp: 105,  a: [["Sillage", 1, 40], ["Pluie de météores", 2, 20, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 135, a: [["Corne lumineuse", 2, 70], ["Queue de comète", 4, 160, "Cette créature s'inflige 30 dégâts."]] }
     ] },
     { k: "nebuleuse", animal: "le pangolin", forms: ["Nébulin", "Nébulame", "Nébuloris"], st: [
-      { hp: 60,  a: [["Brume rose", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
-      { hp: 100, a: [["Écaille d'étoile", 1, 35], ["Nuée cosmique", 3, 80, "Soigne 20 PV."]] },
+      { hp: 70,  a: [["Brume rose", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 110, a: [["Écaille d'étoile", 1, 35], ["Nuée cosmique", 3, 80, "Soigne 20 PV."]] },
       { hp: 150, a: [["Armure de gaz", 2, 45, "Dégâts reçus -20 au tour suivant."], ["Spirale stellaire", 4, 130, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "vide", animal: "la pieuvre", forms: ["Vidulet", "Néantine", "Abyssor"], st: [
-      { hp: 45,  a: [["Murmure sombre", 2, 20, "L'adversaire défausse 1 énergie."]] },
-      { hp: 85,  a: [["Voile d'ombre", 2, 40], ["Marée noire", 3, 85, "L'adversaire défausse 1 énergie."]] },
+      { hp: 60,  a: [["Murmure sombre", 1, 20, "L'adversaire défausse 1 énergie."]] },
+      { hp: 95,  a: [["Voile d'ombre", 2, 40], ["Marée noire", 3, 85, "L'adversaire défausse 1 énergie."]] },
       { hp: 130, a: [["Tentacule abyssal", 2, 50, "Soigne la moitié des dégâts infligés."], ["Trou noir", 4, 140, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "soleil", img: "soleil-baleine", animal: "la baleine", forms: ["Solibulle", "Soléanor", "Héliocéan"], st: [
-      { hp: 65,  a: [["Jet doré", 1, 10, "Soigne 10 PV."]] },
-      { hp: 115, a: [["Chant solaire", 1, 20, "Soigne 20 PV."], ["Marée ardente", 3, 80]] },
-      { hp: 180, a: [["Bouclier de lumière", 2, 30, "Dégâts reçus -30 au tour suivant."], ["Éruption céleste", 4, 160, "Défausse 2 énergies Soleil."]] }
+      { hp: 75,  a: [["Jet doré", 1, 10, "Soigne 10 PV."]] },
+      { hp: 125, a: [["Chant solaire", 1, 20, "Soigne 20 PV."], ["Marée ardente", 3, 80]] },
+      { hp: 180, a: [["Bouclier de lumière", 2, 40, "Dégâts reçus -30 au tour suivant."], ["Éruption céleste", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "soleil", img: "soleil-lion", animal: "le lion", forms: ["Aurion", "Solaryon", "Héliarque"], st: [
-      { hp: 55,  a: [["Griffe dorée", 1, 20]] },
-      { hp: 100, a: [["Crinière ardente", 1, 30], ["Bond solaire", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
-      { hp: 160, a: [["Rugissement royal", 2, 60, "L'adversaire défausse 1 énergie."], ["Couronne de feu", 4, 160, "Défausse 2 énergies Soleil."]] }
+      { hp: 65,  a: [["Griffe dorée", 1, 20]] },
+      { hp: 110, a: [["Crinière ardente", 1, 30], ["Bond solaire", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 160, a: [["Rugissement royal", 2, 60, "L'adversaire défausse 1 énergie."], ["Couronne de feu", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "lune", img: "lune-chouette", animal: "la chouette", forms: ["Hibulune", "Noctalune", "Sélénuit"], st: [
-      { hp: 45,  a: [["Regard rond", 1, 10, "Pioche 1 carte."]] },
-      { hp: 85,  a: [["Plume d'argent", 1, 30], ["Vol nocturne", 2, 50, "Pioche 1 carte."]] },
+      { hp: 55,  a: [["Regard rond", 1, 10, "Pioche 1 carte."]] },
+      { hp: 95,  a: [["Plume d'argent", 1, 30], ["Vol nocturne", 2, 50, "Pioche 1 carte."]] },
       { hp: 135, a: [["Sagesse lunaire", 2, 40, "Pioche 2 cartes."], ["Nuit éternelle", 3, 70, "Bloque l'attaque adverse au tour suivant."]] }
     ] },
     { k: "lune", img: "lune-loup", animal: "le loup", forms: ["Lunoup", "Lunarok", "Pleinlunor"], st: [
-      { hp: 55,  a: [["Petit hurlement", 1, 20]] },
-      { hp: 100,  a: [["Croc d'argent", 1, 35], ["Course lunaire", 2, 55]] },
+      { hp: 65,  a: [["Petit hurlement", 1, 20]] },
+      { hp: 110,  a: [["Croc d'argent", 1, 35], ["Course lunaire", 2, 50]] },
       { hp: 150, a: [["Appel de la pleine lune", 2, 60, "Soigne 20 PV d'une créature du banc."], ["Hurlement d'éclipse", 3, 100, "L'adversaire défausse 1 énergie."]] }
     ] },
     { k: "comete", img: "comete-martinet", animal: "le martinet", forms: ["Cométiot", "Filastre", "Astrapor"], st: [
-      { hp: 50,  a: [["Piqué", 1, 30]] },
-      { hp: 85,  a: [["Trait de feu", 1, 40], ["Traînée d'étoiles", 2, 30, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 65,  a: [["Piqué", 1, 30]] },
+      { hp: 95,  a: [["Trait de feu", 1, 40], ["Traînée d'étoiles", 2, 30, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 125, a: [["Vol stellaire", 2, 70], ["Plongeon de météore", 4, 170, "Cette créature s'inflige 30 dégâts."]] }
     ] },
     { k: "comete", img: "comete-dauphin", animal: "le dauphin", forms: ["Astrolin", "Cosmolin", "Stellarion"], st: [
-      { hp: 55,  a: [["Saut d'étoile", 1, 25]] },
-      { hp: 100, a: [["Vague brillante", 1, 35], ["Éclaboussure cosmique", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 70,  a: [["Saut d'étoile", 1, 25]] },
+      { hp: 110, a: [["Vague brillante", 1, 35], ["Éclaboussure cosmique", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 145, a: [["Arc stellaire", 2, 70], ["Tsunami de comètes", 4, 140, "10 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-axolotl", animal: "l'axolotl", forms: ["Nébulotl", "Axonébula", "Floraxor"], st: [
-      { hp: 60,  a: [["Bulle rose", 1, 10, "Soigne 10 PV."]] },
-      { hp: 105, a: [["Régénération", 1, 20, "Soigne 20 PV."], ["Voile floral", 2, 50, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 70,  a: [["Bulle rose", 1, 10, "Soigne 10 PV."]] },
+      { hp: 115, a: [["Régénération", 1, 20, "Soigne 20 PV."], ["Voile floral", 2, 50, "Dégâts reçus -10 au tour suivant."]] },
       { hp: 160, a: [["Pétales stellaires", 2, 55, "Soigne 20 PV d'une créature du banc."], ["Éclosion cosmique", 4, 140, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-cameleon", animal: "le caméléon", forms: ["Nébuléon", "Prismaléon", "Chromarque"], st: [
-      { hp: 55,  a: [["Camouflage", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
-      { hp: 100,  a: [["Langue prismatique", 1, 35], ["Miroir de gaz", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
+      { hp: 65,  a: [["Camouflage", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 110,  a: [["Langue prismatique", 1, 35], ["Miroir de gaz", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
       { hp: 150, a: [["Spirale chromatique", 2, 65], ["Arc-en-ciel stellaire", 4, 140, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "vide", img: "vide-corbeau", animal: "le corbeau", forms: ["Corbulet", "Corvanéant", "Corbyss"], st: [
-      { hp: 40,  a: [["Plume d'ombre", 1, 20]] },
-      { hp: 80,  a: [["Aile noire", 1, 30], ["Vol d'énergie", 2, 40, "L'adversaire défausse 1 énergie."]] },
+      { hp: 55,  a: [["Plume d'ombre", 1, 20]] },
+      { hp: 90,  a: [["Aile noire", 1, 30], ["Vol d'énergie", 2, 40, "L'adversaire défausse 1 énergie."]] },
       { hp: 125, a: [["Cri du néant", 2, 60, "L'adversaire défausse 1 énergie."], ["Éclipse noire", 4, 150, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "vide", img: "vide-panthere", animal: "la panthère", forms: ["Pantombre", "Ténébrine", "Panthénèbre"], st: [
-      { hp: 50,  a: [["Griffe d'ombre", 1, 20]] },
-      { hp: 95,  a: [["Bond furtif", 1, 40], ["Embuscade", 2, 55, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 65,  a: [["Griffe d'ombre", 1, 20]] },
+      { hp: 105,  a: [["Bond furtif", 1, 40], ["Embuscade", 2, 55, "Cette créature s'inflige 10 dégâts."]] },
       { hp: 145, a: [["Morsure du vide", 2, 55, "Soigne la moitié des dégâts infligés."], ["Singularité", 4, 150, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "soleil", img: "soleil-aigle", animal: "l'aigle", forms: ["Aurélet", "Soléaigle", "Zénitaigle"], st: [
-      { hp: 45,  a: [["Piqué doré", 1, 20]] },
-      { hp: 100, a: [["Serre ardente", 1, 35], ["Plongeon solaire", 2, 70, "Cette créature s'inflige 10 dégâts."]] },
-      { hp: 155, a: [["Cri perçant", 2, 55, "10 dégâts infligés aux créatures du banc adverse."], ["Fondre du zénith", 4, 160, "Défausse 2 énergies Soleil."]] }
+      { hp: 55,  a: [["Piqué doré", 1, 20]] },
+      { hp: 110, a: [["Serre ardente", 1, 35], ["Plongeon solaire", 2, 70, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 155, a: [["Cri perçant", 2, 55, "10 dégâts infligés aux créatures du banc adverse."], ["Fondre du zénith", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "soleil", img: "soleil-fennec", animal: "le fennec", forms: ["Fennelu", "Solarfennec", "Fennéor"], st: [
-      { hp: 50,  a: [["Oreille curieuse", 1, 10, "Pioche 1 carte."]] },
-      { hp: 100, a: [["Pas de sable", 1, 35], ["Mirage doré", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
+      { hp: 60,  a: [["Oreille curieuse", 1, 10, "Pioche 1 carte."]] },
+      { hp: 110, a: [["Pas de sable", 1, 35], ["Mirage doré", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
       { hp: 165, a: [["Danse du désert", 2, 55, "Pioche 1 carte."], ["Tempête solaire", 3, 95, "10 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "lune", img: "lune-cygne", animal: "le cygne", forms: ["Cygnolet", "Lunacygne", "Sélénacygne"], st: [
-      { hp: 50,  a: [["Glisse lunaire", 1, 10, "Soigne 10 PV."]] },
-      { hp: 85,  a: [["Aile de voile", 1, 35], ["Reflet du lac", 2, 45, "Soigne 10 PV d'une créature du banc."]] },
+      { hp: 60,  a: [["Glisse lunaire", 1, 10, "Soigne 10 PV."]] },
+      { hp: 95,  a: [["Aile de voile", 1, 35], ["Reflet du lac", 2, 45, "Soigne 10 PV d'une créature du banc."]] },
       { hp: 130, a: [["Chant du cygne", 2, 50, "Soigne 10 PV."], ["Pleine lune", 3, 80, "Dégâts reçus -20 au tour suivant."]] }
     ] },
     { k: "comete", img: "comete-lapin", animal: "le lapin", forms: ["Cométou", "Astrolapin", "Comète"], st: [
-      { hp: 55,  a: [["Bond curieux", 1, 20]] },
-      { hp: 90,  a: [["Saut de comète", 1, 30], ["Étoile filante", 2, 55, "Pioche 1 carte."]] },
+      { hp: 70,  a: [["Bond curieux", 1, 20]] },
+      { hp: 100,  a: [["Saut de comète", 1, 35], ["Étoile filante", 2, 55, "Pioche 1 carte."]] },
       { hp: 135, a: [["Bond céleste", 2, 60, "Pioche 1 carte."], ["Pluie de comètes", 4, 140, "10 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "comete", img: "comete-guepard", animal: "le guépard", forms: ["Guépétin", "Cométopard", "Astropard"], st: [
-      { hp: 50,  a: [["Départ éclair", 1, 25]] },
-      { hp: 90,  a: [["Griffe filante", 1, 40], ["Sprint stellaire", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 65,  a: [["Départ éclair", 1, 25]] },
+      { hp: 100,  a: [["Griffe filante", 1, 40], ["Sprint stellaire", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
       { hp: 125, a: [["Foulée de comète", 2, 70], ["Course d'étoile filante", 4, 170, "Cette créature s'inflige 30 dégâts."]] }
     ] },
     { k: "comete", img: "comete-libellule", animal: "la libellule", forms: ["Libellu", "Cométibelle", "Astrelibelle"], st: [
-      { hp: 45,  a: [["Battement d'ailes", 1, 20]] },
-      { hp: 85,  a: [["Aile de cristal", 1, 30], ["Anneau orbital", 2, 40, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 60,  a: [["Battement d'ailes", 1, 20]] },
+      { hp: 95,  a: [["Aile de cristal", 1, 30], ["Anneau orbital", 2, 40, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 130, a: [["Vitrail brillant", 2, 55, "Dégâts reçus -20 au tour suivant."], ["Tempête de cristal", 4, 130, "20 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-paon", animal: "le paon", forms: ["Paonnet", "Nébupaon", "Cosmopaon"], st: [
-      { hp: 60,  a: [["Petite roue", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
-      { hp: 105,  a: [["Plume en pétale", 1, 30], ["Roue de nébuleuse", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
+      { hp: 70,  a: [["Petite roue", 1, 10, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 115,  a: [["Plume en pétale", 1, 30], ["Roue de nébuleuse", 2, 50, "Dégâts reçus -20 au tour suivant."]] },
       { hp: 170, a: [["Éventail stellaire", 2, 65], ["Grande roue cosmique", 4, 150, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-herisson", animal: "le hérisson", forms: ["Hérilu", "Nébérisson", "Épinébula"], st: [
-      { hp: 65,  a: [["Boule de pétales", 1, 10, "L'attaquant subit 10 dégâts."]] },
-      { hp: 110, a: [["Piquants fleuris", 1, 30], ["Manteau d'épines", 2, 40, "L'attaquant subit 20 dégâts."]] },
+      { hp: 75,  a: [["Boule de pétales", 1, 10, "L'attaquant subit 10 dégâts."]] },
+      { hp: 120, a: [["Piquants fleuris", 1, 30], ["Manteau d'épines", 2, 40, "L'attaquant subit 20 dégâts."]] },
       { hp: 175, a: [["Averse de pétales", 2, 55, "10 dégâts infligés aux créatures du banc adverse."], ["Floraison cosmique", 4, 150, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "vide", img: "vide-serpent", animal: "le serpent", forms: ["Ophilu", "Ophombre", "Ophinéant"], st: [
-      { hp: 55,  a: [["Morsure d'ombre", 1, 20]] },
-      { hp: 95,  a: [["Anneau noir", 1, 30], ["Venin du néant", 2, 45, "L'adversaire défausse 1 énergie."]] },
+      { hp: 70,  a: [["Morsure d'ombre", 1, 20]] },
+      { hp: 105,  a: [["Anneau noir", 1, 30], ["Venin du néant", 2, 45, "L'adversaire défausse 1 énergie."]] },
       { hp: 160, a: [["Étreinte du vide", 2, 60, "Soigne la moitié des dégâts infligés."], ["Spirale du trou noir", 4, 160, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "vide", img: "vide-baudroie", animal: "la baudroie abyssale", forms: ["Lumibaude", "Nyxbaude", "Abyssolanterne"], st: [
-      { hp: 55,  a: [["Lueur d'appât", 1, 10, "Pioche 1 carte."]] },
-      { hp: 100,  a: [["Petit croc", 1, 30], ["Lanterne hypnotique", 2, 40, "L'adversaire défausse 1 énergie."]] },
+      { hp: 70,  a: [["Lueur d'appât", 1, 10, "Pioche 1 carte."]] },
+      { hp: 110,  a: [["Petit croc", 1, 30], ["Lanterne hypnotique", 2, 40, "L'adversaire défausse 1 énergie."]] },
       { hp: 160, a: [["Appât du vide", 2, 60, "L'adversaire défausse 1 énergie."], ["Lumière abyssale", 4, 150, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "soleil", img: "soleil-cheval", animal: "le cheval", forms: ["Aubelin", "Solarial", "Héliogal"], st: [
-      { hp: 50,  a: [["Petit trot", 1, 20]] },
-      { hp: 95,  a: [["Sabot doré", 1, 35], ["Galop ardent", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
-      { hp: 150, a: [["Charge solaire", 2, 60, "10 dégâts infligés aux créatures du banc adverse."], ["Cavalcade du zénith", 4, 160, "Défausse 2 énergies Soleil."]] }
+      { hp: 60,  a: [["Petit trot", 1, 20]] },
+      { hp: 105,  a: [["Sabot doré", 1, 35], ["Galop ardent", 2, 60, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 150, a: [["Charge solaire", 2, 60, "10 dégâts infligés aux créatures du banc adverse."], ["Cavalcade du zénith", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "soleil", img: "soleil-tamarin", animal: "le tamarin", forms: ["Tamarilu", "Solarmin", "Héliotamar"], st: [
-      { hp: 45,  a: [["Main curieuse", 1, 10, "Pioche 1 carte."]] },
-      { hp: 90,  a: [["Saut de branche", 1, 30], ["Cri doré", 2, 45, "Pioche 1 carte."]] },
-      { hp: 140, a: [["Danse de rayons", 2, 50, "Pioche 1 carte."], ["Halo de la canopée", 3, 80, "Dégâts reçus -20 au tour suivant."]] }
+      { hp: 55,  a: [["Main curieuse", 1, 10, "Pioche 1 carte."]] },
+      { hp: 100,  a: [["Saut de branche", 1, 30], ["Cri doré", 2, 45, "Pioche 1 carte."]] },
+      { hp: 150, a: [["Danse de rayons", 2, 50, "Pioche 1 carte."], ["Halo de la canopée", 3, 80, "Dégâts reçus -20 au tour suivant."]] }
     ] },
     { k: "soleil", img: "soleil-elephant", animal: "l'éléphant", forms: ["Solélé", "Solaphant", "Héliophant"], st: [
-      { hp: 65,  a: [["Jet d'étincelles", 1, 10, "Soigne 10 PV."]] },
-      { hp: 115, a: [["Barrissement", 1, 25], ["Charge dorée", 2, 55, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 75,  a: [["Jet d'étincelles", 1, 10, "Soigne 10 PV."]] },
+      { hp: 125, a: [["Barrissement", 1, 25], ["Charge dorée", 2, 55, "Dégâts reçus -10 au tour suivant."]] },
       { hp: 180, a: [["Défenses d'or", 2, 55], ["Écrasement solaire", 4, 150, "Défausse 2 énergies Soleil."]] }
     ] },
     { k: "lune", img: "lune-ours", animal: "l'ours", forms: ["Lunours", "Sélénours", "Pleinours"], st: [
-      { hp: 60,  a: [["Câlin d'argent", 1, 10, "Soigne 10 PV."]] },
-      { hp: 105, a: [["Patte givrée", 1, 30], ["Étreinte lunaire", 2, 50, "Dégâts reçus -10 au tour suivant."]] },
+      { hp: 70,  a: [["Câlin d'argent", 1, 10, "Soigne 10 PV."]] },
+      { hp: 115, a: [["Patte givrée", 1, 30], ["Étreinte lunaire", 2, 50, "Dégâts reçus -10 au tour suivant."]] },
       { hp: 165, a: [["Griffe de pleine lune", 2, 60], ["Hurlement des étoiles", 3, 80, "Dégâts reçus -20 au tour suivant."]] }
     ] },
     { k: "lune", img: "lune-phalene", animal: "la phalène", forms: ["Phalunet", "Lunaphène", "Sélénaphène"], st: [
-      { hp: 45,  a: [["Battement de duvet", 1, 10, "Pioche 1 carte."]] },
-      { hp: 80,  a: [["Poussière d'argent", 1, 30], ["Danse des ailes", 2, 45, "Soigne 10 PV d'une créature du banc."]] },
-      { hp: 125, a: [["Vitrail de lune", 2, 45, "Pioche 1 carte."], ["Pluie de poussière", 3, 80, "10 dégâts infligés aux créatures du banc adverse."]] }
+      { hp: 55,  a: [["Battement de duvet", 1, 10, "Pioche 1 carte."]] },
+      { hp: 90,  a: [["Poussière d'argent", 1, 30], ["Danse des ailes", 2, 45, "Soigne 10 PV d'une créature du banc."]] },
+      { hp: 135, a: [["Vitrail de lune", 2, 45, "Pioche 1 carte."], ["Pluie de poussière", 3, 80, "10 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "lune", img: "lune-chat", animal: "le chat", forms: ["Lunaminet", "Mirelune", "Chatélune"], st: [
-      { hp: 50,  a: [["Patte curieuse", 1, 20]] },
-      { hp: 90,  a: [["Griffe de velours", 1, 35], ["Saut lunaire", 2, 45, "L'adversaire défausse 1 énergie."]] },
+      { hp: 60,  a: [["Patte curieuse", 1, 20]] },
+      { hp: 100,  a: [["Griffe de velours", 1, 35], ["Saut lunaire", 2, 45, "L'adversaire défausse 1 énergie."]] },
       { hp: 135, a: [["Regard d'éclipse", 2, 55, "L'adversaire défausse 1 énergie."], ["Nuit de pleine lune", 3, 80, "Soigne 20 PV."]] }
     ] },
     { k: "lune", img: "lune-meduse", animal: "la méduse", forms: ["Méduluna", "Lunaméduse", "Sélénaduse"], st: [
-      { hp: 55,  a: [["Pulsation", 1, 25]] },
-      { hp: 95,  a: [["Tentacule de voile", 1, 40], ["Marée lumineuse", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 65,  a: [["Pulsation", 1, 25]] },
+      { hp: 105,  a: [["Tentacule de voile", 1, 35], ["Marée lumineuse", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 145, a: [["Ombrelle de lune", 2, 60, "Soigne 10 PV."], ["Déferlante d'argent", 4, 140, "20 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "comete", img: "comete-colibri", animal: "le colibri", forms: ["Colibrulle", "Cométicolibri", "Astrocolibri"], st: [
-      { hp: 45,  a: [["Bec vif", 1, 25]] },
-      { hp: 80,  a: [["Vol stationnaire", 1, 35], ["Piqué de nectar", 2, 55, "Pioche 1 carte."]] },
+      { hp: 65,  a: [["Bec vif", 1, 25]] },
+      { hp: 90,  a: [["Vol stationnaire", 1, 35], ["Piqué de nectar", 2, 55, "Pioche 1 carte."]] },
       { hp: 120, a: [["Aile de cristal", 2, 65], ["Fleur d'étoile", 4, 160, "Cette créature s'inflige 30 dégâts."]] }
     ] },
     { k: "comete", img: "comete-raie", animal: "la raie manta", forms: ["Mantétin", "Cométaraie", "Astromanta"], st: [
-      { hp: 55,  a: [["Glisse brillante", 1, 20]] },
-      { hp: 95,  a: [["Aile de glace", 1, 35], ["Ondulation", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
+      { hp: 70,  a: [["Glisse brillante", 1, 20]] },
+      { hp: 105,  a: [["Aile de glace", 1, 35], ["Ondulation", 2, 50, "10 dégâts infligés aux créatures du banc adverse."]] },
       { hp: 140, a: [["Vol de comète", 2, 65], ["Voile stellaire", 4, 130, "20 dégâts infligés aux créatures du banc adverse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-hippocampe", animal: "l'hippocampe", forms: ["Hippolu", "Nébuhippo", "Cosmohippocampe"], st: [
-      { hp: 55,  a: [["Bulle de brume", 1, 10, "Soigne 10 PV."]] },
-      { hp: 100, a: [["Souffle de gaz", 1, 30], ["Spirale de brume", 2, 40, "Soigne 10 PV d'une créature du banc."]] },
+      { hp: 65,  a: [["Bulle de brume", 1, 10, "Soigne 10 PV."]] },
+      { hp: 110, a: [["Souffle de gaz", 1, 30], ["Spirale de brume", 2, 40, "Soigne 10 PV d'une créature du banc."]] },
       { hp: 155, a: [["Valse des nuages", 2, 50, "Dégâts reçus -20 au tour suivant."], ["Spirale galactique", 4, 140, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-grenouille", animal: "la grenouille", forms: ["Ranébu", "Nébuliranée", "Cosmoranée"], st: [
-      { hp: 60,  a: [["Bulle sautillante", 1, 10, "Pioche 1 carte."]] },
-      { hp: 105, a: [["Langue de gaz", 1, 30], ["Saut de nénuphar", 2, 50, "Pioche 1 carte."]] },
+      { hp: 70,  a: [["Bulle sautillante", 1, 10, "Pioche 1 carte."]] },
+      { hp: 115, a: [["Langue de gaz", 1, 30], ["Saut de nénuphar", 2, 50, "Pioche 1 carte."]] },
       { hp: 165, a: [["Chant de la mare", 2, 55, "Soigne 20 PV."], ["Grande bulle cosmique", 4, 145, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "nebuleuse", img: "nebuleuse-alpaga", animal: "l'alpaga", forms: ["Nébulama", "Alpanébula", "Cosmalpaga"], st: [
-      { hp: 65,  a: [["Laine duveteuse", 1, 10, "L'attaquant subit 10 dégâts."]] },
-      { hp: 110, a: [["Coup de tête", 1, 30], ["Toison de brume", 2, 45, "Dégâts reçus -20 au tour suivant."]] },
+      { hp: 75,  a: [["Laine duveteuse", 1, 10, "L'attaquant subit 10 dégâts."]] },
+      { hp: 120, a: [["Coup de tête", 1, 30], ["Toison de brume", 2, 45, "Dégâts reçus -20 au tour suivant."]] },
       { hp: 170, a: [["Marche des nuées", 2, 55, "10 dégâts infligés aux créatures du banc adverse."], ["Tempête de toison", 4, 145, "Défausse 2 énergies Nébuleuse."]] }
     ] },
     { k: "vide", img: "vide-chauvesouris", animal: "la chauve-souris", forms: ["Vespéru", "Nocturvide", "Abyssovespère"], st: [
-      { hp: 40,  a: [["Cri aigu", 1, 20]] },
-      { hp: 80,  a: [["Battement d'ombre", 1, 30], ["Écho du néant", 2, 40, "L'adversaire défausse 1 énergie."]] },
+      { hp: 55,  a: [["Cri aigu", 1, 20]] },
+      { hp: 90,  a: [["Battement d'ombre", 1, 30], ["Écho du néant", 2, 40, "L'adversaire défausse 1 énergie."]] },
       { hp: 125, a: [["Morsure d'écho", 2, 55, "L'adversaire défausse 1 énergie."], ["Nuée d'éclipse", 4, 150, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "vide", img: "vide-araignee", animal: "l'araignée", forms: ["Aranéant", "Arachnovide", "Tisséant"], st: [
-      { hp: 50,  a: [["Fil d'ombre", 1, 20]] },
-      { hp: 90,  a: [["Piqûre d'étoile", 1, 30], ["Toile du vide", 2, 45, "L'adversaire défausse 1 énergie."]] },
+      { hp: 65,  a: [["Fil d'ombre", 1, 20]] },
+      { hp: 100,  a: [["Piqûre d'étoile", 1, 30], ["Toile du vide", 2, 45, "L'adversaire défausse 1 énergie."]] },
       { hp: 150, a: [["Pattes de cristal", 2, 60], ["Toile du trou noir", 4, 150, "Défausse toutes les énergies Vide."]] }
     ] },
     { k: "vide", img: "vide-requin", animal: "le requin", forms: ["Squalu", "Squalombre", "Abyssquale"], st: [
-      { hp: 45,  a: [["Petite dent", 1, 25]] },
-      { hp: 90,  a: [["Croc du néant", 1, 40], ["Frénésie noire", 2, 55, "Cette créature s'inflige 10 dégâts."]] },
-      { hp: 140, a: [["Mâchoire du vide", 2, 65], ["Trou noir dévorant", 4, 160, "Défausse toutes les énergies Vide."]] }
+      { hp: 60,  a: [["Petite dent", 1, 25]] },
+      { hp: 100,  a: [["Croc du néant", 1, 40], ["Frénésie noire", 2, 55, "Cette créature s'inflige 10 dégâts."]] },
+      { hp: 150, a: [["Mâchoire du vide", 2, 65], ["Trou noir dévorant", 4, 160, "Défausse toutes les énergies Vide."]] }
     ] }
   ];
   /* ---------- Constellations : les 12 signes, cartes sans lignée, rareté « Constellation » ---------- */
   var ZOD = [
-    { key: "belier", sign: "Bélier", no: "I", dates: "21 mars – 19 avril", k: "soleil", name: "Aries", hp: 160,
-      a: [["Coup de bélier", ["soleil", "*"], 60, "Cette créature s'inflige 10 dégâts."], ["Charge céleste", ["soleil", "soleil", "*", "*"], 140, "L'adversaire défausse 1 énergie."]],
+    { key: "belier", sign: "Bélier", no: "I", dates: "21 mars – 19 avril", k: "soleil", name: "Aries", hp: 140,
+      a: [["Coup de bélier", ["soleil", "*"], 60, "Cette créature s'inflige 10 dégâts."], ["Charge céleste", ["soleil", "soleil", "*", "*"], 140, "Défausse tous ses orbes."]],
       s: [[18, 62, 1.3], [36, 52, 1.5], [54, 44, 2.2], [70, 40, 2.8], [82, 50, 1.2], [60, 68, 1]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]] },
-    { key: "taureau", sign: "Taureau", no: "II", dates: "20 avril – 20 mai", k: "nebuleuse", name: "Taurus", hp: 190,
-      a: [["Coup de sabot", ["nebuleuse", "*"], 60], ["Ruée cosmique", ["nebuleuse", "nebuleuse", "*", "*"], 150, "Cette créature s'inflige 20 dégâts."]],
+    { key: "taureau", sign: "Taureau", no: "II", dates: "20 avril – 20 mai", k: "nebuleuse", name: "Taurus", hp: 150,
+      a: [["Coup de sabot", ["nebuleuse", "*"], 60], ["Ruée cosmique", ["nebuleuse", "nebuleuse", "*", "*"], 150, "Défausse tous ses orbes."]],
       s: [[12, 24, 1.4], [32, 46, 1.6], [46, 56, 1.8], [58, 62, 3.2], [68, 50, 1.6], [80, 40, 1.6], [92, 20, 1.4], [42, 74, 1.2], [26, 64, 1.1]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [2, 8]] },
-    { key: "gemeaux", sign: "Gémeaux", no: "III", dates: "21 mai – 20 juin", k: "comete", name: "Gemini", hp: 130,
-      a: [["Double éclat", ["comete", "*"], 50, "Pioche 1 carte."], ["Fusion stellaire", ["comete", "comete", "*", "*"], 150]],
+    { key: "gemeaux", sign: "Gémeaux", no: "III", dates: "21 mai – 20 juin", k: "comete", name: "Gemini", hp: 120,
+      a: [["Double éclat", ["comete", "*"], 50, "Pioche 1 carte."], ["Fusion stellaire", ["comete", "comete", "*", "*"], 150, "Défausse tous ses orbes."]],
       s: [[30, 14, 2.6], [50, 12, 2.8], [28, 34, 1.4], [34, 56, 1.5], [30, 78, 1.5], [26, 94, 1.4], [48, 32, 1.4], [52, 54, 1.5], [56, 76, 1.5], [62, 92, 1.4]], l: [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [1, 6], [6, 7], [7, 8], [8, 9], [3, 7]] },
-    { key: "cancer", sign: "Cancer", no: "IV", dates: "21 juin – 22 juillet", k: "lune", name: "Cancer", hp: 180,
-      a: [["Pince d'argent", ["lune", "*"], 40, "Dégâts reçus -20 au tour suivant."], ["Marée de lune", ["lune", "lune", "*", "*"], 130, "Soigne 30 PV."]],
+    { key: "cancer", sign: "Cancer", no: "IV", dates: "21 juin – 22 juillet", k: "lune", name: "Cancer", hp: 140,
+      a: [["Pince d'argent", ["lune", "*"], 40, "Dégâts reçus -20 au tour suivant."], ["Marée de lune", ["lune", "lune", "*", "*"], 130, "Défausse tous ses orbes."]],
       s: [[50, 52, 1.8], [34, 28, 1.4], [66, 32, 1.7], [26, 84, 1.5], [74, 80, 1.5], [50, 34, 1.1]], l: [[0, 1], [0, 2], [0, 3], [0, 4], [5, 0]] },
-    { key: "lion", sign: "Lion", no: "V", dates: "23 juillet – 22 août", k: "soleil", name: "Leo", hp: 180,
-      a: [["Griffe de lumière", ["soleil", "*"], 50], ["Rugissement du zénith", ["soleil", "soleil", "*", "*"], 150, "10 dégâts infligés aux créatures du banc adverse."]],
+    { key: "lion", sign: "Lion", no: "V", dates: "23 juillet – 22 août", k: "soleil", name: "Leo", hp: 150,
+      a: [["Griffe de lumière", ["soleil", "*"], 50], ["Rugissement du zénith", ["soleil", "soleil", "*", "*"], 140, "Défausse tous ses orbes."]],
       s: [[20, 50, 1.4], [24, 34, 1.4], [34, 22, 1.6], [46, 18, 1.7], [56, 28, 1.7], [54, 46, 3.2], [70, 48, 1.6], [90, 54, 2.2], [76, 70, 1.6], [58, 68, 1.5]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 6], [9, 5]] },
-    { key: "vierge", sign: "Vierge", no: "VI", dates: "23 août – 22 septembre", k: "nebuleuse", name: "Virgo", hp: 150,
-      a: [["Épi d'étoiles", ["nebuleuse", "*"], 40, "Soigne 20 PV."], ["Moisson céleste", ["nebuleuse", "nebuleuse", "*", "*"], 120, "Soigne 40 PV."]],
+    { key: "vierge", sign: "Vierge", no: "VI", dates: "23 août – 22 septembre", k: "nebuleuse", name: "Virgo", hp: 130,
+      a: [["Épi d'étoiles", ["nebuleuse", "*"], 40, "Soigne 20 PV."], ["Moisson céleste", ["nebuleuse", "nebuleuse", "*", "*"], 120, "Soigne 30 PV. Défausse tous ses orbes."]],
       s: [[20, 24, 1.4], [36, 36, 1.5], [50, 48, 1.7], [64, 42, 1.7], [80, 30, 1.5], [72, 66, 1.5], [58, 90, 3.2], [46, 70, 1.3]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 7], [7, 6], [3, 5], [5, 6]] },
-    { key: "balance", sign: "Balance", no: "VII", dates: "23 septembre – 22 octobre", k: "comete", name: "Libra", hp: 160,
-      a: [["Juste mesure", ["comete", "*"], 40, "Soigne 20 PV."], ["Verdict", ["comete", "comete", "*", "*"], 130, "Dégâts reçus -20 au tour suivant."]],
+    { key: "balance", sign: "Balance", no: "VII", dates: "23 septembre – 22 octobre", k: "comete", name: "Libra", hp: 140,
+      a: [["Juste mesure", ["comete", "*"], 40, "Soigne 20 PV."], ["Verdict", ["comete", "comete", "*", "*"], 130, "Défausse tous ses orbes."]],
       s: [[50, 22, 1.6], [24, 58, 1.8], [76, 54, 1.8], [50, 84, 1.6], [88, 74, 1.4], [12, 72, 1.3]], l: [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [1, 5]] },
-    { key: "scorpion", sign: "Scorpion", no: "VIII", dates: "23 octobre – 21 novembre", k: "vide", name: "Scorpius", hp: 150,
-      a: [["Dard", ["vide", "*"], 55], ["Venin du néant", ["vide", "vide", "*", "*"], 140, "L'adversaire défausse 1 énergie."]],
+    { key: "scorpion", sign: "Scorpion", no: "VIII", dates: "23 octobre – 21 novembre", k: "vide", name: "Scorpius", hp: 130,
+      a: [["Dard", ["vide", "*"], 55], ["Venin du néant", ["vide", "vide", "*", "*"], 140, "Défausse tous ses orbes."]],
       s: [[22, 18, 1.4], [30, 28, 1.6], [34, 40, 2.0], [40, 50, 3.2], [46, 62, 1.6], [54, 74, 1.6], [64, 82, 1.6], [76, 84, 1.6], [86, 74, 1.6], [82, 62, 2.0], [14, 30, 1.2], [26, 8, 1.2]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [1, 10], [0, 11]] },
-    { key: "sagittaire", sign: "Sagittaire", no: "IX", dates: "22 novembre – 21 décembre", k: "soleil", name: "Sagittarius", hp: 150,
+    { key: "sagittaire", sign: "Sagittaire", no: "IX", dates: "22 novembre – 21 décembre", k: "soleil", name: "Sagittarius", hp: 130,
       a: [["Flèche d'or", ["soleil", "*"], 55], ["Pluie de flèches", ["soleil", "soleil", "*"], 80, "10 dégâts infligés aux créatures du banc adverse."]],
       s: [[30, 64, 1.6], [40, 48, 1.6], [56, 50, 1.7], [64, 66, 1.7], [52, 78, 1.6], [36, 76, 1.5], [48, 36, 1.5], [84, 20, 2.0], [18, 88, 1.4]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 6], [6, 2], [2, 7], [0, 8]] },
-    { key: "capricorne", sign: "Capricorne", no: "X", dates: "22 décembre – 19 janvier", k: "vide", name: "Capricornus", hp: 160,
-      a: [["Corne abyssale", ["vide", "*"], 50, "L'adversaire défausse 1 énergie."], ["Sommet du vide", ["vide", "vide", "*", "*"], 150, "Soigne la moitié des dégâts infligés."]],
+    { key: "capricorne", sign: "Capricorne", no: "X", dates: "22 décembre – 19 janvier", k: "vide", name: "Capricornus", hp: 130,
+      a: [["Corne abyssale", ["vide", "*"], 50, "L'adversaire défausse 1 énergie."], ["Sommet du vide", ["vide", "vide", "*", "*"], 140, "Défausse tous ses orbes."]],
       s: [[16, 34, 1.4], [40, 28, 1.7], [66, 40, 1.7], [86, 52, 1.6], [74, 72, 1.7], [56, 86, 1.5], [40, 70, 1.5], [26, 52, 1.5]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0]] },
-    { key: "verseau", sign: "Verseau", no: "XI", dates: "20 janvier – 18 février", k: "comete", name: "Aquarius", hp: 140,
-      a: [["Onde d'étoiles", ["comete", "*"], 50], ["Déluge céleste", ["comete", "comete", "*", "*"], 140, "10 dégâts infligés aux créatures du banc adverse."]],
+    { key: "verseau", sign: "Verseau", no: "XI", dates: "20 janvier – 18 février", k: "comete", name: "Aquarius", hp: 130,
+      a: [["Onde d'étoiles", ["comete", "*"], 50], ["Déluge céleste", ["comete", "comete", "*", "*"], 140, "Défausse tous ses orbes."]],
       s: [[14, 32, 1.4], [28, 44, 1.5], [42, 34, 1.6], [56, 46, 1.7], [70, 36, 1.6], [86, 48, 1.5], [20, 70, 1.4], [34, 82, 1.5], [48, 72, 1.6], [62, 84, 1.5], [78, 74, 1.5]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 9], [9, 10], [3, 8]] },
-    { key: "poissons", sign: "Poissons", no: "XII", dates: "19 février – 20 mars", k: "lune", name: "Pisces", hp: 150,
-      a: [["Remous argentés", ["lune", "*"], 50, "Pioche 1 carte."], ["Deux courants", ["lune", "lune", "*", "*"], 130, "Soigne 20 PV d'une créature du banc."]],
+    { key: "poissons", sign: "Poissons", no: "XII", dates: "19 février – 20 mars", k: "lune", name: "Pisces", hp: 130,
+      a: [["Remous argentés", ["lune", "*"], 50, "Pioche 1 carte."], ["Deux courants", ["lune", "lune", "*", "*"], 130, "Défausse tous ses orbes."]],
       s: [[16, 28, 1.4], [28, 22, 1.5], [38, 30, 1.7], [32, 42, 1.5], [20, 40, 1.4], [50, 54, 1.4], [70, 70, 1.6], [84, 66, 1.5], [90, 80, 1.6], [78, 90, 1.5], [66, 84, 1.4]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 6]] }
   ];
   ZOD.forEach(function (z, i) {
@@ -2415,7 +2415,7 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   function zodHTML(li) {
     var L = LINEAGES[li], Z = L.zod, E = ENERGIES[L.k], st = L.st[0], img = imgOf(L, 0), name = L.forms[0];
     var hd = '<div class="nm"><span class="stage-l">' + zglyph(Z.sign) + " Signe du " + Z.sign + " · " + Z.no + "</span><h2>" + name + '</h2></div><div class="hp"><b>' + st.hp + "</b><small>Vie</small></div>";
-    var ft = '<div class="ft"><span class="wk">Faiblesse ' + ico(E.weak, ENERGIES[E.weak].n) + '+20</span><span class="no"><i class="gem"></i>Constellation ' + String(Z.n).padStart(2, "0") + "/12</span></div>";
+    var ft = '<div class="ft"><span class="wk">Faiblesse ' + ico(E.weak, ENERGIES[E.weak].n) + '+' + Duel.R.WEAK + '</span><span class="no"><i class="gem"></i>Constellation ' + String(Z.n).padStart(2, "0") + "/12</span></div>";
     return '<article class="rc fa zod" data-t="7" data-e="' + L.k + '" aria-label="' + name + ", signe du " + Z.sign + ", énergie " + E.n + ', rareté constellation"><div class="rc-in">' +
       '<div class="zd-sky"></div><div class="fx-stars"></div><div class="zd-art"><img src="' + img + '" alt="" onerror="var a=this.closest(\'.rc\');if(a)a.classList.add(\'noart\');this.remove()"></div>' +
       '<div class="zd-void"><span class="zd-wm">' + zglyph(Z.sign) + '</span></div>' + constSvg(Z) + '<div class="fx-drift"></div>' +
@@ -2431,7 +2431,7 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
     var stage = f === 0 ? "Forme de départ" : "Évolue de " + L.forms[f - 1];
     var num = li * 6 + t;
     var hd = '<div class="nm"><span class="stage-l">' + stage + "</span><h2>" + name + '</h2></div><div class="hp"><b>' + L.st[f].hp + "</b><small>Vie</small></div>";
-    var ft = '<div class="ft"><span class="wk">Faiblesse ' + ico(E.weak, ENERGIES[E.weak].n) + '+20</span><span class="no"><i class="gem"></i>' + pad3(num) + "/" + pad3(regTotal()) + "</span></div>";
+    var ft = '<div class="ft"><span class="wk">Faiblesse ' + ico(E.weak, ENERGIES[E.weak].n) + '+' + Duel.R.WEAK + '</span><span class="no"><i class="gem"></i>' + pad3(num) + "/" + pad3(regTotal()) + "</span></div>";
     var aria = name + ", énergie " + E.n + ", rareté " + TIERS[t].n.toLowerCase();
     var head = '<article class="rc ' + (t <= 3 ? "std" : "fa") + '" data-t="' + t + '" data-e="' + L.k + '" aria-label="' + aria + '"><div class="rc-in">';
     if (t <= 3) {
@@ -2469,7 +2469,7 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
 var Duel = (function (LINEAGES, ENERGIES) {
   var R = {
     HAND: 5, BENCH: 3, DECK: 20, POINTS: 3, SKY: 1, ORB_PER_TURN: 1, ATTACH: 1, MAX_ATT: 4, MAX_TURNS: 12, RETREAT: 1,
-    WEAK: 20, CONJ: 20, CONJ3: 60, MIN_E: 1, MAX_E: 3, COPIES: 2, MIN_BASICS: 6, FIRST_NO_DRAW: true, SPELLS_MAX: 4, SPELL_TURN: 1, ZOD_MAX: 2, GARD_MAX: 3
+    WEAK: 10, CONJ: 20, CONJ3: 60, MIN_E: 1, MAX_E: 3, COPIES: 2, MIN_BASICS: 4, FIRST_NO_DRAW: true, SPELLS_MAX: 4, SPELL_TURN: 1, ZOD_MAX: 2, GARD_MAX: 3
   };
   var KEYS = ["soleil", "lune", "comete", "nebuleuse", "vide"];
   var NAME2KEY = { "Soleil": "soleil", "Lune": "lune", "Comète": "comete", "Nébuleuse": "nebuleuse", "Vide": "vide" };
@@ -2492,7 +2492,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if ((m = /(\d+) dégâts infligés aux créatures du banc adverse/.exec(text))) out.push({ k: "bench", n: +m[1] });
     if (/Bloque l'attaque adverse/.test(text)) out.push({ k: "block" });
     if ((m = /Cette créature s'inflige (\d+) dégâts/.exec(text))) out.push({ k: "recoil", n: +m[1] });
-    if (/Défausse toutes les énergies (\S+)/.test(text)) { m = /Défausse toutes les énergies (\S+)/.exec(text); out.push({ k: "dump", e: NAME2KEY[m[1].replace(/\.$/, "")], n: 99 }); }
+    if (/Défausse tous ses orbes/.test(text)) out.push({ k: "dump", e: null, n: 99 });
+    else if (/Défausse toutes les énergies (\S+)/.test(text)) { m = /Défausse toutes les énergies (\S+)/.exec(text); out.push({ k: "dump", e: NAME2KEY[m[1].replace(/\.$/, "")], n: 99 }); }
     else if ((m = /Défausse (\d+) énergies (\S+)/.exec(text))) out.push({ k: "dump", e: NAME2KEY[m[2].replace(/\.$/, "")], n: +m[1] });
     if ((m = /Dégâts reçus -(\d+)/.exec(text))) out.push({ k: "reduce", n: +m[1] });
     if (/L'adversaire défausse 1 énergie/.test(text)) out.push({ k: "burn", n: 1 });
@@ -3012,7 +3013,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           else { me.fx.block = true; P.lastBlockTn = P.tn; ev(G, { t: "buff", p: p, uid: me.uid, what: "block" }); }
           break;
         case "recoil": ev(G, { t: "hit", p: opp(p), uid: me.uid, n: f.n, recoil: true }); if (damageTo(G, p, me, f.n)) ko(G, p, me); break;
-        case "dump": var n = 0; me.orbs = me.orbs.filter(function (e) { if (e === f.e && n < f.n) { n++; return false; } return true; }); if (n) ev(G, { t: "dump", p: p, uid: me.uid, e: f.e, n: n }); break;
+        case "dump": var n = 0; me.orbs = me.orbs.filter(function (e) { if ((f.e === null || e === f.e) && n < f.n) { n++; return false; } return true; }); if (n) ev(G, { t: "dump", p: p, uid: me.uid, e: f.e, n: n }); break;
         case "reduce": me.fx.reduce = f.n; ev(G, { t: "buff", p: p, uid: me.uid, what: "reduce", n: f.n }); break;
         case "burn": if (Q.active && Q.active.orbs.length) { var i = ri(G, Q.active.orbs.length), e = Q.active.orbs.splice(i, 1)[0]; ev(G, { t: "burn", p: opp(p), uid: Q.active.uid, e: e }); } break;
         case "thorns": me.fx.thorns = f.n; ev(G, { t: "buff", p: p, uid: me.uid, what: "thorns", n: f.n }); break;
@@ -5946,7 +5947,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           else if (e.txt === "gravity") logTxt((mineP ? D.name + " remet" : "Tu remets") + " une carte de sa main dans son deck".replace("sa main dans son", mineP ? "sa main dans son" : "ta main dans ton"));
           else if (e.txt === "fetch" || e.txt === "recall") logTxt(mineP ? nmAny(e.id) + " rejoint ta main" : D.name + " récupère une créature");
           render(); await wait(announce ? 600 : 350); break;
-        case "dump": if (e.moved) { SFX.swap(); float(e.uid, "Orbe déplacé", "blk"); await wait(350); break; } SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + " " + eName(e.e) + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "blk"); await wait(500); break;
+        case "dump": if (e.moved) { SFX.swap(); float(e.uid, "Orbe déplacé", "blk"); await wait(350); break; } SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + (e.e ? " " + eName(e.e) : "") + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "blk"); await wait(500); break;
         case "buff": SFX.shield(); if (e.what === "block") float(e.uid, "Protégé", "blk"); else if (e.what === "reduce") float(e.uid, "−" + e.n + " reçus", "blk"); else float(e.uid, "Épines", "blk"); await wait(450); break;
         case "noblock": logTxt("Pas deux blocages d'affilée"); await wait(500); break;
         case "promote": SFX.drop(); logTxt(who(e.p) + (mineP ? " envoies " : " envoie ") + nm(e.uid) + " au combat"); await wait(announce ? 500 : 250); break;
