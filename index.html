@@ -3810,7 +3810,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       return fb().then(function (f) {
         var u = f.auth().currentUser; if (!u) throw { code: "none" };
         var db = f.firestore(), id = u.uid;
-        var refs = ["data/users/" + id + "/save", "invites/" + id, "claims/" + id, "lb/" + id, "pl/" + id, "to/" + id, "ta/" + id, "px/" + id];
+        var nk = String((typeof S !== "undefined" && S.m && S.m.pf && S.m.pf.name) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 32);
+        var refs = (nk ? ["names/" + nk] : []).concat(["data/users/" + id + "/save", "invites/" + id, "claims/" + id, "lb/" + id, "pl/" + id, "to/" + id, "ta/" + id, "px/" + id]);
         return Promise.all(refs.map(function (p) { return db.doc(p).delete().catch(function () {}); })).then(function () { return u.delete(); });
       });
     }
@@ -6360,9 +6361,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function pfName() { return (S.m.pf && S.m.pf.name) || "Voyageur"; }
     /* Filtre de noms : règles internes (à doubler d'un contrôle serveur + signalement le jour du multijoueur) */
     var NB_IN = ("merde putain salope salaud connard connasse encule enfoire niquer niquetamere batard pedophile pedocriminel pouffiasse bougnoule negre youpin tapette gouine bamboula chinetoque violeur suceur couille porno sexe branl sodomi nichon nazi hitler daech " +
+      "bicot youtre niakoue chintok negro salenoir salearabe salejuif salenegre salebeur salerebeu salechinois salenoire terroriste jihad djihad kamikaze suicide pedale baltringue grosseputain fillsdepute filsdepute ntamere nikta tamere tonpere enculer zgueg " +
+       "kkk whitepower siegheil holocaust genocide hamas alqaida " +
       "fuck shit bitch cunt pussy whore slut bastard asshole nigger nigga faggot rapist porn penis vagina dildo jizz wank twat killyourself " +
+      "kike wetback tranny retarded motherfucker cocksucker blowjob handjob boobs titties hentai onlyfans nazi " +
       "admin moderat officiel official claude anthropic").split(" ");
-    var NB_EX = "con cul bite pute fdp ntm tg pd zob nique sex bander dick cock fag rape cum anal kys retard heil".split(" ");
+    var NB_EX = "con cul bite pute fdp ntm tg pd zob nique sex bander dick cock fag rape cum anal kys retard heil raton boche bougnoul chink spic coon gook paki nazis ss sa ".trim().split(" ");
     var NB_WH = "modo support staff constellation constellations".split(" ");
     function nbNorm(s, leet) {
       s = s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -6384,6 +6388,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
       return bad;
     }
+    window.__nameOk = function (v) { return cleanName(v).ok; };
     function cleanName(raw) {
       var v = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
       if (v.length < 3) return { ok: false, err: "Au moins 3 caractères." };
@@ -6402,7 +6407,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (!r.ok) { nameBox(r.err, val); return; }
         if (r.v === S.m.pf.name) return;
         if (nameLeft() > 0) { toast("Tu pourras changer de nom plus tard."); return; }
-        S.m.pf.name = r.v; S.m.pf.nts = Date.now(); save(); SFX.coin(); toast("Nom modifié", true); renderAll();
+        var apply = function () { S.m.pf.name = r.v; S.m.pf.nts = Date.now(); save(); SFX.coin(); toast("Nom modifié", true); renderAll(); try { Cloud.dirty(); } catch (e) {} };
+        if (typeof Cloud === "undefined" || !Cloud.namesOn()) { apply(); return; }
+        if (Cloud.namesNeedLogin()) { nameBox("Connecte-toi (Profil › Se connecter) pour choisir ton nom.", val); return; }
+        toast("Vérification du nom…");
+        Cloud.claimName(r.v, S.m.pf.name).then(function (res) {
+          if (res.ok) apply();
+          else if (res.taken) nameBox("Ce nom est déjà utilisé." + (res.suggest ? " Essaie « " + esc(res.suggest) + " »." : ""), res.suggest || val);
+          else nameBox("Vérification impossible pour l'instant. Réessaie.", val);
+        });
       });
       var inp = document.getElementById("pfIn");
       if (inp) { inp.addEventListener("input", function () { val = inp.value; }); try { inp.focus(); inp.select(); } catch (e) {} }
@@ -7558,6 +7571,48 @@ var Duel = (function (LINEAGES, ENERGIES) {
         '<button type="button" class="cl-row" data-cl="trade"><span class="cl-t"><b>Échanges</b><small>' + trSub() + '</small></span><i class="cl-go" aria-hidden="true"></i></button>' +
         "</div></div>" + acc;
     }
+    /* ===== noms uniques (Firebase) : une fiche names/<nom simplifié> par joueur ===== */
+    function nameKey(n) { return String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 32); }
+    function namesOn() { return Backend.kind() === "firebase"; }
+    function namesNeedLogin() { return namesOn() && !on; }
+    function freeKey(k) { return wait(db.doc("names/" + k).get()).then(function (s) { return !s.exists || (s.data() || {}).uid === uid; }); }
+    function suggestFor(name) {
+      var base = String(name).replace(/\d+$/, "").slice(0, 14) || "Joueur", tries = [], i;
+      for (i = 1; i <= 9; i++) tries.push(base + i);
+      for (i = 0; i < 4; i++) tries.push(base.slice(0, 13) + (10 + Math.floor(Math.random() * 990)));
+      var go = function (j) {
+        if (j >= tries.length) return Promise.resolve("");
+        if (window.__nameOk && !window.__nameOk(tries[j])) return go(j + 1);
+        return freeKey(nameKey(tries[j])).then(function (f) { return f ? tries[j] : go(j + 1); }, function () { return ""; });
+      };
+      return go(0);
+    }
+    /* réserve newName pour ce joueur ; libère l'ancien nom */
+    function claimName(newName, oldName) {
+      if (!on || !db) return Promise.resolve({ err: 1 });
+      var k = nameKey(newName), ok = nameKey(oldName), fs = window.firebase && window.firebase.firestore();
+      if (!k) return Promise.resolve({ err: 1 });
+      var ref = db.doc("names/" + k);
+      var run = fs && fs.runTransaction ? fs.runTransaction(function (tx) {
+        return tx.get(ref).then(function (s) {
+          if (s.exists && (s.data() || {}).uid !== uid) return { taken: 1 };
+          tx.set(ref, { uid: uid, n: String(newName).slice(0, 16), t: Date.now() });
+          return { ok: 1 };
+        });
+      }) : freeKey(k).then(function (f) { return f ? ref.set({ uid: uid, n: String(newName).slice(0, 16), t: Date.now() }).then(function () { return { ok: 1 }; }) : { taken: 1 }; });
+      return wait(run).then(function (r) {
+        if (r.ok) { if (ok && ok !== k) db.doc("names/" + ok).delete().catch(function () {}); return r; }
+        return suggestFor(newName).then(function (sg) { return { taken: 1, suggest: sg }; });
+      }, function (e) { return (e && e.code === "permission-denied") ? suggestFor(newName).then(function (sg) { return { taken: 1, suggest: sg }; }) : { err: 1 }; });
+    }
+    /* à la connexion : le nom de cet appareil doit être à ce joueur, sinon on en propose un libre */
+    function ensureName() {
+      if (!namesOn() || !on) return Promise.resolve();
+      var n = S.m && S.m.pf && S.m.pf.name; if (!n) return Promise.resolve();
+      return claimName(n, "").then(function (r) {
+        if (r.taken && r.suggest) { S.m.pf.name = r.suggest; save(); renderAll(); toast("« " + n + " » était déjà pris : tu t'appelles maintenant « " + r.suggest + " ». Tu peux le changer dans ton profil.", true); }
+      }).catch(function () {});
+    }
     /* ===== fenêtres de compte (Firebase) ===== */
     var LEGAL = "https://constellatcg.github.io/";
     function loginSheet() {
@@ -7673,7 +7728,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }).then(function () {
           if (!db || !uid) return;
           on = true; setState("busy");
-          return sync(false).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
+          return sync(false).then(function () { return ensureName(); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
         }).catch(function () { setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
@@ -7685,7 +7740,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           return ids.map(function (id, i) { var p = a[i]; return { id: id, n: p ? p.n : "Ami", lv: p ? p.lv : 0, mutual: !!(p && p.fr[uid]) }; });
         });
       },
-      boot: boot, accountHTML: accountHTML, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
+      boot: boot, accountHTML: accountHTML, namesOn: namesOn, namesNeedLogin: namesNeedLogin, claimName: claimName, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
       /* pour les tests */ tr: { sync: trSync, propose: propose, accept: accept, refuse: refuse, cancel: cancel, addFriend: addFriend, incoming: incoming, state: T_, sheet: tradeSheet, limit: limitMsg }, sync: sync, claim: claim, collect: collect, upload: upload, restore: restore, myCode: myCode, codeOf: codeOf, isOn: function () { return on; }, st: function () { return { state: state, hold: hold, remote: remote, uid: uid }; }
     };
   })();
