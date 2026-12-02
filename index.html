@@ -8364,17 +8364,25 @@ var Duel = (function (LINEAGES, ENERGIES) {
         (n ? n + " nouveau" + (n > 1 ? "x" : "") + " message" + (n > 1 ? "s" : "") : "Actualités, événements et messages") + "</small></span>" + (n ? '<i class="dot">' + n + "</i>" : "") + "</button>";
     }
     var KIND = { maj: "Mise à jour", event: "Événement", info: "Info", warn: "Message privé", msg: "Message privé" };
+    /* à l'ouverture : on recharge toujours, pour voir les annonces publiées depuis le lancement du jeu */
     function sheet() {
+      openSheet("Boîte de réception", '<div class="cl-sh ib-sh"><p class="cl-n">Chargement…</p></div>');
+      busy = false;
+      load().then(draw, draw);
+    }
+    function draw() {
+      if (!sheetEl || !sheetEl.querySelector(".ib-sh")) return;
       var all = news.concat(mine).sort(function (a, b) { return b.t - a.t; }), s = seen();
       var h = '<div class="cl-sh ib-sh">' + (all.length ? all.map(function (x) {
         return '<article class="ib-it k-' + esc(x.kind) + (x.t > s ? " new" : "") + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span><time>" + when(x.t) + "</time></header>" +
           "<h3>" + esc(x.title) + "</h3><p>" + esc(x.body).replace(/\n/g, "<br>") + "</p></article>";
       }).join("") : '<p class="cl-n">Aucun message pour le moment.</p>') + "</div>";
-      openSheet("Boîte de réception", h);
+      sheetEl.querySelector(".ib-sh").outerHTML = h;
       S.m.ibs = Date.now(); save(); try { Missions.renderHome(); } catch (e) {}
     }
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ib]"); if (!b) return; SFX.touch(); sheet(); });
-    setInterval(function () { if (!document.hidden && Cloud.db()) load(); }, 5 * 60000);
+    setInterval(function () { if (!document.hidden && Cloud.db()) load(); }, 3 * 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && Cloud.db()) load(); });
     return { load: load, homeHTML: homeHTML, sheet: sheet, unread: unread };
   })();
 
@@ -8524,7 +8532,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var T = el.querySelector("#admT").value.trim(), B = el.querySelector("#admB").value.trim(), K = el.querySelector("#admK").value;
         if (!T || !B) { toast("Titre et texte obligatoires"); return; }
         b.disabled = true;
-        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now() }).then(function () { toast("Annonce publiée", true); messages(); }, function (x) { b.disabled = false; denied(x); });
+        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now() }).then(function () { toast("Annonce publiée", true); messages(); try { Inbox.load(); } catch (e) {} }, function (x) { b.disabled = false; denied(x); });
         return;
       }
       if (a === "del") { b.disabled = true; db().doc("news/" + b.dataset.u).delete().then(function () { toast("Annonce supprimée"); messages(); }, function (x) { b.disabled = false; denied(x); }); return; }
