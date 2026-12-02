@@ -165,7 +165,9 @@ img { -webkit-user-drag: none; user-drag: none; }
 .op.bulk .sum-btns.sticky { position: sticky; bottom: 0; width: 100%; padding: 14px 0 16px; background: linear-gradient(transparent, #0A0820 38%); z-index: 20; }
 /* récap ×10 : chaque carte isolée (badges sous la barre de boutons), sections hors écran non dessinées, effets brillants en pause pendant le défilement */
 .op.bulk .sum-btns.sticky::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: #0A0820; }
-.op.bulk .bk-row .sum-card { isolation: isolate; contain: layout paint; }
+.op.bulk .bk-row .sum-card *, .op.bulk .bk-row .sum-card *::before, .op.bulk .bk-row .sum-card *::after { animation: none !important; transition: none !important; will-change: auto !important; }
+.op.bulk .bk-row .rc::before, .op.bulk .bk-row .rc::after, .op.bulk .bk-row .fx-drift { display: none !important; }
+.op.bulk .bk-row .rc.zod .rc-in { transform: none; }
 .op.scrolling .sum-card, .op.scrolling .sum-card *, .op.scrolling .sum-card *::before, .op.scrolling .sum-card *::after { animation-play-state: paused !important; transition: none !important; }
 .op-skip { border: 0; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font: 600 13px var(--font-display); }
 .op-stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
@@ -2370,6 +2372,17 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   /* haute définition : seulement pour les cartes affichées en grand (détail, aperçu en combat, ouverture de booster) */
   var HDSET = "comete-1 comete-2 comete-3 comete-colibri-1 comete-colibri-2 comete-colibri-3 comete-dauphin-1 comete-dauphin-2 comete-dauphin-3 comete-guepard-1 comete-guepard-2 comete-guepard-3 comete-lapin-1 comete-lapin-2 comete-lapin-3 comete-libellule-1 comete-libellule-2 comete-libellule-3 comete-martinet-1 comete-martinet-2 comete-martinet-3 comete-raie-1 comete-raie-2 comete-raie-3 lune-1 lune-3 lune-chat-1 lune-chat-2 lune-chat-3 lune-chouette-1 lune-chouette-2 lune-chouette-3 lune-cygne-1 lune-cygne-2 lune-cygne-3 lune-loup-1 lune-loup-2 lune-loup-3 lune-meduse-1 lune-meduse-2 lune-meduse-3 lune-ours-1 lune-ours-2 lune-ours-3 lune-phalene-1 lune-phalene-2 lune-phalene-3 nebuleuse-alpaga-1 nebuleuse-alpaga-2 nebuleuse-alpaga-3 nebuleuse-axolotl-1 nebuleuse-axolotl-2 nebuleuse-axolotl-3 nebuleuse-cameleon-1 nebuleuse-cameleon-2 nebuleuse-cameleon-3 nebuleuse-grenouille-1 nebuleuse-grenouille-2 nebuleuse-grenouille-3 nebuleuse-herisson-1 nebuleuse-herisson-2 nebuleuse-herisson-3 nebuleuse-hippocampe-1 nebuleuse-hippocampe-2 nebuleuse-hippocampe-3 nebuleuse-paon-1 nebuleuse-paon-2 nebuleuse-paon-3 soleil-aigle-1 soleil-aigle-2 soleil-aigle-3 soleil-baleine-1 soleil-baleine-2 soleil-baleine-3 soleil-cheval-1 soleil-cheval-2 soleil-cheval-3 soleil-elephant-1 soleil-elephant-2 soleil-elephant-3 soleil-fennec-1 soleil-fennec-2 soleil-fennec-3 soleil-lion-1 soleil-lion-2 soleil-lion-3 soleil-tamarin-1 soleil-tamarin-2 soleil-tamarin-3 vide-1 vide-2 vide-3 vide-araignee-1 vide-araignee-2 vide-araignee-3 vide-baudroie-1 vide-baudroie-2 vide-baudroie-3 vide-chauvesouris-1 vide-chauvesouris-2 vide-chauvesouris-3 vide-corbeau-1 vide-corbeau-2 vide-corbeau-3 vide-panthere-1 vide-panthere-2 vide-panthere-3 vide-requin-1 vide-requin-2 vide-requin-3 vide-serpent-1 vide-serpent-2 vide-serpent-3".split(" "), HDOK = {};
   HDSET.forEach(function (n) { HDOK[n] = 1; });
+  /* miniatures pour les grilles (récap ×10, collection) : beaucoup moins de mémoire graphique sur téléphone */
+  function thumbify(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
+      var src = img.getAttribute("src") || "";
+      if (!/^([a-z-]+-[123]|zodiac-[a-z]+|gardien-[a-z]+|sort-[a-z]+)\.jpg$/.test(src)) return;
+      img.decoding = "async";
+      img.addEventListener("error", function f() { img.removeEventListener("error", f); if (img.getAttribute("src") === "t/" + src) img.src = src; });
+      img.src = "t/" + src;
+    });
+  }
   function hdify(root) {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
@@ -4344,6 +4357,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
       lst.appendChild(sec);
     });
+    thumbify(lst);
     var bar = sum.querySelector("#sumXp"), pctA = (a0.cur / a0.need * 100).toFixed(1) + "%";
     setTimeout(function () {
       if (!bar.isConnected) return;
@@ -4511,7 +4525,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var c = el("div", "sc deal");
         c.style.setProperty("--i", k);
         c.innerHTML = '<div class="fl"><div class="fb">' + backHTML(r.t) + '</div><div class="ff cw">' + cardHTML(r.li, r.t) + "</div></div>" + (r.isNew ? '<span class="newtag">Nouveau</span>' : "");
-        stack.appendChild(c); cards.push(c); flipped.push(false); hdify(c);
+        stack.appendChild(c); cards.push(c); flipped.push(false); if (!xpi.bulk) hdify(c);
         c.addEventListener("animationend", function () { c.classList.remove("deal"); });
         var rcEl = c.querySelector(".rc"); if (r.t >= 6 && rcEl) bind(rcEl);
       });
@@ -4693,7 +4707,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     });
     if (gcells) html += '<div class="lgrid zgrid"><div class="zhead"><span>Gardiens</span><small>' + gown + "/" + gvis + "</small></div>" + gcells + "</div>";
     if (zcells) html += '<div class="lgrid zgrid"><div class="zhead"><span>Constellations</span><small>' + zown + "/12 signes</small></div>" + zcells + "</div>";
-    $("colGrid").innerHTML = html || '<p class="col-empty">' + (colOwn ? "Aucune carte ici." : "Aucune carte.") + "</p>";
+    $("colGrid").innerHTML = html || '<p class="col-empty">' + (colOwn ? "Aucune carte ici." : "Aucune carte.") + "</p>"; thumbify($("colGrid"));
     $("colN").textContent = o + "/" + tt; $("colBar").style.setProperty("--w", (o / tt * 100).toFixed(1) + "%"); $("colPct").textContent = Math.round(o / tt * 100) + " %";
     Array.prototype.forEach.call($("chips").children, function (c) {
       if (c.dataset.own) c.setAttribute("aria-pressed", String(colOwn)); else c.setAttribute("aria-pressed", String(c.dataset.k === colE));
