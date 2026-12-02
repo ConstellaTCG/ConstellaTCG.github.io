@@ -7239,7 +7239,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
       S.cl = { _v: 1, auto: c.auto !== false, claimed: c.claimed ? 1 : 0, paid: paid, tr: normTr(c.tr) };
     }
     function C() { if (!S.cl || S.cl._v !== 1) norm(); return S.cl; }
-    function lsGet() { try { var o = JSON.parse(localStorage.getItem(LS) || "{}"); return { rt: +o.rt || 0, lh: typeof o.lh === "string" ? o.lh : "" }; } catch (e) { return { rt: 0, lh: "" }; } }
+    function lsGet() { try { var o = JSON.parse(localStorage.getItem(LS) || "{}"); return { rt: +o.rt || 0, lh: typeof o.lh === "string" ? o.lh : "", lp: +o.lp || 0 }; } catch (e) { return { rt: 0, lh: "", lp: 0 }; } }
+    /* mesure de progression d'une partie (pour savoir quelle sauvegarde est la plus avancée) */
+    function prog(o) { o = o || {}; var st = o.stats || {}; return (+o.xp || 0) + (+o.opened || 0) * 3 + Object.keys(o.inv || {}).length * 5 + ((+st.w || 0) + (+st.l || 0) + (+st.d || 0)) * 2; }
     function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
 
     /* ===== petits outils ===== */
@@ -7280,7 +7282,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var hs = hashOf(json); if (!force && hs === lastHash) return Promise.resolve(false);
       busy = true; lastTry = Date.now(); var t = Date.now(), m = meta();
       return wait(saveRef().set({ v: 1, t: t, lv: m.lv, cards: m.cards, s: json })).then(function () {
-        lastHash = hs; lsSet({ rt: t, lh: hs }); remote = { t: t, lv: m.lv, cards: m.cards }; busy = false; setState("ok"); return true;
+        lastHash = hs; lsSet({ rt: t, lh: hs, lp: prog(S) }); remote = { t: t, lv: m.lv, cards: m.cards }; busy = false; setState("ok"); return true;
       }, function (e) {
         busy = false; if (e && e.code === "invalid_argument") writable = false; setState(writable ? "err" : "ro"); return false;
       });
@@ -7293,7 +7295,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var o; try { o = JSON.parse(r.s); } catch (e) { toast("Sauvegarde illisible"); return; }
       if (!o || typeof o !== "object" || Array.isArray(o)) { toast("Sauvegarde illisible"); return; }
       window.__noSave = true;
-      try { localStorage.setItem(SAVE_KEY, r.s); lsSet({ rt: r.t, lh: hashOf(r.s) }); } catch (e) { window.__noSave = false; toast("Restauration impossible"); return; }
+      try { localStorage.setItem(SAVE_KEY, r.s); lsSet({ rt: r.t, lh: hashOf(r.s), lp: prog(o) }); } catch (e) { window.__noSave = false; toast("Restauration impossible"); return; }
       location.reload();
     }
     function line(label, m, t) { return '<li><b>' + label + "</b><span>Niveau " + m.lv + " · " + m.cards + " cartes" + (t ? " · " + ago(t) : "") + "</span></li>"; }
@@ -7311,8 +7313,17 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var r = snap.exists ? snap.data() : null, mine = lsGet();
         if (!r || typeof r.s !== "string") { setState("ok"); if (hasProgress()) return upload(true); return; }
         remote = { t: +r.t || 0, lv: +r.lv || 1, cards: +r.cards || 0 };
-        if (r.s === JSON.stringify(S)) { lastHash = hashOf(r.s); lsSet({ rt: remote.t, lh: lastHash }); setState("ok"); return; }
+        if (r.s === JSON.stringify(S)) { lastHash = hashOf(r.s); lsSet({ rt: remote.t, lh: lastHash, lp: prog(S) }); setState("ok"); return; }
+        /* la sauvegarde en ligne n'a pas bougé depuis notre dernier envoi : on envoie simplement la partie de cet appareil */
         if (mine.rt === remote.t) { setState("ok"); return upload(false); }
+        /* cet appareil n'a rien changé depuis sa dernière synchro (ou n'a aucune progression) :
+           la version en ligne, venue d'un autre appareil, est la bonne -> on la reprend sans rien demander */
+        var ro = null; try { ro = JSON.parse(r.s); } catch (e) {}
+        var pNow = prog(S), pRem = prog(ro), pBase = mine.lp || 0;
+        if (!hasProgress() || pNow <= pRem) { toast("Synchronisation de ta partie…"); restore(r); return; }
+        /* cet appareil est plus avancé et l'autre n'a pas progressé depuis notre dernier envoi : on garde cet appareil */
+        if (pRem <= pBase) { setState("ok"); return upload(true); }
+        /* les deux ont progressé séparément : seule situation où l'on demande */
         hold = true; setState("hold");
         if (ui) choiceSheet(r); else whenFree(function () { choiceSheet(r); });
       }).catch(function () { setState("err"); });
