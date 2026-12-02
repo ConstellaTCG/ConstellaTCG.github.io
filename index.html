@@ -6397,7 +6397,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (nameBad(v)) return { ok: false, err: "Ce nom n'est pas autorisé." };
       return { ok: true, v: v };
     }
-    function nameLeft() { var t = S.m.pf.nts; return t ? Math.max(0, t + NAME_CD - Date.now()) : 0; }
+    function nameLeft() { if (typeof DEV_TOOLS !== "undefined" && DEV_TOOLS) return 0; /* compte de Stella : pas de délai, pour les tests */ var t = S.m.pf.nts; return t ? Math.max(0, t + NAME_CD - Date.now()) : 0; }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function nameBox(msg, keep) {
       var val = keep == null ? (S.m.pf.name || "") : keep;
