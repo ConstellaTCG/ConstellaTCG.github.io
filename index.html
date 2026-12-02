@@ -1828,6 +1828,11 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .acc-del.sure { background: rgba(255,180,171,.14); border-radius: 12px; }
 .acc-pw { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.07); }
 .acc-pw b { color: #F6E2A8; font: 700 14px var(--font-display); }
+.mod-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mod-l li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); }
+.mod-l b { display: block; color: #fff; font: 700 15px var(--font-display); overflow-wrap: anywhere; }
+.mod-l small { color: rgba(255,255,255,.65); font-size: 12px; }
+.mod-l .cta { width: auto; padding: 8px 12px; font-size: 13px; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -6359,43 +6364,62 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* ===== Profil ===== */
     var NAME_CD = 30 * 86400000;
     function pfName() { return (S.m.pf && S.m.pf.name) || "Voyageur"; }
-    /* Filtre de noms : règles internes (à doubler d'un contrôle serveur + signalement le jour du multijoueur) */
-    var NB_IN = ("merde putain salope salaud connard connasse encule enfoire niquer niquetamere batard pedophile pedocriminel pouffiasse bougnoule negre youpin tapette gouine bamboula chinetoque violeur suceur couille porno sexe branl sodomi nichon nazi hitler daech " +
-      "bicot youtre niakoue chintok negro salenoir salearabe salejuif salenegre salebeur salerebeu salechinois salenoire terroriste jihad djihad kamikaze suicide pedale baltringue grosseputain fillsdepute filsdepute ntamere nikta tamere tonpere enculer zgueg " +
-       "kkk whitepower siegheil holocaust genocide hamas alqaida " +
-      "fuck shit bitch cunt pussy whore slut bastard asshole nigger nigga faggot rapist porn penis vagina dildo jizz wank twat killyourself " +
-      "kike wetback tranny retarded motherfucker cocksucker blowjob handjob boobs titties hentai onlyfans nazi " +
-      "admin moderat officiel official claude anthropic").split(" ");
-    var NB_EX = "con cul bite pute fdp ntm tg pd zob nique sex bander dick cock fag rape cum anal kys retard heil raton boche bougnoul chink spic coon gook paki nazis ss sa ".trim().split(" ");
+    /* Filtre de noms : liste de Stella (insultes, racisme, homophobie, sexisme, menaces, nazisme, contenu sexuel) + mots de base.
+       Le nom est simplifié (minuscules, sans accents, chiffres et symboles convertis : 0=o 1=i/l 2=z 3=e 4=a 5=s 6=g 7=t 8=b 9=g @=a $=s !=i +=t,
+       lettres répétées réduites, espaces et ponctuation retirés) puis comparé :
+       - mots de 4 lettres et plus : interdits n'importe où dans le nom, et aussi tronqués d'une lettre (« Negr9 », « Filsdep ») ;
+       - mots courts (con, pd, fdp…) : interdits seulement comme mot entier, pour ne pas bloquer « Constance ». */
+    var NB_LIST = ["abruti", "admin", "adolf hitler", "all immigrants are criminals", "anal", "anthropic", "arsehole", "aryan power", "aryan pride", "aryan supremacy", "asshole", "attardé", "attardée", "autiste de merde", "autistic freak", "baltringue", "bamboula", "bastard", "batard", "batarde", "bestiality", "bicot", "bitch", "bite", "black monkey", "blood and honor", "blood and honour", "blowjob", "boche", "boobs", "bouffon", "bougnoul", "bougnoule", "branl", "branlette", "branleur", "brulez les", "brûlez les", "bullshit", "burn all mosques", "burn all synagogues", "burn in hell", "burn them alive", "bâtard", "bâtarde", "cassos", "chatte", "child abuse", "child porn", "childporn", "chinetoque", "chink", "christians should die", "claude", "clochard", "cock", "con", "conasse", "connard", "connasse", "coon", "couille", "couillon", "cracker", "cretin", "cripple", "crippled", "crétin", "cul", "cum", "cunt", "daech", "dago", "darkie", "debile", "degage de mon pays", "deport all immigrants", "destroy all churches", "dick", "dickface", "dickhead", "die bitch", "die faggot", "die slut", "dildo", "dipshit", "dirty arab", "dirty asian", "dirty black", "dirty chinese", "dirty immigrant", "dirty jew", "dirty muslim", "disabled trash", "djihad", "douchebag", "drop dead", "dumbass", "dyke", "débile", "débile mental", "dégage de mon pays", "eat shit", "encule", "enculer", "enculeur", "enculeuse", "enculé", "enculée", "enfoire", "enfoiré", "ethnic cleansing", "exterminate them", "exterminez les", "exterminez les étrangers", "fag", "faggot", "fdp", "fdput", "fellation", "female scum", "femme inférieure", "femme objet", "ferme ta gueule", "fils de putain", "fils de pute", "filsdep", "final solution", "fourteen words", "freak of nature", "fuck", "fuck off", "fuck you", "fuck your mom", "fuck your mother", "fucking", "fucking idiot", "gangbang", "gas all jews", "gas the jews", "gays should die", "genocide", "gestapo", "get fucked", "go back to africa", "go back to your country", "go back where you came from", "go die", "go die faggot", "go hang yourself", "go jump off a bridge", "go kill yourself", "gook", "gouine", "gros connard", "gros porc", "grosse connasse", "grosse pute", "handicapé de merde", "hang them all", "heil", "heil hitler", "hentai", "hitler", "holocaust", "homo de merde", "honky", "hope you die", "i hope you die", "i will cut your throat", "i will find you", "i will hunt you down", "i will kill you", "i will murder you", "i will rape you", "i will shoot you", "i will stab you", "i'll kill you", "idiot", "immigrants are vermin", "immigre de merde", "immigré de merde", "incel killer", "inceste", "inferior race", "infidels must die", "islam de merde", "jackass", "je vais t'égorger", "je vais te buter", "je vais te crever", "je vais te découper", "je vais te faire la peau", "je vais te massacrer", "je vais te retrouver", "je vais te tuer", "je vais te violer", "je vais vous exterminer", "je vais vous tuer", "jews should die", "jigaboo", "jihad", "jizz", "kike", "kill all atheists", "kill all blacks", "kill all christians", "kill all gays", "kill all immigrants", "kill all jews", "kill all lesbians", "kill all muslims", "kill all of them", "kill all trans people", "kill all women", "kill them all", "kill you", "kill yourself", "killyourself", "kkk", "ku klux klan", "kys", "les femmes sont inférieures", "lolicon", "loser", "massacrez les", "master race", "masterrace", "masturbation", "mental retard", "misogynie", "misogynist", "moderat", "mongol", "mongolien", "mongolien de merde", "monkey nigger", "moron", "mort aux athées", "mort aux catholiques", "mort aux chrétiens", "mort aux femmes", "mort aux gays", "mort aux juifs", "mort aux musulmans", "mort à tous", "mother fucker", "motherfucker", "mud people", "murder them", "muslims should die", "nazi", "nazi pride", "nazi scum", "nazis", "necrophilia", "negre", "negresse", "negro", "neo nazi", "neonazi", "niakoué", "nichon", "nigga", "nigger", "nique", "nique ta mère", "nique ta race", "nique ta soeur", "nique ta sœur", "nique tout", "niquer", "nobody loves you", "ntc", "ntm", "nudes gratuits", "nègre", "négresse", "néonazi", "official", "officiel", "onlyfans", "ordure", "paedophile", "paki", "pd", "pedo", "pedocriminel", "pedophile", "pedophilia", "penis", "petasse", "petitarabe", "petite merde", "petitnoir", "piece of shit", "pieceofshit", "porch monkey", "porn", "porno", "pornographie", "pouffiasse", "prick", "ptinoir", "ptitarabe", "ptitnoir", "purification raciale", "putain", "putasse", "pute", "putes", "pédophile", "pédé", "pénis", "pétasse", "queue", "race de merde", "race inferieure", "race inférieure", "race traitor", "racial holy war", "racial purity", "raclure", "raghead", "rape", "rape all women", "rape fantasy", "rape them", "rape you", "rapist", "raton", "religion de merde", "religious cleansing", "retard", "retarded", "retourne dans ton pays", "retourne à la cuisine", "sale arabe", "sale asiatique", "sale batard", "sale blanc", "sale bâtard", "sale chien", "sale chienne", "sale chinois", "sale con", "sale enculé", "sale enfoiré", "sale homo", "sale juif", "sale merde", "sale noir", "sale ordure", "sale pute", "sale raclure", "sale étranger", "salopard", "salope", "sambo", "sand nigger", "savage", "schizo de merde", "scumbag", "sex", "sexe", "sextape", "sexual abuse", "shemale", "shit face", "shithead", "shota", "sieg heil", "siegheil", "slut", "slutbag", "sodomi", "sodomie", "son of a bitch", "sonofabitch", "sous race", "sous-race", "spastic", "spic", "subhuman", "subhuman race", "suceur", "suck it", "suck my dick", "suprématie blanche", "ta gueule", "tapette", "tarlouze", "terroriste", "tg", "titties", "tocard", "towelhead", "tranny", "trans de merde", "trans people should die", "travelo", "trisomique de merde", "trou du cul", "trouduc", "tuez les athées", "tuez les chrétiens", "tuez les femmes", "tuez les gays", "tuez les juifs", "tuez les musulmans", "tuez les tous", "tuez les étrangers", "tuez-les tous", "twat", "underage sex", "va chier", "va crever", "va mourir", "va te faire enculer", "va te faire foutre", "va te pendre", "vagin", "waffen ss", "wank", "wanker", "wetback", "white lives matter", "white power", "white pride", "white revolution", "white supremacist", "white supremacy", "whitepower", "whore", "women are inferior", "women are property", "women are trash", "women belong in the kitchen", "wop", "worthless human", "you are worthless", "you deserve to die", "you should die", "youpin", "youtre", "zob", "zoophilie"];
     var NB_WH = "modo support staff constellation constellations".split(" ");
-    function nbNorm(s, leet) {
-      s = s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      s = s.replace(/[0-9]/g, function (d) { return { 0: "o", 1: leet, 3: "e", 4: "a", 5: "s", 7: "t", 8: "b" }[d] || d; });
+    /* noms ordinaires qui contiennent par hasard un mot interdit */
+    var NB_OK = "chateau chaton chatons therapist therapiste grape drape scrape raphael dickens samba sambal sambo constance constant conan constellation scunthorpe cocktail peacock hancock bitey analyse analyste analyst analia analie canal canard pensees dominique monique veronique unique technique tunique annique angelique".split(" ");
+    /* fragments douteux : le nom n'est ni refusé ni accepté, il part en validation chez Stella */
+    var NB_DOUBT = "neg nig ngr fdp ntm kys fag pd".split(" ");
+    var NB_NOPRE = "chat lose peni samb dick mong idio vagi queu bout savag nige".split(" ");
+    var NB_MAP = { 0: "o", 2: "z", 3: "e", 4: "a", 5: "s", 6: "g", 7: "t", 8: "b", 9: "g", "@": "a", "$": "s", "!": "i", "+": "t", "|": "l", "€": "e", "£": "l" };
+    function nbNorm(s, one) {
+      s = String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+      s = s.replace(/[0-9@$!+|€£]/g, function (c) { return c === "1" ? one : (NB_MAP[c] || c); });
       return s.replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
     }
-    var NB_INC = NB_IN.map(function (w) { return nbNorm(w, "i"); }), NB_EXC = NB_EX.map(function (w) { return nbNorm(w, "i"); }), NB_WHC = NB_WH.map(function (w) { return nbNorm(w, "i"); });
+    var NB_LONG = [], NB_SHORT = [], NB_PRE = [];
+    NB_LIST.forEach(function (w) {
+      var n = nbNorm(w, "i"); if (n.length < 2) return;
+      if (n.length <= 3) { if (NB_SHORT.indexOf(n) < 0) NB_SHORT.push(n); return; }
+      if (NB_LONG.indexOf(n) < 0) NB_LONG.push(n);
+      var p = n.slice(0, -1); if (n.length >= 5 && p.length >= 4 && NB_NOPRE.indexOf(p) < 0 && NB_PRE.indexOf(p) < 0) NB_PRE.push(p);
+    });
+    var NB_WHC = NB_WH.map(function (w) { return nbNorm(w, "i"); }), NB_OKC = NB_OK.map(function (w) { return nbNorm(w, "i"); }).sort(function (a, b) { return b.length - a.length; });
+    function nameDoubt(v) {
+      return ["i", "l"].some(function (one) {
+        return v.split(/[\s._'’-]+/).some(function (t) { var n = nbNorm(t, one); return NB_DOUBT.some(function (f) { return n.indexOf(f) !== -1; }); }) || NB_DOUBT.some(function (f) { return f.length >= 3 && nbNorm(v, one).indexOf(f) !== -1; });
+      });
+    }
     function nameBad(v) {
       if (/https?|\bwww\b|\b(x{3,}|k{3,})\b|\.(com|fr|net|org|io|gg|me|tv|xyz)(\b|$)/i.test(v) || /\d[\s.-]*\d[\s.-]*\d[\s.-]*\d[\s.-]*\d[\s.-]*\d/.test(v)) return true;
       if (/(.)\1{4,}/.test(v.toLowerCase())) return true;
       var raw = v.split(/[\s._'’-]+/).filter(Boolean), toks = [], run = "", bad = false;
       raw.forEach(function (t) { if (t.length === 1) run += t; else { if (run) { toks.push(run); run = ""; } toks.push(t); } });
       if (run) toks.push(run);
-      ["i", "l"].forEach(function (lt) {
-        var sq = nbNorm(v, lt);
-        NB_INC.forEach(function (w) { if (w && sq.indexOf(w) !== -1) bad = true; });
-        if (NB_EXC.indexOf(sq) !== -1 || NB_WHC.indexOf(sq) !== -1) bad = true;
-        toks.forEach(function (t) { var n = nbNorm(t, lt); if (n && NB_EXC.indexOf(n) !== -1) bad = true; });
+      ["i", "l"].forEach(function (one) {
+        if (bad) return;
+        var sq = nbNorm(v, one), cl = sq;
+        NB_OKC.forEach(function (w) { cl = cl.split(w).join("~"); });
+        if (NB_WHC.indexOf(sq) !== -1 || NB_SHORT.indexOf(sq) !== -1) { bad = true; return; }
+        if (NB_LONG.some(function (w) { return cl.indexOf(w) !== -1; }) || NB_PRE.some(function (w) { return cl.indexOf(w) !== -1; })) { bad = true; return; }
+        toks.forEach(function (t) { var n = nbNorm(t, one); if (n && NB_SHORT.indexOf(n) !== -1) bad = true; });
       });
       return bad;
     }
     window.__nameOk = function (v) { return cleanName(v).ok; };
+    window.__nameCheck = function (v) { return cleanName(v); };
     function cleanName(raw) {
       var v = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
       if (v.length < 3) return { ok: false, err: "Au moins 3 caractères." };
       if (v.length > 16) return { ok: false, err: "16 caractères au maximum." };
       if (!/^[\p{L}\p{N}][\p{L}\p{N} '’._-]*[\p{L}\p{N}]$/u.test(v)) return { ok: false, err: "Lettres, chiffres, espaces et . ' _ - seulement." };
       if (nameBad(v)) return { ok: false, err: "Ce nom n'est pas autorisé." };
-      return { ok: true, v: v };
+      return { ok: true, v: v, doubt: nameDoubt(v) };
     }
     function nameLeft() { if (typeof DEV_TOOLS !== "undefined" && DEV_TOOLS) return 0; /* compte de Stella : pas de délai, pour les tests */ var t = S.m.pf.nts; return t ? Math.max(0, t + NAME_CD - Date.now()) : 0; }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -6411,7 +6435,18 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (typeof Cloud === "undefined" || !Cloud.namesOn()) { apply(); return; }
         if (Cloud.namesNeedLogin()) { nameBox("Connecte-toi (Profil › Se connecter) pour choisir ton nom.", val); return; }
         toast("Vérification du nom…");
-        Cloud.claimName(r.v, S.m.pf.name).then(function (res) {
+        Cloud.nameRule(r.v).then(function (rule) {
+          if (rule === false) { nameBox("Ce nom n'est pas autorisé.", val); return null; }
+          if (r.doubt && rule !== true) {
+            return Cloud.submitName(r.v).then(function (ok) {
+              if (!ok) { nameBox("Vérification impossible pour l'instant. Réessaie.", val); return; }
+              S.m.pf.pend = r.v; save(); renderAll();
+              popup('<h2>Nom en attente</h2><p class="ms-sm">« ' + esc(r.v) + ' » doit être vérifié avant d\'être utilisé. Tu recevras la réponse dans le jeu. En attendant, tu gardes ton nom actuel.</p><div class="ms-bt"><button type="button" class="cta sm" data-ok>D\'accord</button></div>');
+            });
+          }
+          return Cloud.claimName(r.v, S.m.pf.name);
+        }).then(function (res) {
+          if (!res) return;
           if (res.ok) apply();
           else if (res.taken) nameBox("Ce nom est déjà utilisé." + (res.suggest ? " Essaie « " + esc(res.suggest) + " »." : ""), res.suggest || val);
           else nameBox("Vérification impossible pour l'instant. Réessaie.", val);
@@ -6575,7 +6610,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ach: cnt(m.ach, 20),
         ctr: { dq: num(ct.dq, 0, 0, 1e6), ko: num(ct.ko, 0, 0, 1e6), evo: num(ct.evo, 0, 0, 1e6), gard: num(ct.gard, 0, 0, 1e6) },
         welcome: m.welcome ? 1 : 0, offer: { t0: num(of.t0, 0, 0, 1e15), bought: of.bought ? 1 : 0 },
-        cos: { own: own, eq: eq }, pf: { name: cleanName(obj(m.pf).name).ok ? cleanName(obj(m.pf).name).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0,
+        cos: { own: own, eq: eq }, pf: { name: cleanName(obj(m.pf).name).ok ? cleanName(obj(m.pf).name).v : "", pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0,
         tu: { s: num(tu.s, 0, 0, 20), o: num(tu.o, 0, 0, 1e9), q: num(tu.q, 0, 0, 1e6), end: m.tu ? (tu.end ? 1 : 0) : (m.welcome ? 1 : 0), rw: tu.rw ? 1 : 0, np: tu.np ? 1 : 0, seen: tu.seen ? 1 : 0, hi: (tu.hi || tu.s > 0 || !m.tu) ? 1 : 0, c: tu.c ? 1 : (m.tu ? 0 : (m.welcome ? 1 : 0)) }
       };
     }
@@ -7556,7 +7591,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function accountHTML() {
       if (Backend.kind() !== "firebase") return "";
       var u = Backend.current();
+      var pend = S.m && S.m.pf && S.m.pf.pend;
       return '<div class="ms-sec"><div class="ms-h"><b>Compte</b></div><div class="cl-rows">' +
+        (pend ? '<div class="cl-row"><span class="cl-t"><b>Nom en attente</b><small>« ' + esc(pend) + ' » est en cours de vérification</small></span></div>' : "") +
+        (isMod() ? '<button type="button" class="cl-row" data-cl="mod"><span class="cl-t"><b>Noms à valider</b><small>Modération (visible par toi seule)</small></span><i class="cl-go" aria-hidden="true"></i></button>' : "") +
         (u ? '<button type="button" class="cl-row" data-cl="acc"><span class="cl-t"><b>Connecté' + (u.google ? " avec Google" : "") + "</b><small>" + esc(u.email || "compte sans e-mail") + '</small></span><i class="cl-go" aria-hidden="true"></i></button>'
            : '<button type="button" class="cl-row cl-login" data-cl="login"><span class="cl-t"><b>Se connecter</b><small>Sauvegarde, amis, échanges et classement</small></span><i class="cl-go" aria-hidden="true"></i></button>') +
         "</div></div>";
@@ -7604,6 +7642,60 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (r.ok) { if (ok && ok !== k) db.doc("names/" + ok).delete().catch(function () {}); return r; }
         return suggestFor(newName).then(function (sg) { return { taken: 1, suggest: sg }; });
       }, function (e) { return (e && e.code === "permission-denied") ? suggestFor(newName).then(function (sg) { return { taken: 1, suggest: sg }; }) : { err: 1 }; });
+    }
+    /* ===== validation des noms douteux par Stella ===== */
+    var MOD_MAIL = "constellatcg.contact@gmail.com", SITE = "https://constellatcg.github.io/";
+    /* décision déjà prise pour ce nom : true (accepté), false (refusé), null (aucune) */
+    function nameRule(n) {
+      if (!on || !db) return Promise.resolve(null);
+      return wait(db.doc("nameRules/" + nameKey(n)).get()).then(function (s) { return s.exists ? (s.data() || {}).ok === true : null; }, function () { return null; });
+    }
+    function submitName(n) {
+      if (!on || !db) return Promise.resolve(false);
+      return wait(db.doc("pending/" + uid).set({ n: String(n).slice(0, 16), k: nameKey(n), uid: uid, old: myName(), t: Date.now() })).then(function () {
+        /* e-mail à Stella (service gratuit formsubmit.co : la première fois, il demande de confirmer l'adresse) */
+        try {
+          fetch("https://formsubmit.co/ajax/" + MOD_MAIL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ _subject: "Constella TCG : nom à valider « " + n + " »", _template: "table", _captcha: "false", Nom: n, Joueur: myName(), Valider: SITE + "#moderation" }) }).catch(function () {});
+        } catch (e) {}
+        return true;
+      }, function () { return false; });
+    }
+    /* au lancement : réponse de Stella pour un nom en attente */
+    function checkPending() {
+      var p = S.m && S.m.pf && S.m.pf.pend; if (!p || !on) return Promise.resolve();
+      return nameRule(p).then(function (r) {
+        if (r === null) return;
+        S.m.pf.pend = ""; save();
+        if (r === false) { toast("Le nom « " + p + " » a été refusé. Choisis-en un autre dans ton profil."); renderAll(); return; }
+        return claimName(p, S.m.pf.name).then(function (res) {
+          if (res.ok) { S.m.pf.name = p; S.m.pf.nts = Date.now(); save(); toast("Ton nom « " + p + " » a été validé !", true); }
+          else toast("« " + p + " » a été validé mais quelqu'un l'a pris entre-temps. Choisis-en un autre.");
+          renderAll(); dirty();
+        });
+      }).catch(function () {});
+    }
+    function isMod() { return typeof DEV_TOOLS !== "undefined" && DEV_TOOLS && on; }
+    function modSheet() {
+      if (!isMod()) return;
+      openSheet("Noms à valider", '<div class="cl-sh"><p class="cl-n">Chargement…</p></div>', function (root) {
+        var box = root.querySelector(".cl-sh");
+        function draw() {
+          wait(db.collection("pending").limit(50).get()).then(function (q) {
+            var L = q.docs.map(function (d) { var x = d.data() || {}; return { id: d.id, n: String(x.n || ""), old: String(x.old || ""), t: +x.t || 0 }; }).sort(function (a, b) { return a.t - b.t; });
+            box.innerHTML = L.length ? '<ul class="mod-l">' + L.map(function (x) {
+              return '<li><span><b>' + esc(x.n) + "</b><small>par " + esc(x.old) + " · " + ago(x.t) + '</small></span><button type="button" class="cta sm" data-m="ok" data-u="' + esc(x.id) + '" data-n="' + esc(x.n) + '">Valider</button><button type="button" class="cta sm ghost" data-m="no" data-u="' + esc(x.id) + '" data-n="' + esc(x.n) + '">Refuser</button></li>';
+            }).join("") + "</ul>" : '<p class="cl-n">Aucun nom en attente.</p>';
+          }, function () { box.innerHTML = '<p class="cl-n">Impossible de charger la liste.</p>'; });
+        }
+        draw();
+        root.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-m]"); if (!b || b.disabled) return; SFX.tap(); b.disabled = true;
+          var ok = b.dataset.m === "ok", n = b.dataset.n;
+          wait(db.doc("nameRules/" + nameKey(n)).set({ ok: ok, n: n, t: Date.now() })).then(function () { return wait(db.doc("pending/" + b.dataset.u).delete()); })
+            .then(function () { toast(ok ? "« " + n + " » validé" : "« " + n + " » refusé", ok); draw(); }, function () { b.disabled = false; toast("Impossible pour l'instant"); });
+        });
+      });
     }
     /* à la connexion : le nom de cet appareil doit être à ce joueur, sinon on en propose un libre */
     function ensureName() {
@@ -7703,6 +7795,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("#v-prof [data-cl]"); if (!b) return;
+      if (b.dataset.cl === "mod") { SFX.touch(); modSheet(); return; }
       if (b.dataset.cl === "login") { SFX.touch(); loginSheet(); } else if (b.dataset.cl === "acc") { SFX.touch(); accountSheet(); } else if (b.dataset.cl === "save") { SFX.touch(); saveSheet(); } else if (b.dataset.cl === "inv") { SFX.touch(); inviteSheet(); } else if (b.dataset.cl === "trade") { SFX.touch(); tradeSheet(); }
     });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && on && C().auto && Date.now() - lastTry > 15000) upload(false); });
@@ -7728,7 +7821,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }).then(function () {
           if (!db || !uid) return;
           on = true; setState("busy");
-          return sync(false).then(function () { return ensureName(); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
+          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { if (location.hash === "#moderation") setTimeout(function () { if (isMod()) modSheet(); }, 800); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
         }).catch(function () { setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
@@ -7740,7 +7833,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           return ids.map(function (id, i) { var p = a[i]; return { id: id, n: p ? p.n : "Ami", lv: p ? p.lv : 0, mutual: !!(p && p.fr[uid]) }; });
         });
       },
-      boot: boot, accountHTML: accountHTML, namesOn: namesOn, namesNeedLogin: namesNeedLogin, claimName: claimName, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
+      boot: boot, accountHTML: accountHTML, nameRule: nameRule, submitName: submitName, modSheet: modSheet, namesOn: namesOn, namesNeedLogin: namesNeedLogin, claimName: claimName, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
       /* pour les tests */ tr: { sync: trSync, propose: propose, accept: accept, refuse: refuse, cancel: cancel, addFriend: addFriend, incoming: incoming, state: T_, sheet: tradeSheet, limit: limitMsg }, sync: sync, claim: claim, collect: collect, upload: upload, restore: restore, myCode: myCode, codeOf: codeOf, isOn: function () { return on; }, st: function () { return { state: state, hold: hold, remote: remote, uid: uid }; }
     };
   })();
