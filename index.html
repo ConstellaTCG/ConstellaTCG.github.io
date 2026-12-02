@@ -8235,10 +8235,11 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (!dbm) return;
       clearTimeout(flushT);
       flushT = setTimeout(function () {
-        var doc = { fr: Cloud.friendIds().slice(0, 30), t: Date.now(), lob: box.lob || null, mk: box.mk || "", to: box.to || "", hi: box.hi || null, go: box.go || null, out: (box.out || []).slice(0, 30), k: box.k || 0, q: box.q ? 1 : 0, x: box.x ? 1 : 0, bad: box.bad ? 1 : 0 };
+        var doc = { fr: Cloud.friendIds().slice(0, 30), t: Date.now(), lob: box.lob || null, mk: box.mk || "", to: box.to || "", hi: box.hi || null, go: box.go || null, out: (box.out || []).slice(0, 30).map(function (e) { return Object.assign({}, e, { a: JSON.stringify(e.a || []) }); }), k: box.k || 0, q: box.q ? 1 : 0, x: box.x ? 1 : 0, bad: box.bad ? 1 : 0 };
         var j = JSON.stringify(Object.assign({}, doc, { t: 0 }));
         if (j === boxJ && !now) return; boxJ = j;
-        db.doc("px/" + me).set(doc).catch(function () {});
+        /* Firestore refuse les tableaux dans des tableaux : les actions partent en texte (JSON) */
+        try { db.doc("px/" + me).set(doc).catch(function () {}); } catch (e) { try { console.error(e); } catch (z) {} }
       }, now ? 0 : 200);
     }
     function dbBoot() {
@@ -8274,7 +8275,11 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (M.host && Array.isArray(x.hi)) f({ t: "hi", deck: x.hi });
       if (!M.host && x.go && typeof x.go === "object") f(Object.assign({}, x.go, { t: "go" }));
       if (M && M.started) {
-        (Array.isArray(x.out) ? x.out : []).slice(0, 30).forEach(function (e) { if (e && typeof e === "object") f(Object.assign({}, e, { t: "a" })); });
+        (Array.isArray(x.out) ? x.out : []).slice(0, 30).forEach(function (e) {
+          if (!e || typeof e !== "object") return;
+          var a = e.a; if (typeof a === "string") { try { a = JSON.parse(a); } catch (z) { a = []; } }
+          f(Object.assign({}, e, { t: "a", a: a }));
+        });
         if (M && (x.k | 0) > 0) f({ t: "k", n: x.k | 0 });
         if (M && x.q) f({ t: "q" });
         if (M && x.x) f({ t: "x" });
