@@ -1,0 +1,48 @@
+# Fabrique l'appli Android de test (Constella-TCG.apk) à chaque mise à jour du jeu,
+# et la publie dans « Releases » : https://github.com/ConstellaTCG/ConstellaTCG.github.io/releases/latest
+name: Appli Android (test)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Préparer le projet
+        run: |
+          mkdir -p build/www
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.apk' --exclude 'build' ./ build/www/
+          cp .apk/package.json .apk/capacitor.config.json build/
+          cd build && npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          mkdir -p .apk && cp -r ../.apk/icons .apk/ && sh ../.apk/icons.sh
+          pip install --quiet pillow
+          python3 ../.apk/splash.py android/app/src/main/res www/ui/logo.webp
+      - name: Fabriquer l'APK
+        run: |
+          mkdir -p ~/.android && cp .apk/debug.keystore ~/.android/debug.keystore
+          cd build/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Constella-TCG.apk
+      - name: Publier
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-${{ github.run_number }}
+          name: Version de test ${{ github.run_number }}
+          body: Appli Android de test. Sur le téléphone, ouvre le fichier Constella-TCG.apk et autorise l'installation.
+          make_latest: true
+          files: Constella-TCG.apk

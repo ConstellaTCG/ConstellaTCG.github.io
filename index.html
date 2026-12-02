@@ -7549,9 +7549,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* ===== fenêtres de compte (Firebase) ===== */
     var LEGAL = "https://constellatcg.github.io/";
     function loginSheet() {
+      /* dans l'appli Android de test, Google refuse la connexion depuis une page intégrée : e-mail seulement */
+      var app = !!window.Capacitor;
       var h = '<div class="cl-sh acc-sh">' +
-        '<button type="button" class="cta sm acc-g" data-a="google"><span class="acc-gi" aria-hidden="true">G</span>Continuer avec Google</button>' +
-        '<p class="acc-or"><span>ou avec ton e-mail</span></p>' +
+        (app ? '<p class="acc-note">Connecte-toi avec ton e-mail. Si tu as créé ton compte avec Google sur le site, utilise « Mot de passe oublié ? » avec la même adresse pour lui donner un mot de passe.</p>'
+             : '<button type="button" class="cta sm acc-g" data-a="google"><span class="acc-gi" aria-hidden="true">G</span>Continuer avec Google</button>' +
+               '<p class="acc-or"><span>ou avec ton e-mail</span></p>') +
         '<input class="acc-in" id="accMail" type="email" autocomplete="email" inputmode="email" placeholder="Adresse e-mail" maxlength="120">' +
         '<input class="acc-in" id="accPw" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" maxlength="80">' +
         '<div class="acc-two"><button type="button" class="cta sm" data-a="in">Connexion</button><button type="button" class="cta sm ghost" data-a="new">Inscription</button></div>' +
