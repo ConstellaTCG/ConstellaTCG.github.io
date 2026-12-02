@@ -7269,6 +7269,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (busyUI()) { if ((tries || 0) < 12) setTimeout(function () { whenFree(fn, (tries || 0) + 1); }, 2000); return; }
       fn();
     }
+    var lastErr = "";
+    function noteErr(step, e) { lastErr = step + " : " + ((e && (e.code || e.message)) || e || "erreur"); try { console.warn("[cloud]", lastErr); } catch (x) {} }
     function setState(s) { state = s; try { if (typeof view !== "undefined" && view === "prof") Missions.renderProfile(); } catch (e) {} }
     function myCode() { return uid ? codeOf(uid) : ""; }
     function saveRef() { return db.doc("data/users/" + uid + "/save"); }
@@ -7281,10 +7283,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (json.length > 230000) { setState("err"); return Promise.resolve(false); }
       var hs = hashOf(json); if (!force && hs === lastHash) return Promise.resolve(false);
       busy = true; lastTry = Date.now(); var t = Date.now(), m = meta();
-      return wait(saveRef().set({ v: 1, t: t, lv: m.lv, cards: m.cards, s: json })).then(function () {
+      return wait(saveRef().set({ v: 1, t: t, lv: m.lv, cards: m.cards, s: json }), 30000).then(function () {
         lastHash = hs; lsSet({ rt: t, lh: hs, lp: prog(S) }); remote = { t: t, lv: m.lv, cards: m.cards }; busy = false; setState("ok"); return true;
       }, function (e) {
-        busy = false; if (e && e.code === "invalid_argument") writable = false; setState(writable ? "err" : "ro"); return false;
+        busy = false; noteErr("envoi (" + Math.round(json.length / 1024) + " Ko)", e); if (e && e.code === "invalid_argument") writable = false; setState(writable ? "err" : "ro"); return false;
       });
     }
     function dirty() {
@@ -7326,7 +7328,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         /* les deux ont progressé séparément : seule situation où l'on demande */
         hold = true; setState("hold");
         if (ui) choiceSheet(r); else whenFree(function () { choiceSheet(r); });
-      }).catch(function () { setState("err"); });
+      }).catch(function (e) { noteErr("lecture", e); setState("err"); });
     }
 
     /* ===== invitations ===== */
@@ -7722,7 +7724,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
 
     /* ===== écran Profil et fenêtre de sauvegarde ===== */
-    var ST = { ok: ["À jour", "ok"], busy: ["Envoi…", "ok"], hold: ["Choix à faire", "warn"], err: ["Réseau indisponible", "warn"], ro: ["Lecture seule", "warn"], off: ["Hors ligne", "off"] };
+    var ST = { ok: ["À jour", "ok"], busy: ["Envoi…", "ok"], hold: ["Choix à faire", "warn"], err: ["Pas envoyée · nouvel essai bientôt", "warn"], ro: ["Lecture seule", "warn"], off: ["Hors ligne", "off"] };
     function accountHTML() {
       if (Backend.kind() !== "firebase") return "";
       var u = Backend.current();
@@ -8014,7 +8016,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var h = '<div class="cl-sh"><ul class="cl-cmp">' + line("Cet appareil", meta(), 0) + (remote ? line("En ligne", remote, remote.t) : "") + "</ul>" +
         '<button type="button" class="cta sm" data-cl="now">Sauvegarder maintenant</button>' +
         '<div class="set-row"><div><b>Sauvegarde automatique</b><small>Toutes les minutes environ.</small></div><button type="button" class="sw" id="clAuto" role="switch" aria-checked="' + c.auto + '" aria-label="Sauvegarde automatique"></button></div>' +
-        (remote ? '<button type="button" class="cta sm ghost" data-cl="back">Restaurer la sauvegarde en ligne</button>' : "") + "</div>";
+        (remote ? '<button type="button" class="cta sm ghost" data-cl="back">Restaurer la sauvegarde en ligne</button>' : "") +
+        (lastErr && state !== "ok" ? '<p class="acc-note">Dernière erreur (' + esc(lastErr) + "). Nouvel essai automatique toutes les minutes.</p>" : "") + "</div>";
       openSheet("Sauvegarde en ligne", h, function (root) {
         root.querySelector('[data-cl="now"]').addEventListener("click", function (e) {
           var b = e.currentTarget; if (b.disabled) return; b.disabled = true; hold = false;
@@ -8035,6 +8038,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (b.dataset.cl === "login") { SFX.touch(); loginSheet(); } else if (b.dataset.cl === "acc") { SFX.touch(); accountSheet(); } else if (b.dataset.cl === "save") { SFX.touch(); saveSheet(); } else if (b.dataset.cl === "inv") { SFX.touch(); inviteSheet(); } else if (b.dataset.cl === "trade") { SFX.touch(); tradeSheet(); }
     });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && on && C().auto && Date.now() - lastTry > 15000) upload(false); });
+    /* en cas d'erreur : nouvel essai toutes les minutes, sans rien demander */
+    setInterval(function () { if (on && state === "err" && !hold && !document.hidden) upload(true).then(function (ok) { if (ok) lastErr = ""; }); }, 60000);
 
     /* ===== démarrage ===== */
     var booting = false, hooked = false;
@@ -8059,7 +8064,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           if (!db || !uid) return;
           on = true; setState("busy");
           return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { pushStats(); try { Inbox.load(); } catch (e) {} }).then(function () { if (/^#(moderation|admin)$/.test(location.hash)) setTimeout(function () { try { Admin.open(); } catch (e) {} }, 900); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
-        }).catch(function () { setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
+        }).catch(function (e) { noteErr("démarrage", e); setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
     return {
