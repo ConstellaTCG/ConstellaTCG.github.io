@@ -941,7 +941,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .fan .fc { position: absolute; left: 50%; top: calc(var(--a) * -.5); width: calc(var(--a) * .64); margin-left: calc(var(--a) * -.32); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
 .duel .row { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--a) * .1); padding-top: calc(var(--a) * .22); }
 .duel .hz { position: relative; flex: none; height: calc(var(--a) * .26); }
-.duel .msg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; max-width: calc(50% - 10px + var(--a) * .04); padding: 6px 12px; border-radius: 12px; background: rgba(246, 239, 220, .95); color: #1F2A5C; font: 600 12.5px/1.2 var(--font-display); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); z-index: 5; }
+.duel .msg { position: absolute; left: 8px; top: 50%; translate: 0 -50%; max-width: calc(42% - 8px); padding: 3px 8px; border-radius: 8px; background: rgba(12, 10, 40, .55); color: rgba(255, 244, 220, .85); font: 600 10.5px/1.25 var(--font-display); z-index: 5; pointer-events: none; }
 .duel .msg:empty { display: none; }
 .duel .msg.pulse { animation: lp .5s; }
 @keyframes lp { 0% { background: #FFE7A3; } 100% { background: rgba(246, 239, 220, .95); } }
@@ -986,11 +986,38 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .bc.hurt { animation: hurt .4s; }
 @keyframes hurt { 0%, 100% { translate: 0 0; filter: none; } 20% { translate: -5px 0; filter: brightness(1.9); } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
 .duel .bc.ko { opacity: 0; transform: translateY(10px) scale(.92); }
-.duel .fl { position: absolute; left: 50%; top: 34%; translate: -50% 0; z-index: 8; font: 900 34px/1 var(--font-display); color: #fff; -webkit-text-stroke: 6px #B3243E; paint-order: stroke fill; white-space: nowrap; pointer-events: none; animation: fl 1.1s ease-out forwards; }
-.duel .fl.weak { -webkit-text-stroke-color: #8E5B00; color: #FFE08A; font-size: 40px; }
-.duel .fl.heal { -webkit-text-stroke-color: #1F7A52; }
-.duel .fl.blk, .duel .fl.evo { font: 700 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; -webkit-text-stroke: 0; padding: 4px 8px; border-radius: 4px; background: #F4ECD6; color: #261F4C; }
-@keyframes fl { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { transform: translateY(-6px) scale(1.15); opacity: 1; } 100% { transform: translateY(-48px) scale(1); opacity: 0; } }
+.duel .fxl { position: absolute; left: 50%; top: 30%; translate: -50% 0; z-index: 8; padding: 6px 12px; border-radius: 10px; background: #2B2470; color: #fff; font: 800 15px/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0, 0, 0, .55); animation: fxl 1.5s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.duel .fxl.heal { background: #1E9C63; }
+.duel .fxl.blk { background: #2F6FD6; }
+.duel .fxl.mal { background: #B3243E; }
+.duel .fxl.evo { background: linear-gradient(135deg, #F2C265, #E07A2E); color: #2A1500; }
+@keyframes fxl { 0% { transform: translateY(8px) scale(.4); opacity: 0; } 14% { transform: translateY(0) scale(1.15); opacity: 1; } 24% { transform: scale(1); } 78% { transform: translateY(-10px); opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+.duel .fxw { position: absolute; z-index: 28; pointer-events: none; }
+/* gros dégâts */
+.duel .dmgp { position: absolute; left: 50%; top: 22%; translate: -50% 0; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; font: 900 52px/1 var(--font-display); color: #FFF4E0; -webkit-text-stroke: 7px #B3243E; paint-order: stroke fill; text-shadow: 0 5px 0 #5A0E1E, 0 10px 18px rgba(0, 0, 0, .6); white-space: nowrap; animation: dmgp 1.5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.duel .dmgp.big { font-size: 64px; }
+.duel .dmgp.sm { font-size: 30px; -webkit-text-stroke-width: 5px; top: 10%; }
+.duel .dmgp .bon { display: block; padding: 4px 9px; border-radius: 8px; font: 800 12px/1 var(--font-display); font-style: normal; letter-spacing: .03em; -webkit-text-stroke: 0; text-shadow: none; color: #2A1500; background: #FFD45C; box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0, 0, 0, .5); }
+.duel .dmgp .bon.c { background: #C9B8FF; color: #1D1150; }
+@keyframes dmgp { 0% { transform: scale(2.4); opacity: 0; } 12% { transform: scale(.9); opacity: 1; } 20% { transform: scale(1.06); } 28% { transform: scale(1); } 80% { transform: translateY(-6px); opacity: 1; } 100% { transform: translateY(-22px) scale(.95); opacity: 0; } }
+/* touche : flash rouge + tremblement du plateau sur gros coup */
+.duel .hurt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #FF2D4D; pointer-events: none; z-index: 7; animation: hflash .45s ease-out forwards; }
+@keyframes hflash { 0% { opacity: .65; } 100% { opacity: 0; } }
+.duel.shk { animation: shk .42s ease-out; }
+@keyframes shk { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 3px); } 30% { transform: translate(6px, -4px); } 45% { transform: translate(-5px, 2px); } 60% { transform: translate(4px, -2px); } 80% { transform: translate(-2px, 1px); } }
+/* K.O. */
+.duel .kost { position: absolute; left: 50%; top: 38%; translate: -50% -50%; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; font: 900 40px/1 var(--font-display); color: #fff; -webkit-text-stroke: 7px #1A1238; paint-order: stroke fill; letter-spacing: .02em; animation: kost .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+.duel .kost em { font: 800 13px/1 var(--font-display); font-style: normal; -webkit-text-stroke: 0; padding: 5px 10px; border-radius: 999px; background: #F2C265; color: #2A1500; box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0, 0, 0, .5); animation: kost .45s .25s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes kost { 0% { transform: scale(3) rotate(-14deg); opacity: 0; } 60% { transform: scale(.92) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.duel .kost em { rotate: 8deg; }
+/* bannière d'attaque */
+.duel .atkb { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 16px 12px; pointer-events: none; color: #fff; text-align: center; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ec) 82%, #0B0830) 18%, color-mix(in srgb, var(--ec) 82%, #0B0830) 82%, transparent); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(255, 255, 255, .5); animation: atkb 1.3s cubic-bezier(.2, 1, .3, 1) forwards; }
+.duel .atkb small { font: 700 11px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.duel .atkb b { font: 900 28px/1.05 var(--font-display); -webkit-text-stroke: 5px rgba(10, 6, 30, .85); paint-order: stroke fill; text-shadow: 0 3px 0 rgba(10, 6, 30, .6); }
+.duel .atkb i { font: 800 13px/1 var(--font-display); font-style: normal; margin-top: 3px; padding: 3px 9px; border-radius: 999px; background: rgba(10, 6, 30, .55); }
+.duel .atkb i::after { content: " dégâts"; }
+.duel .atkb.opp { --dir: 1; }
+@keyframes atkb { 0% { transform: translateX(calc(var(--dir, -1) * 100%)) scaleY(.6); opacity: 0; } 14% { transform: translateX(0) scaleY(1); opacity: 1; } 78% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(calc(var(--dir, -1) * -40%)); opacity: 0; } }
 .duel .pile { position: absolute; top: 50%; translate: 0 -50%; width: calc(var(--a) * .6); pointer-events: none; }
 .duel .pile.l { left: calc(var(--a) * -.26); }
 .duel .pile.r { right: calc(var(--a) * -.26); }
@@ -1177,6 +1204,9 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .scs.out { animation: scsOut .26s ease-in both; }
 .duel .scs-k { margin: 0; padding: 6px 18px; border-radius: 999px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 233, 176, .35); color: #FFE9B0; font: 700 15px var(--font-display); letter-spacing: .03em; }
 .duel .scs.g .scs-k { background: rgba(242, 194, 101, .2); }
+.duel .scs.p .scs-k, .duel .scs.e .scs-k { background: color-mix(in srgb, var(--ec) 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ec) 70%, #fff); }
+.duel .scs.e .scs-k { font-size: 18px; }
+.duel .scs.p .scs-c, .duel .scs.e .scs-c { box-shadow: 0 0 44px color-mix(in srgb, var(--ec) 60%, transparent), 0 22px 40px -12px rgba(0, 0, 0, .75); }
 .duel .scs-c { position: relative; width: min(64vw, 280px, calc((100dvh - 190px) * 5 / 7)); aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 8px; box-shadow: 0 0 44px rgba(255, 214, 120, .45), 0 22px 40px -12px rgba(0, 0, 0, .75); animation: scsCard .45s cubic-bezier(.2, 1.3, .4, 1) both; }
 .duel .scs.opp .scs-c { box-shadow: 0 0 44px rgba(255, 120, 150, .45), 0 22px 40px -12px rgba(0, 0, 0, .75); }
 .duel .scs-h { margin: 0; color: rgba(255, 255, 255, .55); font-size: 12px; }
@@ -2879,7 +2909,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
   function evolve(G, p, id, uid) {
     if (!canEvolve(G, p, id, uid)) return false;
     var P = G.players[p], c = findCreature(P, uid);
-    P.hand.splice(P.hand.indexOf(id), 1); P.disc.push(c.id); c.id = id; c.evo = P.tn; c.fx = {};
+    /* la forme précédente reste sous l'évolution (elle ne part en défausse qu'avec la créature, au K.O.) */
+    P.hand.splice(P.hand.indexOf(id), 1); c.under = (c.under || []).concat([c.id]); c.id = id; c.evo = P.tn; c.fx = {};
     ev(G, { t: "evolve", p: p, uid: uid, id: id }); return true;
   }
   function canRetreat(G, p, uid) {
@@ -3040,7 +3071,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (!findCreature(P, c.uid)) return;                   /* already removed (double KO guard) */
     if (P.active && P.active.uid === c.uid) P.active = null;
     else for (i = 0; i < P.bench.length; i++) if (P.bench[i].uid === c.uid) { P.bench.splice(i, 1); break; }
-    P.disc.push(c.id); O.pts += pts; G.manche++;
+    if (c.under) c.under.forEach(function (x) { P.disc.push(x); }); P.disc.push(c.id); O.pts += pts; G.manche++;
     ev(G, { t: "ko", p: p, uid: c.uid, id: c.id, pts: pts });
     if (O.pts >= R.POINTS) win(G, opp(p), "points");
   }
@@ -5405,12 +5436,17 @@ var Duel = (function (LINEAGES, ENERGIES) {
   }
   /* sortilège ou Gardien joué : la carte s'affiche en grand le temps de lire son effet (touche pour passer) */
   function showcase(e, mineP) {
+    return cardShow(e.id, mineP, mineP ? (e.g ? "Tu invoques" : "Tu lances") : pesc(D.name) + (e.g ? " invoque" : " lance"), e.g ? "g" : "s", mineP ? 1700 : 2400);
+  }
+  /* une carte jouée (créature, évolution, sortilège, Gardien) s'affiche en grand au centre */
+  function cardShow(id, mineP, label, kind, ms) {
     return new Promise(function (res) {
       var root = $("duel"); if (!root) { res(); return; }
-      var k = mineP ? (e.g ? "Tu invoques" : "Tu lances") : pesc(D.name) + (e.g ? " invoque" : " lance");
-      var o = el("div", "scs " + (mineP ? "me" : "opp") + (e.g ? " g" : ""), '<p class="scs-k">' + k + '</p><div class="scs-c"><div class="cw300">' + faceHTML(e.id) + '</div></div><p class="scs-h">Touche pour continuer</p>');
+      var d = Duel.def(id), ec = d.es && d.es[0] && ENERGIES[d.es[0]] ? ENERGIES[d.es[0]].dot : "#F2C265";
+      var o = el("div", "scs " + (mineP ? "me" : "opp") + " " + (kind || ""), '<p class="scs-k">' + label + '</p><div class="scs-c"><div class="cw300">' + faceHTML(id) + '</div></div><p class="scs-h">Touche pour continuer</p>');
+      o.style.setProperty("--ec", ec);
       root.appendChild(o); hdify(o);
-      var done = false, tm = setTimeout(end, mineP ? 1700 : 2400);
+      var done = false, tm = setTimeout(end, ms);
       function end() { if (done) return; done = true; clearTimeout(tm); o.classList.add("out"); setTimeout(function () { o.remove(); res(); }, 260); }
       o.addEventListener("click", function (ev) { ev.stopPropagation(); end(); });
     });
@@ -6012,9 +6048,33 @@ var Duel = (function (LINEAGES, ENERGIES) {
 
   /* --- animations d'événements --- */
   function tokEl(uid) { return document.querySelector('#duel [data-uid="' + uid + '"]'); }
-  function float(uid, txt, cls) {
-    var t = tokEl(uid); if (!t) return;
-    var f = el("span", "fl " + (cls || ""), txt); t.appendChild(f); setTimeout(function () { f.remove(); }, 1100);
+  /* les effets sont posés dans un calque au-dessus du plateau, à l'endroit de la carte :
+     ils restent visibles même si le plateau est redessiné */
+  function fxAt(uid, f, ms) {
+    var t = tokEl(uid), root = $("duel"); if (!t || !root) return null;
+    var r = t.getBoundingClientRect(), R = root.getBoundingClientRect();
+    var w = el("div", "fxw"); w.style.cssText = "left:" + (r.left - R.left) + "px;top:" + (r.top - R.top) + "px;width:" + r.width + "px;height:" + r.height + "px";
+    w.setAttribute("data-fx", uid); w.appendChild(f); root.appendChild(w);
+    if (ms) setTimeout(function () { w.remove(); }, ms); return w;
+  }
+  function float(uid, txt, cls) { fxAt(uid, el("span", "fxl " + (cls || ""), txt), 1500); }
+  /* nom de l'attaque en grand, aux couleurs de l'énergie de l'attaquant */
+  function atkBanner(e, mineP) {
+    var root = $("duel"); if (!root) return;
+    var c = tokenById(e.uid), d = c ? Duel.def(c.id) : null, ec = d && ENERGIES[d.es[0]] ? ENERGIES[d.es[0]].dot : "#F2C265";
+    var a = d ? d.atks.filter(function (x) { return x.name === e.name; })[0] : null;
+    var b = el("div", "atkb " + (mineP ? "me" : "opp"), '<small>' + pesc(d ? d.name : "") + '</small><b>' + pesc(e.name) + "</b>" + (a && a.dmg ? '<i>' + a.dmg + "</i>" : ""));
+    b.style.setProperty("--ec", ec); root.appendChild(b); setTimeout(function () { b.remove(); }, 1300);
+  }
+  /* gros chiffre de dégâts sur la carte touchée + bonus (faiblesse, conjonction) bien visibles */
+  function dmgPop(e) {
+    var f = el("span", "dmgp" + (e.bench ? " sm" : "") + (e.n >= 60 ? " big" : ""), "−" + e.n + (e.weak ? '<em class="bon w">Faiblesse +' + Duel.R.WEAK + "</em>" : "") + (e.conj ? '<em class="bon c">Conjonction +' + (e.cj || Duel.R.CONJ) + "</em>" : ""));
+    fxAt(e.uid, f, 1500);
+    if (!e.bench && e.n >= 50) { var r = $("duel"); r.classList.remove("shk"); void r.offsetWidth; r.classList.add("shk"); setTimeout(function () { r.classList.remove("shk"); }, 450); }
+  }
+  function koStamp(e) {
+    document.querySelectorAll('#duel .fxw[data-fx="' + e.uid + '"]').forEach(function (x) { x.remove(); });
+    fxAt(e.uid, el("span", "kost", 'K.O.<em>+' + e.pts + " point" + (e.pts > 1 ? "s" : "") + "</em>"), 1700);
   }
   function nm(uid) { var c = tokenById(uid); return c ? Duel.def(c.id).name : "La créature"; }
   function nmAny(id) { return Duel.def(id).name; }
@@ -6044,29 +6104,29 @@ var Duel = (function (LINEAGES, ENERGIES) {
         case "spell": SFX.spell(); logTxt(who(e.p) + (e.g ? (mineP ? " invoques " : " invoque ") : (mineP ? " lances " : " lance ")) + nmAny(e.id)); await showcase(e, mineP); break;
         case "gbuff": SFX.shield(); logTxt(e.what === "atk" ? who(e.p) + (mineP ? " as " : " a ") + "+" + e.n + " dégâts ce tour" : who(e.p) + (mineP ? " subis " : " subit ") + e.n + " dégâts de moins au prochain tour adverse"); render(); await wait(announce ? 650 : 400); break;
         case "draw": if (mineP) { SFX.draw(); logTxt("Tu pioches " + (e.n > 1 ? e.n + " cartes" : "une carte")); await wait(announce ? 350 : 250); } break;
-        case "play": SFX.drop(); logTxt(who(e.p) + (mineP ? " poses " : " pose ") + nmAny(e.id) + " sur le banc"); await wait(announce ? 600 : 0); break;
-        case "evolve": logTxt(nmAny(e.id) + " évolue !"); float(e.uid, "Évolution", "evo"); SFX.evolve(); await wait(700); break;
+        case "play": SFX.drop(); logTxt(who(e.p) + (mineP ? " poses " : " pose ") + nmAny(e.id) + " sur le banc"); if (G.phase !== "setup") await cardShow(e.id, mineP, mineP ? "Tu poses" : pesc(D.name) + " pose", "p", mineP ? 950 : 1500); break;
+        case "evolve": logTxt(nmAny(e.id) + " évolue !"); SFX.evolve(); await cardShow(e.id, mineP, "Évolution !", "e", mineP ? 1200 : 1700); render(); float(e.uid, "Évolution", "evo"); await wait(300); break;
         case "retreat": SFX.swap(); logTxt((mineP ? "Tu échanges" : D.name + " échange") + " ta créature active"); await wait(announce ? 600 : 300); break;
         case "attach": SFX.attach(e.e); D.pop = { uid: e.uid }; logTxt(who(e.p) + (mineP ? " attaches " : " attache ") + "un orbe " + eName(e.e) + " à " + nm(e.uid)); render(); await wait(announce ? 650 : 350); break;
-        case "attack": logTxt((mineP ? "Tu lances " : D.name + " lance ") + e.name); var a = tokEl(e.uid); if (a) a.classList.add("lunge"); SFX.strike(); await wait(520); break;
+        case "attack": logTxt((mineP ? "Tu lances " : D.name + " lance ") + e.name); atkBanner(e, mineP); await wait(560); var a = tokEl(e.uid); if (a) a.classList.add("lunge"); SFX.strike(); await wait(420); break;
         case "block": SFX.block(); logTxt("Attaque bloquée !"); float(e.uid, "Bloqué !", "blk"); await wait(700); break;
         case "hit":
           var t = tokEl(e.uid); if (t) { t.classList.add("hurt"); setTimeout(function (x) { return function () { x.classList.remove("hurt"); }; }(t), 500); }
-          float(e.uid, "−" + e.n, e.weak ? "weak" : "dmg"); if (e.weak) logTxt("Faiblesse ! +" + Duel.R.WEAK); else if (e.conj) logTxt("Conjonction ! +" + (e.cj || Duel.R.CONJ));
+          dmgPop(e); if (e.weak) logTxt("Faiblesse ! +" + Duel.R.WEAK); else if (e.conj) logTxt("Conjonction ! +" + (e.cj || Duel.R.CONJ));
           SFX.hit(e.n, !!(t && t.classList.contains("me")), e.weak); if (e.conj) setTimeout(SFX.conj, 220); buzz(e.n >= 70 ? [20, 30, 30] : 12); await wait(e.bench ? 250 : 620); break;
-        case "ko": logTxt(nmAny(e.id) + " est K.O. · +" + e.pts + " point" + (e.pts > 1 ? "s" : "")); var kt = tokEl(e.uid); if (kt) kt.classList.add("ko"); SFX.ko(); setTimeout(function () { SFX.point(); }, 650); buzz([30, 40, 30]); await wait(850); break;
-        case "heal": SFX.heal(); float(e.uid, "+" + e.n, "heal"); if (e.drain) logTxt(who(e.p) + (mineP ? " voles " : " vole ") + e.n + " PV"); await wait(e.drain ? 600 : 400); break;
+        case "ko": logTxt(nmAny(e.id) + " est K.O. · +" + e.pts + " point" + (e.pts > 1 ? "s" : "")); var kt = tokEl(e.uid); koStamp(e); await wait(650); kt = tokEl(e.uid); if (kt) kt.classList.add("ko"); SFX.ko(); setTimeout(function () { SFX.point(); }, 650); buzz([30, 40, 30]); await wait(850); break;
+        case "heal": SFX.heal(); float(e.uid, "+" + e.n + " PV", "heal"); if (e.drain) logTxt(who(e.p) + (mineP ? " voles " : " vole ") + e.n + " PV"); await wait(e.drain ? 600 : 400); break;
         case "shuffle": SFX.draw(); logTxt(who(e.p) + (mineP ? " remélanges ta main et ton deck" : " remélange sa main et son deck")); render(); await wait(announce ? 700 : 500); break;
         case "peek": if (mineP) { SFX.draw(); logTxt("Tu regardes le deck de " + D.name); await peekSheet(e.ids); } break;
-        case "burn": SFX.fizz(); logTxt("Un orbe " + eName(e.e) + " est défaussé de " + nm(e.uid)); float(e.uid, "−1 orbe", "blk"); await wait(600); break;
+        case "burn": SFX.fizz(); logTxt("Un orbe " + eName(e.e) + " est défaussé de " + nm(e.uid)); float(e.uid, "−1 orbe", "mal"); await wait(700); break;
         case "pull": SFX.swap(); logTxt(nm(e.uid) + " est attirée au combat"); await wait(announce ? 600 : 300); break;
         case "note":
           if (e.txt === "nova") logTxt((mineP ? "Tes attaques coûtent" : "Ses attaques coûtent") + " 1 orbe de moins ce tour");
           else if (e.txt === "gravity") logTxt((mineP ? D.name + " remet" : "Tu remets") + " une carte de sa main dans son deck".replace("sa main dans son", mineP ? "sa main dans son" : "ta main dans ton"));
           else if (e.txt === "fetch" || e.txt === "recall") logTxt(mineP ? nmAny(e.id) + " rejoint ta main" : D.name + " récupère une créature");
           render(); await wait(announce ? 600 : 350); break;
-        case "dump": if (e.moved) { SFX.swap(); float(e.uid, "Orbe déplacé", "blk"); await wait(350); break; } SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + (e.e ? " " + eName(e.e) : "") + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "blk"); await wait(500); break;
-        case "buff": SFX.shield(); if (e.what === "block") float(e.uid, "Protégé", "blk"); else if (e.what === "reduce") float(e.uid, "−" + e.n + " reçus", "blk"); else float(e.uid, "Épines", "blk"); await wait(450); break;
+        case "dump": if (e.moved) { SFX.swap(); float(e.uid, "Orbe déplacé", "blk"); await wait(350); break; } SFX.fizz(); logTxt(e.n + " orbe" + (e.n > 1 ? "s" : "") + (e.e ? " " + eName(e.e) : "") + " défaussé" + (e.n > 1 ? "s" : "")); float(e.uid, "−" + e.n + " orbe" + (e.n > 1 ? "s" : ""), "mal"); await wait(700); break;
+        case "buff": SFX.shield(); if (e.what === "block") float(e.uid, "Protégé", "blk"); else if (e.what === "reduce") float(e.uid, "Bouclier −" + e.n, "blk"); else float(e.uid, "Épines", "blk"); await wait(700); break;
         case "noblock": logTxt("Pas deux blocages d'affilée"); await wait(500); break;
         case "promote": SFX.drop(); logTxt(who(e.p) + (mineP ? " envoies " : " envoie ") + nm(e.uid) + " au combat"); await wait(announce ? 500 : 250); break;
       }
@@ -6168,7 +6228,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     act("endTurn"); afterAction(i0); return "end";
   }
-  window.__fight = { D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep, start: startDuel, preview: showPreview, inspect: openInspect, cast: function (id, uid) { var i0 = D.G.ev.length; if (act("castSpell", D.me, id, uid)) afterAction(i0); } };
+  window.__fight = { fx: { float: float, dmg: dmgPop, ko: koStamp, atk: atkBanner }, D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep, start: startDuel, preview: showPreview, inspect: openInspect, cast: function (id, uid) { var i0 = D.G.ev.length; if (act("castSpell", D.me, id, uid)) afterAction(i0); } };
 
   /* ---------- Missions, calendrier de connexion, succès, Stellaires, boutique ---------- */
   var COIN = '<img class="coin" src="ui/stellaire.webp" alt="">';
