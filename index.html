@@ -3127,7 +3127,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
   var COST = 10, BULK = 10, MAXS = COST * BULK, FREE_MAX = 3, FREE_DAY = 24 * 3600 * 1000; /* 10 étoiles = 1 booster, ×10 = 100 étoiles, sans plafond ; en plus : 3 boosters gratuits, renouvelés 24 h après le premier utilisé */
   var XP_PACK = 20, XP_DUP = 3, XP_NEW = [0, 10, 15, 25, 50, 100, 200, 500];
   function needFor(l) { return 100 + 50 * (l - 1); }
-  function levelInfo(xp) { var l = 1, rem = xp; while (rem >= needFor(l)) { rem -= needFor(l); l++; } return { lv: l, cur: rem, need: needFor(l) }; }
+  /* niveau maximum : 50 ; au-delà, l'XP gagnée devient des étoiles (1 étoile pour XP_OV XP) */
+  var MAX_LV = 50, XP_OV = 500, XP_MAX = (function () { var t = 0, l; for (l = 1; l < MAX_LV; l++) t += needFor(l); return t; })();
+  function levelInfo(xp) { var l = 1, rem = Math.min(xp, XP_MAX); while (l < MAX_LV && rem >= needFor(l)) { rem -= needFor(l); l++; } if (l >= MAX_LV) return { lv: MAX_LV, cur: needFor(MAX_LV), need: needFor(MAX_LV), max: true }; return { lv: l, cur: rem, need: needFor(l) }; }
+  function lvTxt(li) { return li.max ? "Niveau max" : li.cur + " / " + li.need + " XP"; }
   function lvReward(l) { var b = l % 5 === 0; return { stars: Math.round((20 + 10 * l) / 6) + (b ? COST : 0), bonus: b }; }
   
   var TCOL = ["", "#B9B5D6", "#7FD8B5", "#8FB8FF", "#C49BFF", "#FFD36E", "#FF8AD0", "#FFD98A"];
@@ -3720,7 +3723,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (Missions) Missions.renderHome();
     var li = levelInfo(S.xp);
     $("mAv").src = Missions.avKey() + ".jpg";
-    $("mLvN").textContent = li.lv; $("mLvT").textContent = "Profil"; $("mXpN").textContent = li.cur + "/" + li.need;
+    $("mLvN").textContent = li.lv; $("mLvT").textContent = "Profil"; $("mXpN").textContent = li.max ? "MAX" : li.cur + "/" + li.need;
     $("mXpFill").style.setProperty("--w", (li.cur / li.need * 100).toFixed(1) + "%");
     $("rcCount").textContent = owned() + "/" + total() + " cartes";
     var row = $("rcRow"), rec = (S.recent || []).slice(0, 5), i, d;
@@ -3737,7 +3740,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   $("rcRow").addEventListener("keydown", function (e) { var c = e.target.closest(".mc[data-id]"); if (c && e.key === "Enter") openDetail(+c.dataset.id, (S.recent || []).slice(0, 5)); });
   function profileSheet() {
     var li = levelInfo(S.xp), nl = li.lv + 1, rw = lvReward(nl);
-    openSheet("Profil", '<div class="odds"><h4>Niveau ' + li.lv + '</h4><div class="xpbar"><i style="--w:' + (li.cur / li.need * 100).toFixed(1) + '%"></i></div><p class="sheet-p">' + li.cur + " / " + li.need + " XP. Niveau " + nl + " : +" + rw.stars + ' étoiles.</p></div><div class="odds"><h4>Ta collection</h4><ul><li>Cartes <b>' + owned() + "/" + total() + "</b></li><li>Boosters ouverts <b>" + S.opened + "</b></li><li>Boosters gratuits <b>" + S.free + "/" + FREE_MAX + "</b></li><li>Étoiles en réserve <b>" + S.charges + "</b></li><li>Stellaires <b>" + S.stel + "</b></li><li>Poussière d'étoiles <b>" + S.dust + "</b></li></ul></div>");
+    openSheet("Profil", '<div class="odds"><h4>Niveau ' + li.lv + '</h4><div class="xpbar"><i style="--w:' + (li.cur / li.need * 100).toFixed(1) + '%"></i></div><p class="sheet-p">' + (li.max ? "Niveau max atteint ! Chaque " + XP_OV + " XP gagnés te rapportent 1 étoile." : li.cur + " / " + li.need + " XP. Niveau " + nl + " : +" + rw.stars + " étoiles.") + '</p></div><div class="odds"><h4>Ta collection</h4><ul><li>Cartes <b>' + owned() + "/" + total() + "</b></li><li>Boosters ouverts <b>" + S.opened + "</b></li><li>Boosters gratuits <b>" + S.free + "/" + FREE_MAX + "</b></li><li>Étoiles en réserve <b>" + S.charges + "</b></li><li>Stellaires <b>" + S.stel + "</b></li><li>Poussière d'étoiles <b>" + S.dust + "</b></li></ul></div>");
   }
   function tick() { if (regen(Date.now())) save(); renderCharges(); }
   setInterval(tick, 1000);
@@ -4020,14 +4023,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
     return { res: res, gain: gain + XP_PACK };
   }
   function grantXp(gain) {
-    var before = levelInfo(S.xp); S.xp += gain;
+    var before = levelInfo(S.xp), ov = 0; S.xp += gain;
+    if (S.xp > XP_MAX) { S.xo = (S.xo || 0) + S.xp - XP_MAX; S.xp = XP_MAX; ov = Math.floor(S.xo / XP_OV); S.xo -= ov * XP_OV; S.charges += ov; }
     var after = levelInfo(S.xp), ups = [], l, rw;
-    for (l = (S.lv || 1) + 1; l <= after.lv; l++) {
+    for (l = (S.lv || 1) + 1; l <= Math.min(after.lv, MAX_LV); l++) {
       rw = lvReward(l); S.charges += rw.stars;
       ups.push({ lv: l, stars: rw.stars, bonus: rw.bonus });
     }
     if (after.lv > (S.lv || 1)) S.lv = after.lv;
-    return { gain: gain, before: before, after: after, ups: ups };
+    return { gain: gain, before: before, after: after, ups: ups, ov: ov };
   }
   function startOpen(mode, ok) {
     mode = mode === "star" ? "star" : "free";
@@ -4248,7 +4252,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var sum = op.querySelector("#sum");
     sum.innerHTML = "<h2>" + BULK + " boosters ouverts</h2>" +
       '<div class="sum-chips"><span><b>' + all.length + "</b> cartes</span><span><b>" + nw + "</b> nouvelle" + (nw > 1 ? "s" : "") + "</span><span>Meilleure : <b>" + bestName(best, all) + "</b></span>" + (rare ? "<span><b>" + rare + "</b> rare" + (rare > 1 ? "s" : "") + "+</span>" : "") + "</div>" +
-      '<div class="xp-sum"><div class="xp-row"><b class="xp-gain">+' + xpi.gain + ' XP</b><span>Niveau ' + a0.lv + '</span></div><div class="xpbar"><i id="sumXp" style="--w:' + (b0.cur / b0.need * 100).toFixed(1) + '%"></i></div></div>' +
+      '<div class="xp-sum"><div class="xp-row"><b class="xp-gain">+' + xpi.gain + ' XP</b><span>' + (a0.max ? "Niveau max" + (xpi.ov ? " · +" + xpi.ov + " étoile" + (xpi.ov > 1 ? "s" : "") : "") : "Niveau " + a0.lv) + '</span></div><div class="xpbar"><i id="sumXp" style="--w:' + (b0.cur / b0.need * 100).toFixed(1) + '%"></i></div></div>' +
       '<div class="bk-list" id="bkList"></div><div class="sum-btns sticky"><button type="button" class="cta sm ghost" id="sumAgain">Ouvrir ×' + BULK + '</button><button type="button" class="cta sm" id="sumDone">Continuer</button></div>';
     var lst = sum.querySelector("#bkList");
     list.forEach(function (res, i) {
@@ -4519,7 +4523,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var nw = results.filter(function (r) { return r.isNew; }).length;
       var best = results.reduce(function (m, r) { return Math.max(m, r.t); }, 1);
       var b0 = xpi.before, a0 = xpi.after, leveled = a0.lv > b0.lv;
-      var xpBlock = '<div class="xp-sum"><div class="xp-row"><b class="xp-gain">+' + xpi.gain + ' XP</b><span>Niveau ' + a0.lv + '</span></div><div class="xpbar"><i id="sumXp" style="--w:' + (b0.cur / b0.need * 100).toFixed(1) + '%"></i></div></div>';
+      var xpBlock = '<div class="xp-sum"><div class="xp-row"><b class="xp-gain">+' + xpi.gain + ' XP</b><span>' + (a0.max ? "Niveau max" + (xpi.ov ? " · +" + xpi.ov + " étoile" + (xpi.ov > 1 ? "s" : "") : "") : "Niveau " + a0.lv) + '</span></div><div class="xpbar"><i id="sumXp" style="--w:' + (b0.cur / b0.need * 100).toFixed(1) + '%"></i></div></div>';
       sum.innerHTML = "<h2>Booster " + (results.cel ? "céleste " : "") + (xpi.bulk ? xpi.bulk.i + " / " + xpi.bulk.n + " " : "") + "ouvert</h2><p class=\"sum-sub\">" + (nw ? nw + " nouvelle" + (nw > 1 ? "s" : "") + " carte" + (nw > 1 ? "s" : "") + " · " : "Aucune nouvelle carte · ") + "meilleure rareté : " + bestName(best, results) + " · collection " + (xpi.ownedAfter != null ? xpi.ownedAfter : owned()) + "/" + total() + "</p>" +
         xpBlock + '<div class="sum-grid" id="sumGrid"></div><div class="sum-btns">' + (xpi.bulk ? (xpi.bulk.i < xpi.bulk.n ? '<button type="button" class="cta sm ghost" id="sumAgain">Tout passer</button><button type="button" class="cta sm" id="sumDone">Booster suivant</button>' : '<button type="button" class="cta sm" id="sumDone">Récapitulatif</button>') : '<button type="button" class="cta sm ghost' + (canMode(xpi.mode) ? "" : " off") + '" id="sumAgain">' + (canMode(xpi.mode) ? "Ouvrir un autre" : (xpi.mode === "star" ? "Plus d\\'étoiles" : "Plus de gratuit")) + '</button><button type="button" class="cta sm" id="sumDone">Continuer</button>') + '</div>';
       var g = sum.querySelector("#sumGrid");
@@ -6604,7 +6608,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var li = levelInfo(S.xp), left = nameLeft(), days = Math.ceil(left / 86400000), na = nAch();
       var st = [[owned() + "/" + total(), "Cartes"], [S.opened, "Boosters ouverts"], [S.stats.w, "Victoires"], [ownedG() + "/20", "Gardiens"], [ownedZ() + "/12", "Constellations"], [S.m.logins, "Jours de connexion"]];
       var h = '<header class="ms-top pf-top"><button type="button" class="m-round paper" data-pback aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Profil</h1><button type="button" class="m-round paper" data-pgear aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>';
-      h += '<div class="ms-sec pf-id"><button type="button" class="m-av pf-big pf-avb" data-pav aria-label="Changer d\'avatar"><img alt="" src="' + avSrc() + '"><b>' + li.lv + '</b><i class="pf-pen" aria-hidden="true"></i></button><div class="pf-nm"><b>' + esc(pfName()) + "</b><small>Niveau " + li.lv + " · " + li.cur + " / " + li.need + ' XP</small><div class="q-bar"><i style="width:' + Math.min(100, li.cur / li.need * 100).toFixed(1) + '%"></i></div></div><button type="button" class="pf-ed' + (left ? " off" : "") + '" data-pname>' + (left ? "Modifiable dans " + days + " j" : "Modifier le nom") + "</button></div>";
+      h += '<div class="ms-sec pf-id"><button type="button" class="m-av pf-big pf-avb" data-pav aria-label="Changer d\'avatar"><img alt="" src="' + avSrc() + '"><b>' + li.lv + '</b><i class="pf-pen" aria-hidden="true"></i></button><div class="pf-nm"><b>' + esc(pfName()) + "</b><small>Niveau " + li.lv + " · " + lvTxt(li) + '</small><div class="q-bar"><i style="width:' + Math.min(100, li.cur / li.need * 100).toFixed(1) + '%"></i></div></div><button type="button" class="pf-ed' + (left ? " off" : "") + '" data-pname>' + (left ? "Modifiable dans " + days + " j" : "Modifier le nom") + "</button></div>";
       if (typeof Cloud !== "undefined") h += Cloud.accountHTML() + Cloud.profileHTML();
       h += '<div class="ms-sec"><div class="ms-h"><b>Cadre d\'avatar</b></div>' + cosTiles("frame") + '</div><div class="ms-sec"><div class="ms-h"><b>Dos de carte</b></div>' + cosTiles("back") + '</div><div class="ms-sec"><div class="ms-h"><b>Arène de combat</b></div>' + cosTiles("field") + "</div>";
       h += '<div class="ms-sec"><div class="ms-h"><b>Ma collection</b></div><div class="pf-st">' + st.map(function (x) { return "<div><b>" + nf(x[0]) + "</b><small>" + x[1] + "</small></div>"; }).join("") + "</div></div>";
@@ -8699,7 +8703,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function num(v, d, lo, hi) { v = (v == null || v === "") ? d : +v; if (!isFinite(v)) v = d; v = Math.round(v); return Math.min(hi, Math.max(lo, v)); }
     function cnt(o, keep0) { var r = {}; if (!o || typeof o !== "object" || Array.isArray(o)) return r; Object.keys(o).forEach(function (k) { var id = +k, n = num(o[k], 0, 0, 99); if (okId(id) && (n > 0 || keep0)) r[id] = n; }); return r; }
     S.stel = num(S.stel, 0, 0, 1e9); S.dust = num(S.dust, 0, 0, 1e9); S.charges = num(S.charges, 0, 0, 1e9); S.free = num(S.free, FREE_MAX, 0, FREE_MAX); S.freeAt = num(S.freeAt, 0, 0, 1e15);
-    S.opened = num(S.opened, 0, 0, 1e9); S.xp = num(S.xp, 0, 0, 1e9); S.lv = num(S.lv, 1, 1, 999); S.next = num(S.next, 0, 0, 1e9); S.deckSel = num(S.deckSel, 0, 0, SL - 1);
+    S.opened = num(S.opened, 0, 0, 1e9); S.xp = num(S.xp, 0, 0, XP_MAX); S.xo = num(S.xo, 0, 0, XP_OV); S.lv = num(S.lv, 1, 1, MAX_LV); S.next = num(S.next, 0, 0, 1e9); S.deckSel = num(S.deckSel, 0, 0, SL - 1);
     S.inv = cnt(S.inv, false); S.fresh = cnt(S.fresh, true);
     var cp = S.cap && typeof S.cap === "object" ? S.cap : {}; S.cap = { d: typeof cp.d === "string" ? cp.d.slice(0, 12) : "", n: num(cp.n, 0, 0, 1e6) };
     S.recent = (Array.isArray(S.recent) ? S.recent : []).filter(function (id) { return okId(+id); }).slice(0, 30);
