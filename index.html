@@ -31,6 +31,9 @@
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font-body); padding-block: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow: hidden; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* sur téléphone (écran tactile), jamais de cadre de focus autour des cartes ou du paquet */
+@media (pointer: coarse) { :focus-visible { outline: none; } }
+.stack:focus, .stack:focus-visible, #pkZone:focus-visible, .sum-card:focus-visible, .slot:focus-visible { outline: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3, h4, p { margin: 0; }
 [hidden] { display: none !important; }
@@ -168,7 +171,6 @@ img { -webkit-user-drag: none; user-drag: none; }
 .op.bulk .bk-row .sum-card *, .op.bulk .bk-row .sum-card *::before, .op.bulk .bk-row .sum-card *::after { animation: none !important; transition: none !important; will-change: auto !important; }
 .op.bulk .bk-row .rc::before, .op.bulk .bk-row .rc::after, .op.bulk .bk-row .fx-drift { display: none !important; }
 .op.bulk .bk-row .rc.zod .rc-in { transform: none; }
-.op.scrolling .sum-card, .op.scrolling .sum-card *, .op.scrolling .sum-card *::before, .op.scrolling .sum-card *::after { animation-play-state: paused !important; transition: none !important; }
 .op-skip { border: 0; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font: 600 13px var(--font-display); }
 .op-stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
 .op-stage > * { grid-area: 1 / 1; }
@@ -218,7 +220,12 @@ img { -webkit-user-drag: none; user-drag: none; }
 .cb.h4 { --hc: #C49BFF; }
 .cb.h5 { --hc: #FFD36E; }
 .cb.h6 { --hc: #FF8AD0; }
-.cb.h4, .cb.h5, .cb.h6 { animation: aura 1.6s ease-in-out infinite; }
+/* aura des dos de carte rares (pendant l'ouverture) : on anime l'opacité d'un halo, sans redessiner la carte */
+.fb.h4 { --hc: #C49BFF; } .fb.h5 { --hc: #FFD36E; } .fb.h6 { --hc: #FF8AD0; } .fb.h7 { --hc: #FFD27A; }
+.fb.h4::before, .fb.h5::before, .fb.h6::before, .fb.h7::before { content: ""; position: absolute; inset: 0; border-radius: 7cqw; box-shadow: 0 0 5cqw var(--hc), 0 0 0 .8cqw var(--hc); opacity: 0; animation: auraO 1.6s ease-in-out infinite; pointer-events: none; }
+.sc.on .fb::before { animation: none; opacity: 0; }
+@keyframes auraO { 50% { opacity: 1; } }
+.sc.on .cb, .sc.on .cb * { animation: none !important; }
 .newtag { position: absolute; z-index: 30; top: -10px; left: -8px; padding: 5px 12px; border-radius: 8px; background: var(--pink); color: #fff; font: 700 12px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-8deg) scale(0); transition: transform .4s .45s cubic-bezier(.2, 1.6, .4, 1); box-shadow: 0 4px 12px rgba(0, 0, 0, .45); pointer-events: none; }
 .sc.on .newtag { transform: rotate(-8deg) scale(1); }
 .banner { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
@@ -227,7 +234,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rar.t1 { color: #C9C6E0; } .rar.t2 { color: #7FD8B5; } .rar.t3 { color: #9FC4FF; }
 .rar.t4 { color: #D4B3FF; text-shadow: 0 0 14px #A66BFF; }
 .rar.t5 { color: #FFE08A; text-shadow: 0 0 16px #FFB62E; font-size: 20px; }
-.rar.t6 { font-size: 24px; background: linear-gradient(90deg, #FFE9A6, #FF8AD0, #8FD8FF, #FFE9A6); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 3s linear infinite; filter: drop-shadow(0 0 10px rgba(255, 200, 120, .7)); }
+.rar.t6 { font-size: 24px; background: linear-gradient(90deg, #FFE9A6, #FF8AD0, #8FD8FF, #FFE9A6); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 3s linear 2; filter: drop-shadow(0 0 10px rgba(255, 200, 120, .7)); }
 .newp { padding: 4px 10px; border-radius: 999px; background: var(--pink); font: 700 11px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; }
 .ring { position: absolute; z-index: -1; left: 50%; top: 46%; width: 30%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; border: 6px solid transparent; background: conic-gradient(#FFE9A6, #8E7CE0, #4FD0F0, #FF8AD0, #FFE9A6) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ringgrow 1.5s ease-in forwards; opacity: 0; }
 .sp { position: fixed; z-index: 70; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: var(--c); pointer-events: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 6px var(--c)); animation: spark var(--d, 1.1s) cubic-bezier(.1, .7, .3, 1) forwards; }
@@ -280,7 +287,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .ph .q { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: 700 22cqw/1 var(--font-display); color: rgba(255, 255, 255, .18); }
 
 /* Detail, sheets, toast */
-.ov { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 4, 22, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); animation: fade .25s; overflow: auto; }
+.ov { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 4, 22, .92); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); animation: fade .25s; overflow: auto; }
 .ov-x { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); font: 500 22px/1 var(--font-body); display: grid; place-items: center; }
 .d-card { width: min(68vw, 340px, calc((100dvh - 330px) * 5 / 7)); container-type: inline-size; animation: deal .45s cubic-bezier(.2, .8, .2, 1); }
 .d-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; }
@@ -480,7 +487,9 @@ img { -webkit-user-drag: none; user-drag: none; }
 
 /* Cards */
 .cw { container-type: inline-size; }
-.rc { --ac: #FFE9A6; position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 7cqw; color: #F8F5FF; isolation: isolate; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .85); transform: perspective(800px) rotateX(calc(var(--rx, 0deg) * var(--k, 1))) rotateY(calc(var(--ry, 0deg) * var(--k, 1))); transition: transform .45s ease; touch-action: pan-y; }
+.rc { --ac: #FFE9A6; position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 7cqw; color: #F8F5FF; isolation: isolate; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .85); transition: transform .45s ease; touch-action: pan-y; }
+/* inclinaison 3D et effets animés : seulement sur une carte affichée seule (ouverture, fiche) — sinon chaque carte devient un calque du processeur graphique */
+.rc.live { transform: perspective(800px) rotateX(calc(var(--rx, 0deg) * var(--k, 1))) rotateY(calc(var(--ry, 0deg) * var(--k, 1))); }
 .rc.active { transition: transform .08s linear; }
 .rc h2 { margin: 0; }
 .rc-in { position: relative; height: 100%; overflow: hidden; }
@@ -535,7 +544,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .fa-img { position: absolute; z-index: 2; left: 0; top: 9cqw; width: 100%; height: auto; display: block; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%); transform: translate(calc(var(--px, 0) * 1.4cqw), calc(var(--py, 0) * 1.4cqw)); }
 .fa-top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 2cqw; padding: 3cqw 3.5cqw 8cqw; background: linear-gradient(rgba(12, 8, 36, .9), rgba(12, 8, 36, .5) 55%, transparent); }
 .fa-bottom { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; gap: 1.6cqw; padding: 14cqw 3cqw 3cqw; background: linear-gradient(to bottom, transparent, rgba(12, 8, 36, .78) 30%); }
-.fa-bottom .atks { padding: .4cqw 3cqw; border-radius: 3.5cqw; background: rgba(14, 10, 44, .62); box-shadow: inset 0 0 0 .3cqw color-mix(in srgb, var(--ac) 40%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.fa-bottom .atks { padding: .4cqw 3cqw; border-radius: 3.5cqw; background: rgba(14, 10, 44, .8); box-shadow: inset 0 0 0 .3cqw color-mix(in srgb, var(--ac) 40%, transparent); }
 .fa-bottom .ft { padding-inline: 1cqw; }
 
 /* Tier 1: common. Simple light card, soft tint of the energy colour, flat colour behind the animal. */
@@ -561,7 +570,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rc[data-t="5"] .nm h2 { color: #FFE9A6; }
 .fx-rays { position: absolute; inset: 0; z-index: 1; background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255, 233, 166, 0) 0 7deg, rgba(255, 233, 166, .2) 7deg 9deg); -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 12%, transparent 68%); mask-image: radial-gradient(circle at 50% 46%, #000 12%, transparent 68%); }
 /* Tier 6: mythic. Animated prismatic frame, eclipse ring, drifting particles, the only holo. */
-.rc[data-t="6"] { --ac: #FFE9A6; --k: 1.2; --h1: .95; --h2: 1; padding: 2.8cqw; background: conic-gradient(from var(--ang), #FFE9A6, #8E7CE0, #4FD0F0, #FF8AD0, #FFE9A6); animation: spin 6s linear infinite; box-shadow: 0 0 5cqw rgba(255, 214, 120, .35), 0 16px 30px -14px rgba(0, 0, 0, .85); }
+.rc[data-t="6"] { --ac: #FFE9A6; --k: 1.2; --h1: .95; --h2: 1; padding: 2.8cqw; background: conic-gradient(from var(--ang), #FFE9A6, #8E7CE0, #4FD0F0, #FF8AD0, #FFE9A6);  box-shadow: 0 0 5cqw rgba(255, 214, 120, .35), 0 16px 30px -14px rgba(0, 0, 0, .85); }
 .rc[data-t="6"] .rc-in { border-radius: 5cqw; background: #0C0820; }
 .rc[data-t="6"] .fa-bg { filter: blur(18px) saturate(1.3) brightness(.5); }
 .rc[data-t="6"] .nm { filter: drop-shadow(0 .3cqw .8cqw rgba(0, 0, 0, .7)); }
@@ -583,10 +592,10 @@ img { -webkit-user-drag: none; user-drag: none; }
 
 /* Holo layers: only the mythic tier shows them */
 .rc::before, .rc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6; }
-.rc::before { background: linear-gradient(115deg, transparent 18%, rgba(255, 120, 200, .55) 34%, rgba(120, 220, 255, .55) 50%, rgba(255, 240, 150, .55) 66%, transparent 82%); background-size: 260% 260%; mix-blend-mode: color-dodge; opacity: var(--h1, 0); animation: holo-slide 7s ease-in-out infinite alternate; }
+.rc::before { background: linear-gradient(115deg, transparent 18%, rgba(255, 120, 200, .55) 34%, rgba(120, 220, 255, .55) 50%, rgba(255, 240, 150, .55) 66%, transparent 82%); background-size: 260% 260%; mix-blend-mode: color-dodge; opacity: var(--h1, 0); background-position: 30% 30%; }
 .rc::after { background-image: radial-gradient(circle at 20% 30%, #fff 0 .5px, transparent 1.5px), radial-gradient(circle at 70% 60%, #fff 0 .5px, transparent 1.5px), radial-gradient(circle at 45% 85%, #fff 0 .5px, transparent 1.5px); background-size: 37px 41px, 53px 47px, 29px 33px; mix-blend-mode: overlay; opacity: var(--h2, 0); animation: twinkle 3.2s ease-in-out infinite alternate; }
 /* ----- Constellation : les 12 signes ----- */
-.rc[data-t="7"] { --ac: #FFE2A0; --k: 1.3; --h1: 1; --h2: 1; padding: 3cqw; background: conic-gradient(from var(--ang), #FFF3C8, #D9A441, #8B5A12, #F8D98A, #FFF8E0, #C98A2B, #FFF3C8); animation: spin 9s linear infinite; box-shadow: 0 0 7cqw rgba(255, 206, 110, .5), 0 0 0 .5cqw rgba(255, 240, 190, .45), 0 16px 30px -14px rgba(0, 0, 0, .9); }
+.rc[data-t="7"] { --ac: #FFE2A0; --k: 1.3; --h1: 1; --h2: 1; padding: 3cqw; background: conic-gradient(from var(--ang), #FFF3C8, #D9A441, #8B5A12, #F8D98A, #FFF8E0, #C98A2B, #FFF3C8);  box-shadow: 0 0 7cqw rgba(255, 206, 110, .5), 0 0 0 .5cqw rgba(255, 240, 190, .45), 0 16px 30px -14px rgba(0, 0, 0, .9); }
 .rc[data-t="7"] .rc-in { border-radius: 4.8cqw; background: #07051A; }
 .rc[data-t="7"] .rc-in::before { inset: 1.4cqw; border-radius: 3.6cqw; border: .35cqw solid rgba(255, 226, 160, .75); }
 .rc[data-t="7"] .rc-in::after { content: ""; position: absolute; inset: 2.8cqw; border-radius: 2.4cqw; border: .2cqw solid rgba(255, 226, 160, .3); pointer-events: none; z-index: 4; }
@@ -602,7 +611,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .zd-const circle { fill: #FFF8E0; }
 .zd-const circle.hl { fill: rgba(255, 214, 120, .22); }
 .zd-const path { fill: #FFFBEA; opacity: .95; }
-.zd-const g { transform-box: fill-box; transform-origin: center; animation: zdtw 3.4s ease-in-out infinite; animation-delay: var(--d); }
+.zd-const g { transform-box: fill-box; transform-origin: center; }
 @keyframes zdline { to { stroke-dashoffset: 0; } }
 @keyframes zdtw { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .zd-cn { position: absolute; z-index: 5; width: 3.2cqw; height: 3.2cqw; background: #FFE2A0; rotate: 45deg; box-shadow: 0 0 2cqw rgba(255, 214, 120, .9); pointer-events: none; }
@@ -614,11 +623,11 @@ img { -webkit-user-drag: none; user-drag: none; }
 .rc[data-t="7"]:not(.noart) .fa-top { background: linear-gradient(rgba(6, 4, 24, .88), rgba(6, 4, 24, 0)); }
 .rc[data-t="7"]::before { background: linear-gradient(115deg, transparent 20%, rgba(255, 228, 160, .6) 36%, rgba(255, 255, 255, .75) 50%, rgba(255, 190, 120, .55) 64%, transparent 80%); background-size: 260% 260%; }
 .rc:not([data-t="6"]):not([data-t="7"])::before, .rc:not([data-t="6"]):not([data-t="7"])::after { display: none; }
-.rar.t7 { font-size: 24px; background: linear-gradient(90deg, #FFF3C8, #FFD27A, #FFFFFF, #FFD27A, #FFF3C8); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 3s linear infinite; filter: drop-shadow(0 0 12px rgba(255, 206, 110, .85)); }
+.rar.t7 { font-size: 24px; background: linear-gradient(90deg, #FFF3C8, #FFD27A, #FFFFFF, #FFD27A, #FFF3C8); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 3s linear 2; filter: drop-shadow(0 0 12px rgba(255, 206, 110, .85)); }
 .op-dots i.done.t7 { background: conic-gradient(#FFF3C8, #D9A441, #FFF8E0, #C98A2B, #FFF3C8); }
 .burst.t7 { background: repeating-conic-gradient(from 0deg, #FFF3C8 0 4deg, #D9A441 4deg 9deg, transparent 9deg 20deg); }
 .cb.h7 { --hc: #FFD27A; }
-.cb.h7 { animation: aura 1.6s ease-in-out infinite; }
+
 .zph { background: radial-gradient(ellipse at 50% 38%, rgba(255, 214, 120, .14), transparent 65%), rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 .7cqw rgba(255, 226, 160, .28); }
 .zph::before { border-color: rgba(255, 226, 160, .25); }
 .zph .zd-const { top: 14cqw; filter: none; opacity: .7; }
@@ -631,6 +640,9 @@ img { -webkit-user-drag: none; user-drag: none; }
 .zhead { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 2px -4px; font: 700 15px var(--font-display); letter-spacing: .06em; color: #FFE2A0; }
 .zhead small { font: 500 12px var(--font-body); letter-spacing: 0; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .zd-const line { animation: none; stroke-dashoffset: 0; } .zd-const g, .rc[data-t="7"] { animation: none; } }
+.rc:not(.live), .rc:not(.live)::before, .rc:not(.live)::after, .rc:not(.live) .fx-drift, .rc:not(.live) .zd-const g, .rc:not(.live) .zd-art img { animation: none !important; transition: none; }
+.rc:not(.live) .fx-drift { display: none; }
+.rc:not(.live) .zd-const line { animation: none; stroke-dashoffset: 0; }
 .rc.active::before { animation: none; background-position: var(--mx, 50%) var(--my, 50%); opacity: calc(var(--h1) * 1.4); }
 @keyframes holo-slide { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 @keyframes twinkle { from { opacity: calc(var(--h2) * .5); } to { opacity: var(--h2); } }
@@ -762,7 +774,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .dkr.new::before { display: none; }
 .dkr.new .dkr-em { background: transparent; box-shadow: inset 0 0 0 2px rgba(150, 110, 50, .3); color: #A59C80; }
 .dkr.new .dkr-em svg { width: 28px; height: 28px; }
-.dsh-bg { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: rgba(28, 36, 100, .5); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: fade .2s; }
+.dsh-bg { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: rgba(28, 36, 100, .72); animation: fade .2s; }
 .dsh-rules { align-self: flex-start; margin: 0 0 10px 16px; display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px 0 22px; border: 0; border-radius: 20px; background: #3D4466; color: #fff; font: 600 14px var(--font-display); }
 .dsh-rules svg { width: 22px; height: 22px; }
 .dsh { width: min(100%, 600px); max-height: 82%; display: flex; flex-direction: column; border-radius: 28px 28px 0 0; background: #F3EEE0; padding: 8px 16px max(14px, env(safe-area-inset-bottom, 0px)); color: #1F2A5C; animation: up .3s cubic-bezier(.2, .8, .2, 1); }
@@ -864,10 +876,10 @@ img { -webkit-user-drag: none; user-drag: none; }
 .ed .ed-ft { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 22px 14px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(235, 224, 198, 0), #EBE0C6 42%); }
 .ed .ed-btn { flex: 1; height: 52px; border: 0; border-radius: 26px; background: linear-gradient(180deg, #FFE7A3, #F2C265 55%, #E0A03A); color: #3B2308; font: 800 17px var(--font-display); box-shadow: 0 4px 0 #A8691B, 0 8px 14px rgba(80, 50, 10, .25); }
 .ed .ed-btn.ghost { background: #FFFBF2; color: #1F2A5C; box-shadow: 0 4px 0 #D8CCAA, 0 8px 14px rgba(80, 50, 10, .15); }
-.ed-pv { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; background: rgba(46, 36, 18, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; animation: fade .12s; }
+.ed-pv { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; background: rgba(46, 36, 18, .78); pointer-events: none; animation: fade .12s; }
 .ed-pv-c { position: relative; width: min(88vw, calc((100dvh - 130px) * 5 / 7)); aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 10px; box-shadow: 0 24px 40px -10px rgba(30, 20, 5, .6); }
 .ed-pv p { margin: 0; color: #fff; font: 700 15px var(--font-display); text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
-.peek { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(46, 36, 18, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade .15s; }
+.peek { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(46, 36, 18, .8); animation: fade .15s; }
 .peek-c { position: relative; width: min(78vw, 330px); aspect-ratio: 5 / 7; container-type: inline-size; box-shadow: 0 18px 30px -10px rgba(30, 20, 5, .6); border-radius: 8px; }
 
 .ed .ed-sec { grid-column: 1 / -1; margin: 10px 2px 0; font: 700 12px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #B27816; }
@@ -944,7 +956,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .bc { position: relative; padding: 0; border: 0; background: none; border-radius: 6px; container-type: inline-size; transition: transform .25s ease, opacity .5s ease; box-shadow: 0 2px 0 rgba(0, 0, 0, .45), 0 10px 14px -6px rgba(0, 0, 0, .7); touch-action: manipulation; }
 .duel .sl { position: relative; display: grid; place-items: center; border: 2px dashed rgba(246, 239, 220, .42); border-radius: 8px; background: rgba(246, 239, 220, .07); }
 .duel .sl em { font: 600 10px var(--font-display); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: rgba(246, 239, 220, .5); }
-.duel .sl.tg, .duel .bc.tg { outline: 3px solid #F2C265; outline-offset: 3px; animation: tgp 1.3s ease-in-out infinite; }
+.duel .sl.tg, .duel .bc.tg { outline: 3px solid #F2C265; outline-offset: 3px; }
 .duel .bc.tg.nm { outline: 2px dashed rgba(242, 194, 101, .6); animation: none; opacity: .78; }
 .duel .sl.tg { border-style: solid; border-color: #F2C265; background: rgba(242, 194, 101, .2); outline: 0; }
 .duel .sl.tg em { color: #FFE7A3; }
@@ -1052,7 +1064,7 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .du-end { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: radial-gradient(120% 70% at 50% 36%, #FFF8E4, #EEDFBC 55%, #D8C698); color: #1F2A5C; animation: fade .35s; }
 .duel .du-end.lose { background: radial-gradient(120% 70% at 50% 36%, #E9EAF4, #C4C7E0 55%, #9EA3C9); }
 .duel .du-end.draw { background: radial-gradient(120% 70% at 50% 36%, #F3EEE0, #D9D2BC 60%, #BDB59B); }
-.duel .rays { position: absolute; left: 50%; top: 40%; width: 190vmax; height: 190vmax; translate: -50% -50%; background: repeating-conic-gradient(rgba(242, 194, 101, .26) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 36%); mask-image: radial-gradient(circle, #000 0, transparent 36%); animation: spinSlow 80s linear infinite; pointer-events: none; }
+.duel .rays { position: absolute; left: 50%; top: 40%; width: 100vmax; height: 100vmax; translate: -50% -50%; background: repeating-conic-gradient(rgba(242, 194, 101, .26) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 68%); mask-image: radial-gradient(circle, #000 0, transparent 68%); animation: spinSlow 80s linear infinite; pointer-events: none; }
 .duel .du-end.lose .rays { background: repeating-conic-gradient(rgba(255, 255, 255, .2) 0 5deg, transparent 5deg 15deg); }
 .duel .cfp { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: endconf 6s linear infinite; pointer-events: none; }
 .duel .cfp.c0 { background: #E3A93B; }
@@ -1108,7 +1120,10 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .bc.sm .bc-orbs { gap: 1.5cqw; bottom: -9cqw; }
 .duel .bc-orbs .ec { display: block; width: 100%; height: 100%; }
 .duel .bc-orbs .po.pop { animation: pop .5s cubic-bezier(.2, 1.5, .4, 1); }
-.duel .dial.can { animation: dcan 1.5s ease-in-out infinite; }
+/* halo du distributeur d'orbes : opacité d'un calque (le box-shadow animé redessinait le plateau) */
+.duel .dial::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 7px rgba(242, 194, 101, .45); opacity: 0; pointer-events: none; }
+.duel .dial.can::before { animation: pulseO 1.5s ease-in-out infinite; }
+@keyframes pulseO { 50% { opacity: 1; } }
 @keyframes dcan { 50% { box-shadow: 0 0 0 2.5px #F2C265, 0 0 0 7px rgba(242, 194, 101, .45), 0 6px 10px rgba(0, 0, 0, .4), inset 0 -4px 0 rgba(120, 90, 30, .22); } }
 .duel .dial.me { touch-action: none; -webkit-tap-highlight-color: transparent; }
 .duel .dial.me .dl-s[data-si] { cursor: grab; touch-action: none; z-index: 2; }
@@ -1762,7 +1777,7 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 /* halo arc-en-ciel du booster céleste : il apparaît quand la première carte se retourne, puis tourne doucement derrière les cartes */
 .cel-rays { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 1s ease; contain: strict; }
 .op.cel .cel-rays { opacity: 1; }
-.cel-rays i { position: absolute; left: 50%; top: 46%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%; will-change: transform;
+.cel-rays i { position: absolute; left: 50%; top: 46%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 246, 220, .5) 0, rgba(255, 220, 160, .18) 14%, transparent 30%, rgba(10, 8, 32, .5) 46%, #0A0820 62%),
     repeating-conic-gradient(rgba(255, 96, 128, .55) 0deg 5deg, transparent 5deg 12deg, rgba(255, 196, 80, .55) 12deg 17deg, transparent 17deg 24deg, rgba(110, 220, 140, .5) 24deg 29deg, transparent 29deg 36deg, rgba(90, 170, 255, .55) 36deg 41deg, transparent 41deg 48deg, rgba(190, 110, 255, .55) 48deg 53deg, transparent 53deg 60deg);
   animation: celSpin 30s linear infinite; }
@@ -2365,11 +2380,12 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   var FAB = {};
   window.faBg = function (im) {
     try {
-      var src = im.getAttribute("src"), c = FAB[src], box = im.closest(".rc-in");
+      var src = (im.getAttribute("src") || "").replace(/^(t|hd)\//, ""), c = FAB[src], box = im.closest(".rc-in");
       if (!c) {
-        var cv = document.createElement("canvas"), w = 24, x, r = 0, g = 0, b = 0, n = 0, d, i;
-        cv.width = w; cv.height = w; x = cv.getContext("2d"); x.drawImage(im, 0, 0, w, w);
-        [[0, 0], [w - 3, 0], [0, w - 3], [w - 3, w - 3]].forEach(function (p) { d = x.getImageData(p[0], p[1], 3, 3).data; for (i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } });
+        /* une seule lecture du petit canevas (les lectures répétées forcent le téléphone à recopier depuis la carte graphique) */
+        var cv = document.createElement("canvas"), w = 24, x, r = 0, g = 0, b = 0, n = 0, d, i, all;
+        cv.width = w; cv.height = w; x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, w, w); all = x.getImageData(0, 0, w, w).data;
+        [[0, 0], [w - 3, 0], [0, w - 3], [w - 3, w - 3]].forEach(function (p) { var yy, xx; for (yy = p[1]; yy < p[1] + 3; yy++) for (xx = p[0]; xx < p[0] + 3; xx++) { i = (yy * w + xx) * 4; r += all[i]; g += all[i + 1]; b += all[i + 2]; n++; } });
         c = FAB[src] = "rgb(" + Math.round(r / n) + "," + Math.round(g / n) + "," + Math.round(b / n) + ")";
       }
       var art = im.closest(".art");
@@ -2379,7 +2395,16 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   /* haute définition : seulement pour les cartes affichées en grand (détail, aperçu en combat, ouverture de booster) */
   var HDSET = "comete-1 comete-2 comete-3 comete-colibri-1 comete-colibri-2 comete-colibri-3 comete-dauphin-1 comete-dauphin-2 comete-dauphin-3 comete-guepard-1 comete-guepard-2 comete-guepard-3 comete-lapin-1 comete-lapin-2 comete-lapin-3 comete-libellule-1 comete-libellule-2 comete-libellule-3 comete-martinet-1 comete-martinet-2 comete-martinet-3 comete-raie-1 comete-raie-2 comete-raie-3 lune-1 lune-3 lune-chat-1 lune-chat-2 lune-chat-3 lune-chouette-1 lune-chouette-2 lune-chouette-3 lune-cygne-1 lune-cygne-2 lune-cygne-3 lune-loup-1 lune-loup-2 lune-loup-3 lune-meduse-1 lune-meduse-2 lune-meduse-3 lune-ours-1 lune-ours-2 lune-ours-3 lune-phalene-1 lune-phalene-2 lune-phalene-3 nebuleuse-alpaga-1 nebuleuse-alpaga-2 nebuleuse-alpaga-3 nebuleuse-axolotl-1 nebuleuse-axolotl-2 nebuleuse-axolotl-3 nebuleuse-cameleon-1 nebuleuse-cameleon-2 nebuleuse-cameleon-3 nebuleuse-grenouille-1 nebuleuse-grenouille-2 nebuleuse-grenouille-3 nebuleuse-herisson-1 nebuleuse-herisson-2 nebuleuse-herisson-3 nebuleuse-hippocampe-1 nebuleuse-hippocampe-2 nebuleuse-hippocampe-3 nebuleuse-paon-1 nebuleuse-paon-2 nebuleuse-paon-3 soleil-aigle-1 soleil-aigle-2 soleil-aigle-3 soleil-baleine-1 soleil-baleine-2 soleil-baleine-3 soleil-cheval-1 soleil-cheval-2 soleil-cheval-3 soleil-elephant-1 soleil-elephant-2 soleil-elephant-3 soleil-fennec-1 soleil-fennec-2 soleil-fennec-3 soleil-lion-1 soleil-lion-2 soleil-lion-3 soleil-tamarin-1 soleil-tamarin-2 soleil-tamarin-3 vide-1 vide-2 vide-3 vide-araignee-1 vide-araignee-2 vide-araignee-3 vide-baudroie-1 vide-baudroie-2 vide-baudroie-3 vide-chauvesouris-1 vide-chauvesouris-2 vide-chauvesouris-3 vide-corbeau-1 vide-corbeau-2 vide-corbeau-3 vide-panthere-1 vide-panthere-2 vide-panthere-3 vide-requin-1 vide-requin-2 vide-requin-3 vide-serpent-1 vide-serpent-2 vide-serpent-3".split(" "), HDOK = {};
   HDSET.forEach(function (n) { HDOK[n] = 1; });
-  /* miniatures pour les grilles (récap ×10, collection) : beaucoup moins de mémoire graphique sur téléphone */
+  /* miniatures pour les grilles (collection, récap, decks, combat) : 5 fois moins de mémoire graphique sur téléphone ;
+     les grandes vues (fiche, aperçu, ouverture) gardent l'image normale ou HD */
+  var THUMB_RE = /src="((?:[a-z-]+-[123])|(?:zodiac-[a-z]+)|(?:gardien-[a-z]+)|(?:sort-[a-z]+))\.jpg"/g;
+  function thumbs(html) { return String(html).replace(THUMB_RE, 'decoding="async" src="t/$1.jpg"'); }
+  /* une miniature absente (ancienne installation) : on reprend l'image normale, sans déclencher le « pas d'image » de la carte */
+  window.addEventListener("error", function (e) {
+    var t = e.target; if (!t || t.tagName !== "IMG") return;
+    var src = t.getAttribute("src") || ""; if (src.indexOf("t/") !== 0) return;
+    e.stopImmediatePropagation(); e.stopPropagation(); t.src = src.slice(2);
+  }, true);
   function thumbify(root) {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
@@ -2461,6 +2486,7 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
     return head + '<div class="fa-bg" style="background-image:url(\'' + img + '\')"></div>' + fx + '<img class="fa-img" src="' + cutOf(L, f) + '" alt="" onload="faBg(this)"><div class="fa-top">' + hd + '</div><div class="fa-bottom">' + attacks(L, f) + ft + "</div></div></article>";
   }
   function bind(card) {
+    card.classList.add("live");
     function move(e) {
       var r = card.getBoundingClientRect();
       var x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -3711,7 +3737,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
   /* ---------- Toast ---------- */
   function toast(msg, top) {
     var old = document.querySelector(".toast"); if (old) old.remove();
-    var t = el("div", "toast" + (top ? " hi" : ""), msg); t.setAttribute("role", "status"); document.body.appendChild(t);
+    /* en combat, les messages passent en haut pour ne jamais cacher les boutons du bas */
+    var t = el("div", "toast" + (top || document.getElementById("duel") ? " hi" : ""), msg); t.setAttribute("role", "status"); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 2700);
   }
 
@@ -3818,7 +3845,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     row.innerHTML = "";
     for (i = 0; i < 5; i++) {
       if (rec[i]) {
-        d = el("div", "mc", '<div class="cw300">' + (rec[i] > 2000 ? gardienHTML(rec[i]) : cardHTML(idLi(rec[i]), idT(rec[i]))) + "</div>");
+        d = el("div", "mc", '<div class="cw300">' + thumbs(rec[i] > 2000 ? gardienHTML(rec[i]) : cardHTML(idLi(rec[i]), idT(rec[i]))) + "</div>");
         d.setAttribute("role", "button"); d.tabIndex = 0; d.dataset.id = rec[i];
       } else d = el("div", "mc ghost", "");
       row.appendChild(d);
@@ -4256,15 +4283,6 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }, true);
     window.addEventListener("pointercancel", function () { down = null; }, true);
   })();
-  /* pendant un défilement rapide du récapitulatif, on fige les effets des cartes */
-  (function () {
-    var tm = 0;
-    document.addEventListener("scroll", function (e) {
-      var t = e.target, op = t && t.closest ? t.closest(".op") : null; if (!op) return;
-      op.classList.add("scrolling"); clearTimeout(tm);
-      tm = setTimeout(function () { op.classList.remove("scrolling"); }, 180);
-    }, { capture: true, passive: true });
-  })();
   function tidyAway(op, fast, done) {
     var fin = false;
     function end() { if (fin) return; fin = true; try { done(); } catch (e) {} }
@@ -4355,7 +4373,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     list.forEach(function (res, i) {
       var sec = el("section", "bkx", "<h3>Booster " + (i + 1) + " :</h3><div class=\"bk-row\"></div>"), r5 = sec.querySelector(".bk-row");
       res.forEach(function (r) {
-        var c = el("div", "sum-card", '<div class="cw300">' + cardHTML(r.li, r.t) + "</div>" + (r.isNew ? '<span class="nw">Nouveau</span>' : ""));
+        var c = el("div", "sum-card", '<div class="cw300">' + thumbs(cardHTML(r.li, r.t)) + "</div>" + (r.isNew ? '<span class="nw">Nouveau</span>' : ""));
         c.setAttribute("role", "button"); c.tabIndex = 0;
         var ids = res.map(function (x) { return x.id; });
         c.addEventListener("click", function () { openDetail(r.id, ids); });
@@ -4364,7 +4382,6 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
       lst.appendChild(sec);
     });
-    thumbify(lst);
     var bar = sum.querySelector("#sumXp"), pctA = (a0.cur / a0.need * 100).toFixed(1) + "%";
     setTimeout(function () {
       if (!bar.isConnected) return;
@@ -4531,7 +4548,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       results.forEach(function (r, k) {
         var c = el("div", "sc deal");
         c.style.setProperty("--i", k);
-        c.innerHTML = '<div class="fl"><div class="fb">' + backHTML(r.t) + '</div><div class="ff cw">' + cardHTML(r.li, r.t) + "</div></div>" + (r.isNew ? '<span class="newtag">Nouveau</span>' : "");
+        c.innerHTML = '<div class="fl"><div class="fb h' + r.t + '">' + backHTML(r.t) + '</div><div class="ff cw">' + cardHTML(r.li, r.t) + "</div></div>" + (r.isNew ? '<span class="newtag">Nouveau</span>' : "");
         stack.appendChild(c); cards.push(c); flipped.push(false); if (!xpi.bulk) hdify(c);
         c.addEventListener("animationend", function () { c.classList.remove("deal"); });
         var rcEl = c.querySelector(".rc"); if (r.t >= 6 && rcEl) bind(rcEl);
@@ -4618,6 +4635,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       Array.prototype.forEach.call(dotsEl.children, function (dot, k) { dot.className = "done t" + results[k].t; dot.style.setProperty("--c", TCOL[results[k].t]); });
       var sum = op.querySelector("#sum"); sum.hidden = false;
       op.classList.add("is-sum"); var foot = op.querySelector(".op-foot"); if (foot) foot.hidden = true;
+      var rays = op.querySelector(".cel-rays"); if (rays) rays.remove();
       var nw = results.filter(function (r) { return r.isNew; }).length;
       var best = results.reduce(function (m, r) { return Math.max(m, r.t); }, 1);
       var b0 = xpi.before, a0 = xpi.after, leveled = a0.lv > b0.lv;
@@ -4626,7 +4644,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         xpBlock + '<div class="sum-grid" id="sumGrid"></div><div class="sum-btns">' + (xpi.bulk ? (xpi.bulk.i < xpi.bulk.n ? '<button type="button" class="cta sm ghost" id="sumAgain">Tout passer</button><button type="button" class="cta sm" id="sumDone">Booster suivant</button>' : '<button type="button" class="cta sm" id="sumDone">Récapitulatif</button>') : '<button type="button" class="cta sm ghost' + (canMode(xpi.mode) ? "" : " off") + '" id="sumAgain">' + (canMode(xpi.mode) ? "Ouvrir un autre" : (xpi.mode === "star" ? "Plus d\\'étoiles" : "Plus de gratuit")) + '</button><button type="button" class="cta sm" id="sumDone">Continuer</button>') + '</div>';
       var g = sum.querySelector("#sumGrid");
       results.forEach(function (r, k) {
-        var c = el("div", "sum-card", '<div class="cw300">' + cardHTML(r.li, r.t) + "</div>" + (r.isNew ? '<span class="nw">Nouveau</span>' : ""));
+        var c = el("div", "sum-card", '<div class="cw300">' + thumbs(cardHTML(r.li, r.t)) + "</div>" + (r.isNew ? '<span class="nw">Nouveau</span>' : ""));
         c.style.setProperty("--i", k); c.setAttribute("role", "button"); c.tabIndex = 0;
         c.addEventListener("click", function () { openDetail(r.id); });
         c.addEventListener("keydown", function (e) { if (e.key === "Enter") openDetail(r.id); });
@@ -4714,7 +4732,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     });
     if (gcells) html += '<div class="lgrid zgrid"><div class="zhead"><span>Gardiens</span><small>' + gown + "/" + gvis + "</small></div>" + gcells + "</div>";
     if (zcells) html += '<div class="lgrid zgrid"><div class="zhead"><span>Constellations</span><small>' + zown + "/12 signes</small></div>" + zcells + "</div>";
-    $("colGrid").innerHTML = html || '<p class="col-empty">' + (colOwn ? "Aucune carte ici." : "Aucune carte.") + "</p>"; thumbify($("colGrid"));
+    $("colGrid").innerHTML = thumbs(html) || '<p class="col-empty">' + (colOwn ? "Aucune carte ici." : "Aucune carte.") + "</p>";
     $("colN").textContent = o + "/" + tt; $("colBar").style.setProperty("--w", (o / tt * 100).toFixed(1) + "%"); $("colPct").textContent = Math.round(o / tt * 100) + " %";
     Array.prototype.forEach.call($("chips").children, function (c) {
       if (c.dataset.own) c.setAttribute("aria-pressed", String(colOwn)); else c.setAttribute("aria-pressed", String(c.dataset.k === colE));
@@ -4978,9 +4996,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
     openSheet("Les règles", '<div class="rules"><p><b>But :</b> marque 3 points. Un K.O. rapporte 1 point (2 si adulte).</p>' +
       "<p><b>Terrain :</b> 1 active et 3 au banc.</p>" +
       "<p><b>Tour :</b> pioche, glisse ton orbe, joue, attaque.</p>" +
-      "<p><b>Deck :</b> 20 cartes, 1 à 3 énergies, 6 créatures de départ minimum.</p>" +
+      "<p><b>Deck :</b> 20 cartes, 1 à 3 énergies, " + Duel.R.MIN_BASICS + " créatures de départ minimum.</p>" +
       "<p><b>Limites :</b> 4 sortilèges, 3 Gardiens (1 par manche), 2 Constellations.</p>" +
-      "<p><b>Bonus :</b> +20 contre une faiblesse, +20 avec 2 énergies en jeu, +60 avec 3.</p>" +
+      "<p><b>Bonus :</b> +" + Duel.R.WEAK + " contre une faiblesse, +" + Duel.R.CONJ + " avec 2 énergies en jeu, +" + Duel.R.CONJ3 + " avec 3.</p>" +
       "<p><b>Ligue :</b> gagne des points chaque semaine pour monter de rang.</p>" +
       "<p><b>Astuce :</b> maintiens une carte pour l'agrandir.</p></div>");
   }
@@ -5093,7 +5111,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     return "linear-gradient(120deg," + a[0] + "," + (es[1] ? b[1] : a[1]) + ")";
   }
   function edCell(id, cls, attr, extra) {
-    return '<button type="button" class="ed-cd ' + (cls || "") + '" data-id="' + id + '" ' + (attr || "") + ' aria-label="' + Duel.def(id).name + '"><div class="cw300">' + faceHTML(id) + "</div>" + (extra || "") + "</button>";
+    return '<button type="button" class="ed-cd ' + (cls || "") + '" data-id="' + id + '" ' + (attr || "") + ' aria-label="' + Duel.def(id).name + '"><div class="cw300">' + thumbs(faceHTML(id)) + "</div>" + (extra || "") + "</button>";
   }
   function openEditor(slot) {
     var d = decks()[slot], ids = d && d.ids ? d.ids.slice() : [];
@@ -5123,7 +5141,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         '<div class="edh-r2"><span class="edh-es">' + (es.length ? orbs(es, "big") : "<em>aucune énergie</em>") + '</span><span class="ed-cnt ' + (ED.ids.length === Duel.R.DECK ? "ok" : "") + '">' + ED.ids.length + " / " + Duel.R.DECK + '</span><button type="button" class="ed-compose" data-a="modify">Composer</button></div></div>';
       h += '<div class="ed-sc"><div class="ed-msg ' + (v.ok ? "ok" : "bad") + '">' + (v.ok ? "Deck prêt." : v.errors.slice(0, 2).join(" ")) + "</div>";
       if (!ED.ids.length) h += '<p class="ed-empty">Deck vide. Touche « Composer ».</p>';
-      [["basic", "Créatures de départ", v.basics + " (6 minimum)"], ["evo", "Évolutions", nEvo], ["gardien", "Gardiens", ED.ids.filter(function (i) { return Duel.isGardien(i); }).length + " (3 maximum)"], ["spell", "Sortilèges", ns + " (4 maximum)"]].forEach(function (s) {
+      [["basic", "Créatures de départ", v.basics + " (" + Duel.R.MIN_BASICS + " minimum)"], ["evo", "Évolutions", nEvo], ["gardien", "Gardiens", ED.ids.filter(function (i) { return Duel.isGardien(i); }).length + " (3 maximum)"], ["spell", "Sortilèges", ns + " (4 maximum)"]].forEach(function (s) {
         var ids = G.g[s[0]]; if (!ids.length) return;
         h += '<section class="eds"><h3>' + s[1] + "<em>" + s[2] + '</em></h3><div class="eds-rail">' + ids.map(function (id) { return edCell(id, "rl", 'data-a="peek"', G.cnt[id] > 1 ? '<span class="ed-in">×' + G.cnt[id] + "</span>" : ""); }).join("") + "</div></section>";
       });
@@ -5315,7 +5333,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (orbs) orbs = '<span class="bc-orbs" aria-label="' + oc.length + ' orbe' + (oc.length > 1 ? "s" : "") + ' attaché' + (oc.length > 1 ? "s" : "") + '">' + orbs + "</span>";
     var go = (extra || "").indexOf("ready") >= 0 ? '<span class="bc-go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 15l7-10 7 10z"/></svg></span>' : "";
     return '<button type="button" class="bc ' + side + (big ? " big" : " sm") + (extra || "") + '" ' + (attr || 'data-uid="' + c.uid + '"') + ' data-side="' + side + '" aria-label="' + d.name + ", " + Duel.hpLeft(c) + " PV sur " + Duel.maxHp(c) + '">' +
-      '<div class="cw300">' + faceHTML(id) + "</div>" + st + go + orbs +
+      '<div class="cw300">' + thumbs(faceHTML(id)) + "</div>" + st + go + orbs +
       '<span class="bc-hp ' + hpCls(p) + '"><b>' + Duel.hpLeft(c) + '</b><i><u style="width:' + p + '%"></u></i></span></button>';
   }
   function slotEl(kind, big, attr, cls) { return '<span class="sl ' + kind + (big ? " big" : " sm") + (cls || "") + '" ' + (attr || "") + "><em>" + (kind === "active" ? "Active" : "Banc") + "</em></span>"; }
@@ -5448,7 +5466,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var idx = handIdx(), n = idx.length, hw = a * 0.78, h = "", sc = n > 6 ? Math.max(0.8, 1 - (n - 6) * 0.05) : 1, shx = 0, step = n > 1 ? Math.min(hw * 0.62, ((W - 60) - hw * sc) / (n - 1)) : 0;
     idx.forEach(function (i, k) {
       var id = mine().hand[i], d = Duel.def(id), ok = canPlayCard(id), o = k - (n - 1) / 2, dim = D.G.phase === "setup" && !d.basic;
-      h += '<button type="button" class="hc' + (i === D.fresh ? " hcnew" : "") + (ok ? " ok" : "") + (dim ? " dim" : "") + '" data-h="' + i + '" style="z-index:' + (k + 1) + ";transform:translate(" + (o * step + shx).toFixed(1) + "px," + (Math.abs(o) * Math.abs(o) * 1.8 - (ok ? 7 : 0)).toFixed(1) + "px) rotate(" + (o * 3.4).toFixed(1) + "deg) scale(" + sc.toFixed(2) + ')" aria-label="' + d.name + '"><div class="cw300">' + faceHTML(id) + "</div></button>";
+      h += '<button type="button" class="hc' + (i === D.fresh ? " hcnew" : "") + (ok ? " ok" : "") + (dim ? " dim" : "") + '" data-h="' + i + '" style="z-index:' + (k + 1) + ";transform:translate(" + (o * step + shx).toFixed(1) + "px," + (Math.abs(o) * Math.abs(o) * 1.8 - (ok ? 7 : 0)).toFixed(1) + "px) rotate(" + (o * 3.4).toFixed(1) + "deg) scale(" + sc.toFixed(2) + ')" aria-label="' + d.name + '"><div class="cw300">' + thumbs(faceHTML(id)) + "</div></button>";
     });
     $("duHand").innerHTML = h || '<p class="hand-empty">Ta main est vide.</p>';
   }
@@ -5697,7 +5715,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (!st.tg.length) { st = null; return; }
         st.drag = true; SFX.pick(); try { st.el.setPointerCapture(e.pointerId); } catch (x) {}
         var id = mine().hand[st.i], d = Duel.def(id), w = Math.round(parseFloat(getComputedStyle($("duel")).getPropertyValue("--a")) * 1.0);
-        st.ghost = el("div", "dgh", '<div class="gh-c" style="width:' + w + "px;height:" + Math.round(w * 1.4) + 'px"><div class="cw300">' + faceHTML(id) + "</div></div>"); document.body.appendChild(st.ghost);
+        st.ghost = el("div", "dgh", '<div class="gh-c" style="width:' + w + "px;height:" + Math.round(w * 1.4) + 'px"><div class="cw300">' + thumbs(faceHTML(id)) + "</div></div>"); document.body.appendChild(st.ghost);
         st.el.classList.add("lift"); st.w = w;
         st.tg.forEach(function (x) { x.classList.add("tg"); });
         D.drag = st;
@@ -6071,7 +6089,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     act("endTurn"); afterAction(i0); return "end";
   }
-  window.__fight = { D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep };
+  window.__fight = { D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep, start: startDuel, preview: showPreview, inspect: openInspect };
 
   /* ---------- Missions, calendrier de connexion, succès, Stellaires, boutique ---------- */
   var COIN = '<img class="coin" src="ui/stellaire.webp" alt="">';
@@ -6297,7 +6315,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       return popEl;
     }
     function rewardPopup(kicker, title, o, btn, onClose) {
-      var cards = o.cards.length ? '<div class="ms-cards">' + o.cards.map(function (id) { return '<div class="ms-cc"><div class="cw300">' + (id > 2000 ? gardienHTML(id) : cardHTML(idLi(id), 6)) + "</div></div>"; }).join("") + "</div>" : "";
+      var cards = o.cards.length ? '<div class="ms-cards">' + o.cards.map(function (id) { return '<div class="ms-cc"><div class="cw300">' + thumbs(id > 2000 ? gardienHTML(id) : cardHTML(idLi(id), 6)) + "</div></div>"; }).join("") + "</div>" : "";
       popup('<p class="ms-k">' + kicker + "</p><h2>" + title + "</h2>" + cards + '<ul class="rw ms-rw">' + o.lines.join("") + '</ul><button type="button" class="cta sm" data-ok>' + (btn || "Super") + "</button>", onClose);
       SFX.levelUp(); buzz([20, 40, 20]);
     }
@@ -7746,7 +7764,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* ----- fenêtre Échanges ----- */
     function miniCard(id, extra) {
       var li = Math.floor((id - 1) / 6), t = ((id - 1) % 6) + 1;
-      return '<div class="cl-tc' + (extra || "") + '" data-id="' + id + '"><div class="cw300">' + cardHTML(li, t) + "</div></div>";
+      return '<div class="cl-tc' + (extra || "") + '" data-id="' + id + '"><div class="cw300">' + thumbs(cardHTML(li, t)) + "</div></div>";
     }
     function pairHTML(give, get, l1, l2) {
       return '<div class="cl-pair"><figure>' + miniCard(give) + "<figcaption>" + l1 + '</figcaption></figure><i class="cl-swap" aria-hidden="true"></i><figure>' + miniCard(get) + "<figcaption>" + l2 + "</figcaption></figure></div>";
@@ -8896,6 +8914,42 @@ var Duel = (function (LINEAGES, ENERGIES) {
   window.__onStart = function () { try { SFX.start(); } catch (e) {} try { Music.refresh(); } catch (e) {} setTimeout(function () { try { Missions.cguGate(); } catch (e) {} }, 700); };
   /* sans écran titre (déjà passé) : on demande quand même l'accord aux conditions */
   setTimeout(function () { if (!document.getElementById("splash")) { try { Missions.cguGate(); } catch (e) {} } }, 1500);
+  /* ---------- bouton « retour » d'Android (appli) : ferme la fenêtre ouverte au lieu de quitter le jeu ---------- */
+  (function () {
+    if (!window.Capacitor) return;
+    var armed = 0;
+    function push() { try { if (!history.state || !history.state.cg) history.pushState({ cg: 1 }, ""); } catch (e) {} }
+    function tap(sel) { var b = document.querySelector(sel); if (b) { b.click(); return true; } return false; }
+    function closeTop() {
+      if (document.querySelector("#cguGate, #banGate, #splash, .tu-say")) return true;
+      if (document.querySelector(".ms-bg")) return tap(".ms-bg [data-ok]") || tap(".ms-bg button") || true;
+      if (document.querySelector(".lv-bg")) return tap(".lv-bg button") || true;
+      if (document.querySelector(".du-conf")) return tap('.du-conf [data-q="no"]') || true;
+      if (document.getElementById("ibFull")) return tap("#ibFull [data-x], #ibFull .ib-x, #ibFull button") || (document.getElementById("ibFull").remove(), true);
+      if (sheetEl) { closeSheet(); return true; }
+      if (document.getElementById("dsh")) return tap('#dsh [data-d="cancel"]') || true;
+      var pk = document.querySelector(".ed-pv, .peek"); if (pk) { pk.remove(); return true; }
+      if (document.getElementById("duel")) {
+        if (document.getElementById("pv")) { document.getElementById("pv").remove(); return true; }
+        if (document.getElementById("insp")) return tap('#insp [data-ia="close"]') || true;
+        if (document.querySelector("#duel .du-end")) return tap("#duel .du-end .end-b .cta.ghost") || tap("#duel .du-end .end-b .cta") || true;
+        return tap('#duel [data-q="menu"]') || true;
+      }
+      if (document.querySelector(".ed")) return tap('.ed [data-a="close"]') || tap('.ed [data-a="ok"]') || true;
+      if (detailEl) { closeDetail(); return true; }
+      if (document.querySelector(".op")) return tap(".op #sumDone") || true;
+      if (view !== "menu") { setView("menu"); return true; }
+      return false;
+    }
+    try { history.replaceState({ cg: 0 }, ""); } catch (e) { return; }
+    push();
+    window.addEventListener("popstate", function () {
+      var done = false; try { done = closeTop(); } catch (e) { done = true; }
+      if (done) { armed = 0; push(); return; }
+      if (!armed) { armed = 1; toast("Appuie encore sur retour pour quitter"); setTimeout(function () { if (armed) { armed = 0; push(); } }, 2500); }
+    });
+    document.addEventListener("pointerdown", function () { if (!armed) push(); }, true);
+  })();
   window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { Duel: Duel, L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
 })();
 </script>
