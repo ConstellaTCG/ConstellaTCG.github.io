@@ -925,6 +925,8 @@ img { -webkit-user-drag: none; user-drag: none; }
 .ed .ed-slot { aspect-ratio: 5 / 7; display: grid; place-items: center; border-radius: 4px; border: 1.5px dashed rgba(150, 110, 50, .35); color: #B9AE8E; font: 700 10px var(--font-display); }
 .ed .ed-flt { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 
+.ed .ed-tb-back { flex: none; margin-right: -2px; }
+
 .duel { position: fixed; inset: 0; z-index: 70; max-width: 600px; margin: 0 auto; background: #0D1035; overflow: hidden; isolation: isolate; --a: 100px; color: var(--ink); -webkit-user-select: none; user-select: none; }
 .duel::before { content: ""; position: absolute; inset: 0; opacity: .7; background-image: radial-gradient(circle, rgba(255, 255, 255, .9) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255, 233, 166, .8) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255, 255, 255, .55) 0 .8px, transparent 1.4px); background-size: 97px 113px, 151px 131px, 61px 73px; background-position: 0 0, 40px 60px, 13px 29px; }
 .duel .arena { position: absolute; inset: 0; z-index: 0; }
@@ -1169,6 +1171,29 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .rc .zd-const line { animation: none; stroke-dashoffset: 0; }
 .duel .rc .zd-const g { animation: none; }
 .duel .rc .zd-art img { transition: none; transform: scale(1.05); }
+
+/* sortilège / Gardien joué : la carte en grand au centre */
+.duel .scs { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: rgba(8, 6, 28, .66); animation: scsIn .25s ease-out both; }
+.duel .scs.out { animation: scsOut .26s ease-in both; }
+.duel .scs-k { margin: 0; padding: 6px 18px; border-radius: 999px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 233, 176, .35); color: #FFE9B0; font: 700 15px var(--font-display); letter-spacing: .03em; }
+.duel .scs.g .scs-k { background: rgba(242, 194, 101, .2); }
+.duel .scs-c { position: relative; width: min(64vw, 280px, calc((100dvh - 190px) * 5 / 7)); aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 8px; box-shadow: 0 0 44px rgba(255, 214, 120, .45), 0 22px 40px -12px rgba(0, 0, 0, .75); animation: scsCard .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+.duel .scs.opp .scs-c { box-shadow: 0 0 44px rgba(255, 120, 150, .45), 0 22px 40px -12px rgba(0, 0, 0, .75); }
+.duel .scs-h { margin: 0; color: rgba(255, 255, 255, .55); font-size: 12px; }
+@keyframes scsIn { from { opacity: 0; } }
+@keyframes scsOut { to { opacity: 0; } }
+@keyframes scsCard { from { opacity: 0; transform: translateY(26px) scale(.6); } }
+/* défausse */
+.duel .dpile { position: absolute; top: 50%; translate: 0 -50%; width: calc(var(--a) * .5); padding: 0; border: 0; background: none; z-index: 5; cursor: pointer; }
+.duel .dpile.l { left: 6px; }
+.duel .dpile.r { right: 6px; }
+.duel .dp-c { position: relative; display: block; aspect-ratio: 5 / 7; container-type: inline-size; border-radius: 5px; overflow: hidden; filter: grayscale(.55) brightness(.8); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35), 3px 3px 0 rgba(20, 16, 60, .6); }
+.duel .dpile em { position: absolute; left: 50%; bottom: -7px; translate: -50% 0; padding: 1px 7px; border-radius: 9px; background: rgba(14, 16, 60, .9); color: #F4ECD6; font: 700 10.5px/1.4 var(--font-display); font-style: normal; }
+.duel .dpile i { position: absolute; left: 50%; top: -15px; translate: -50% 0; color: rgba(255, 255, 255, .75); font: 700 9.5px var(--font-display); font-style: normal; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.dsc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.dsc-c { position: relative; padding: 0; border: 0; background: none; aspect-ratio: 5 / 7; container-type: inline-size; cursor: pointer; }
+.dsc-big { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; background: rgba(6, 4, 22, .85); animation: fade .2s; }
+.dsc-bc { position: relative; width: min(80vw, 340px, calc((100dvh - 60px) * 5 / 7)); aspect-ratio: 5 / 7; container-type: inline-size; }
 
 [data-e="all"] { --el: #C4B5FF; --ed: #5B43C9; --ea: #FFD98A; --ei1: #241A7A; --ei2: #0B0826; --ev: #7C5CFF; }
 /* Common, uncommon and rare: no screen-blend wash over the art (it looked like a white veil). A soft coloured edge glow instead. */
@@ -5116,6 +5141,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   function openEditor(slot) {
     var d = decks()[slot], ids = d && d.ids ? d.ids.slice() : [];
     ED = { slot: slot, ids: ids, name: d && d.name ? d.name : "Deck " + (slot + 1), mode: ids.length ? "deck" : "pick", cols: 4, flt: "all", kind: "all", noClick: 0, tm: null, pv: false };
+    ED.orig = JSON.stringify([ED.ids.slice().sort(), ED.name]);
     var root = el("div", "ed", ""); root.id = "ed"; document.body.appendChild(root); edInit(root); edRender(true);
   }
   function edNSpell(ids) { return ids.filter(function (i) { return Duel.isSpell(i); }).length; }
@@ -5159,7 +5185,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var ownedG = owned.filter(function (id) { return Duel.isGardien(id); });
       owned = owned.filter(function (id) { return !Duel.isGardien(id); });
       if (ED.flt !== "all" || ED.kind !== "all") ownedG = [];
-      h += '<div class="ed-tb"><b class="ed-ttl">Composer</b><button type="button" class="ed-pill red" data-a="clear">Vider</button><button type="button" class="ed-pill" data-a="auto">Auto</button>' +
+      h += '<div class="ed-tb"><button type="button" class="ed-rb ed-tb-back" data-a="close" aria-label="Retour">' + edBack() + '</button><b class="ed-ttl">Composer</b><button type="button" class="ed-pill red" data-a="clear">Vider</button><button type="button" class="ed-pill" data-a="auto">Auto</button>' +
         '<div class="ed-zoom"><button type="button" data-a="zout" aria-label="Moins de colonnes"' + (ED.cols <= 3 ? " disabled" : "") + '>−</button><span>' + ED.cols + '</span><button type="button" data-a="zin" aria-label="Plus de colonnes"' + (ED.cols >= 5 ? " disabled" : "") + ">+</button></div></div>";
       h += '<div class="ed-flt2"><div class="ed-flt"><button type="button" class="' + (ED.flt === "all" ? "on" : "") + '" data-a="flt" data-f="all">Tout</button>' +
         ORDER.map(function (k) { return '<button type="button" class="e ' + (ED.flt === k ? "on" : "") + '" data-a="flt" data-f="' + k + '" aria-label="' + eName(k) + '">' + ico(k) + "</button>"; }).join("") + '</div>' +
@@ -5218,7 +5244,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     if (Date.now() < ED.noClick && b.classList.contains("ed-cd")) return;
     var a = b.dataset.a, id = +b.dataset.id;
-    if (a === "close") { ED = null; edHidePv(); root.remove(); renderFight(); return; }
+    if (a === "close") {
+      var leave = function () { ED = null; edHidePv(); root.remove(); renderFight(); };
+      /* modifications non sauvegardées : on demande confirmation avant de partir */
+      if (JSON.stringify([ED.ids.slice().sort(), ED.name]) === ED.orig) { leave(); return; }
+      SFX.tap();
+      Missions.popup('<h2>Quitter sans sauvegarder ?</h2><p class="ms-sm">Souhaites-tu vraiment partir ? Les modifications de ce deck ne seront pas sauvegardées.</p>' +
+        '<div class="ms-bt"><button type="button" class="cta sm ghost" data-no>Rester</button><button type="button" class="cta sm" data-ok>Quitter</button></div>', function (w) { if (w === "ok" && ED) leave(); });
+      return;
+    }
     if (a === "peek") { peekCard(id); return; }
     if (a === "modify") { ED.mode = "pick"; SFX.tap(); edRender(true); return; }
     if (a === "ok") { ED.mode = "deck"; SFX.tap(); edRender(true); return; }
@@ -5350,6 +5384,37 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     return "";
   }
+  /* défausse : la dernière carte défaussée, face visible ; un appui montre toute la défausse */
+  function discHTML(P, side) {
+    var n = P.disc.length; if (!n) return "";
+    var top = P.disc[n - 1];
+    return '<button type="button" class="dpile ' + (side === "opp" ? "r" : "l") + '" data-disc="' + side + '" aria-label="Défausse : ' + n + ' carte' + (n > 1 ? "s" : "") + '"><span class="dp-c"><span class="cw300">' + thumbs(faceHTML(top)) + '</span></span><em>' + n + '</em><i>Défausse</i></button>';
+  }
+  function openDisc(side) {
+    var P = side === "opp" ? theirs() : mine(), ids = P.disc.slice().reverse();
+    SFX.tap();
+    openSheet((side === "opp" ? "Défausse de " + pesc(D.name) : "Ta défausse") + " · " + ids.length,
+      ids.length ? '<p class="sheet-p">De la plus récente à la plus ancienne. Touche une carte pour l\'agrandir.</p><div class="dsc-grid">' + ids.map(function (id) { return '<button type="button" class="dsc-c" data-big="' + id + '"><span class="cw300">' + thumbs(faceHTML(id)) + "</span></button>"; }).join("") + "</div>" : '<p class="sheet-p">Aucune carte défaussée.</p>');
+    var sb = document.querySelector(".sheet-bg"); if (!sb) return;
+    sb.style.zIndex = 120;
+    sb.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-big]"); if (!b) return;
+      var o = el("div", "dsc-big", '<div class="dsc-bc"><div class="cw300">' + faceHTML(+b.dataset.big) + "</div></div>");
+      o.addEventListener("click", function () { o.remove(); }); document.body.appendChild(o); hdify(o);
+    });
+  }
+  /* sortilège ou Gardien joué : la carte s'affiche en grand le temps de lire son effet (touche pour passer) */
+  function showcase(e, mineP) {
+    return new Promise(function (res) {
+      var root = $("duel"); if (!root) { res(); return; }
+      var k = mineP ? (e.g ? "Tu invoques" : "Tu lances") : pesc(D.name) + (e.g ? " invoque" : " lance");
+      var o = el("div", "scs " + (mineP ? "me" : "opp") + (e.g ? " g" : ""), '<p class="scs-k">' + k + '</p><div class="scs-c"><div class="cw300">' + faceHTML(e.id) + '</div></div><p class="scs-h">Touche pour continuer</p>');
+      root.appendChild(o); hdify(o);
+      var done = false, tm = setTimeout(end, mineP ? 1700 : 2400);
+      function end() { if (done) return; done = true; clearTimeout(tm); o.classList.add("out"); setTimeout(function () { o.remove(); res(); }, 260); }
+      o.addEventListener("click", function (ev) { ev.stopPropagation(); end(); });
+    });
+  }
   function pileHTML(n, side) {
     if (side === "r" && D && drawPending()) return '<span class="pile ' + side + ' pgo" data-draw="1" role="button" aria-label="Touche ta pioche pour piocher une carte"><span class="bk">' + dBack() + '</span><span class="bk b2">' + dBack() + "</span><em>" + n + '</em><i class="pgl">Pioche</i></span>';
     return '<span class="pile ' + side + '" aria-label="Pioche : ' + n + ' cartes"><span class="bk">' + dBack() + '</span><span class="bk b2">' + dBack() + "</span><em>" + n + "</em></span>"; }
@@ -5362,7 +5427,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       act = P.active ? bcard(P.active, side, true, tgtCls(P.active, p)) : slotEl("active", true, "");
       for (i = 0; i < Duel.R.BENCH; i++) bench += P.bench[i] ? bcard(P.bench[i], side, false, tgtCls(P.bench[i], p)) : slotEl("bench", false, 'data-slot="bench"');
     }
-    return { act: act + pileHTML(P.deck.length, side === "opp" ? "l" : "r"), bench: bench };
+    return { act: act + pileHTML(P.deck.length, side === "opp" ? "l" : "r") + discHTML(P, side), bench: bench };
   }
   function tagHTML(name, n, side) { return '<span class="tg-n">' + name + "</span>" + ptsHTML(n, side); }
   /* bonus de Gardien en cours (attaque ce tour / défense jusqu'à la fin du tour adverse) */
@@ -5389,14 +5454,27 @@ var Duel = (function (LINEAGES, ENERGIES) {
     return h;
   }
   function logTxt(t) { D.log = t; var l = $("duLog"); if (l) { l.textContent = t; l.classList.remove("pulse"); void l.offsetWidth; l.classList.add("pulse"); } }
+  /* remplace le contenu d'une zone sans recréer les images déjà affichées :
+     une image recréée se redécode et la carte « clignote » à chaque action */
+  function morph(box, html) {
+    if (!box) return;
+    if (box.__h === html) return;
+    var keep = {};
+    Array.prototype.forEach.call(box.querySelectorAll("img"), function (im) { if (im.complete && im.naturalWidth) { var k = im.getAttribute("src"); (keep[k] = keep[k] || []).push(im); } });
+    box.innerHTML = html; box.__h = html;
+    Array.prototype.forEach.call(box.querySelectorAll("img"), function (im) {
+      var l = keep[im.getAttribute("src")]; if (!l || !l.length) return;
+      var old = l.shift(); old.className = im.className; im.replaceWith(old);
+    });
+  }
   function render() {
     if (!D || !$("board")) return;
     var G = D.G, P = mine(), Q = theirs(), setup = G.phase === "setup", bd = $("board"), a = parseFloat(getComputedStyle($("duel")).getPropertyValue("--a")) || 100, W = bd.clientWidth;
     var rm = sideRows(D.me, "me"), ro = sideRows(D.botP, "opp");
-    $("fanOpp").innerHTML = fanBacks(Q.hand.length, a * 0.64, W);
-    $("benchOpp").innerHTML = ro.bench; $("actOpp").innerHTML = ro.act;
-    $("actMe").innerHTML = rm.act; $("benchMe").innerHTML = rm.bench;
-    $("dialOpp").innerHTML = dialHTML(Q, false); $("dialMe").innerHTML = dialHTML(P, true);
+    morph($("fanOpp"), fanBacks(Q.hand.length, a * 0.64, W));
+    morph($("benchOpp"), ro.bench); morph($("actOpp"), ro.act);
+    morph($("actMe"), rm.act); morph($("benchMe"), rm.bench);
+    morph($("dialOpp"), dialHTML(Q, false)); morph($("dialMe"), dialHTML(P, true));
     $("dialMe").classList.toggle("can", canAttachNow() && P.sky.length > 0);
     $("tagOpp").innerHTML = tagHTML(D.name, Q.pts, "opp") + gChip(Q, "opp"); $("tagMe").innerHTML = tagHTML("Toi", P.pts, "me") + gChip(P, "me");
     $("duLog").textContent = D.log;
@@ -5468,7 +5546,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var id = mine().hand[i], d = Duel.def(id), ok = canPlayCard(id), o = k - (n - 1) / 2, dim = D.G.phase === "setup" && !d.basic;
       h += '<button type="button" class="hc' + (i === D.fresh ? " hcnew" : "") + (ok ? " ok" : "") + (dim ? " dim" : "") + '" data-h="' + i + '" style="z-index:' + (k + 1) + ";transform:translate(" + (o * step + shx).toFixed(1) + "px," + (Math.abs(o) * Math.abs(o) * 1.8 - (ok ? 7 : 0)).toFixed(1) + "px) rotate(" + (o * 3.4).toFixed(1) + "deg) scale(" + sc.toFixed(2) + ')" aria-label="' + d.name + '"><div class="cw300">' + thumbs(faceHTML(id)) + "</div></button>";
     });
-    $("duHand").innerHTML = h || '<p class="hand-empty">Ta main est vide.</p>';
+    morph($("duHand"), h || '<p class="hand-empty">Ta main est vide.</p>');
   }
   function missingOrbs(c, a) {
     var have = c.orbs.slice(), need = {}, free = a.cost.filter(function (x) { return x === "*"; }).length, out = [], j;
@@ -5645,6 +5723,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (D.G.phase === "over" || D.over) { var o = t.closest("[data-end]"); if (o) endFlow(o.dataset.end); return; }
     var nc = Date.now() < D.noClick;
     var dr = t.closest("[data-draw]"); if (dr) { if (!nc) doDraw(); return; }
+    var dsc = t.closest("[data-disc]"); if (dsc) { if (!nc) openDisc(dsc.dataset.disc); return; }
     var os = t.closest("#dialMe .dl-s[data-si]") || (t.closest("#dialMe") && mine().sky.length === 1 ? document.querySelector("#dialMe .dl-s[data-si]") : null);
     if (os) {
       if (nc) return;
@@ -5962,7 +6041,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       switch (e.t) {
         case "turn": if (e.tn >= 1) { logTxt(mineP ? (G.t === 1 ? "À toi · glisse ton orbe (pas d'attaque)" : (G.players[e.p].drew ? "À toi · glisse ton orbe" : "À toi · touche ta pioche")) : "Tour de " + D.name); D.newOrbs = null; if (mineP) SFX.mine(); else SFX.turn(); if (mineP && !G.players[e.p].drew && !window.__tipDraw) { window.__tipDraw = 1; setTimeout(function () { if (D) toast("Touche ta pioche."); }, 700); } await wait(announce ? 500 : 150); } break;
         case "orb": D.newOrbs = D.newOrbs || [0, 0]; D.newOrbs[e.p] += e.lost ? 0 : 1; break;
-        case "spell": SFX.spell(); logTxt(who(e.p) + (e.g ? (mineP ? " invoques " : " invoque ") : (mineP ? " lances " : " lance ")) + nmAny(e.id)); await wait(announce ? 650 : 450); break;
+        case "spell": SFX.spell(); logTxt(who(e.p) + (e.g ? (mineP ? " invoques " : " invoque ") : (mineP ? " lances " : " lance ")) + nmAny(e.id)); await showcase(e, mineP); break;
         case "gbuff": SFX.shield(); logTxt(e.what === "atk" ? who(e.p) + (mineP ? " as " : " a ") + "+" + e.n + " dégâts ce tour" : who(e.p) + (mineP ? " subis " : " subit ") + e.n + " dégâts de moins au prochain tour adverse"); render(); await wait(announce ? 650 : 400); break;
         case "draw": if (mineP) { SFX.draw(); logTxt("Tu pioches " + (e.n > 1 ? e.n + " cartes" : "une carte")); await wait(announce ? 350 : 250); } break;
         case "play": SFX.drop(); logTxt(who(e.p) + (mineP ? " poses " : " pose ") + nmAny(e.id) + " sur le banc"); await wait(announce ? 600 : 0); break;
@@ -6089,7 +6168,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     act("endTurn"); afterAction(i0); return "end";
   }
-  window.__fight = { D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep, start: startDuel, preview: showPreview, inspect: openInspect };
+  window.__fight = { D: function () { return D; }, render: function () { render(); }, end: function () { showEnd(); }, Duel: Duel, auto: autoStep, start: startDuel, preview: showPreview, inspect: openInspect, cast: function (id, uid) { var i0 = D.G.ev.length; if (act("castSpell", D.me, id, uid)) afterAction(i0); } };
 
   /* ---------- Missions, calendrier de connexion, succès, Stellaires, boutique ---------- */
   var COIN = '<img class="coin" src="ui/stellaire.webp" alt="">';
@@ -8922,7 +9001,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function tap(sel) { var b = document.querySelector(sel); if (b) { b.click(); return true; } return false; }
     function closeTop() {
       if (document.querySelector("#cguGate, #banGate, #splash, .tu-say")) return true;
-      if (document.querySelector(".ms-bg")) return tap(".ms-bg [data-ok]") || tap(".ms-bg button") || true;
+      if (document.querySelector(".ms-bg")) return tap(".ms-bg [data-no]") || tap(".ms-bg [data-ok]") || tap(".ms-bg button") || true;
       if (document.querySelector(".lv-bg")) return tap(".lv-bg button") || true;
       if (document.querySelector(".du-conf")) return tap('.du-conf [data-q="no"]') || true;
       if (document.getElementById("ibFull")) return tap("#ibFull [data-x], #ibFull .ib-x, #ibFull button") || (document.getElementById("ibFull").remove(), true);
