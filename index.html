@@ -2548,21 +2548,21 @@ var Duel = (function (LINEAGES, ENERGIES) {
     { key: "eclat", name: "Maître des éclats", k: "gatk", n: 30, f: { e: "comete" }, rar: 2, ico: "blade", img: true },
     { key: "tisseuse", name: "Tisseuse de destins", k: "gshuf", n: 0, f: null, rar: 2, ico: "swap", img: true },
     { key: "ancetre", name: "Aïeule nébuleuse", k: "gheal", n: 60, f: { e: "nebuleuse" }, rar: 2, ico: "heal2", img: true },
-    /* deuxième série (illustrations à venir : ils tombent en booster dès que leur image est prête) */
-    { key: "forgeronne", name: "Forgeronne lunaire", k: "gatk", n: 20, f: { e: "lune" }, rar: 1, ico: "blade", img: false },
-    { key: "brumes", name: "Veilleur des brumes", k: "gdef", n: 20, f: { e: "nebuleuse" }, rar: 1, ico: "veil", img: false },
-    { key: "herboriste", name: "Herboriste des comètes", k: "gheal", n: 30, f: { e: "comete" }, rar: 1, ico: "heal", img: false },
+    /* deuxième série (un Gardien sans image ne tombe pas encore en booster) */
+    { key: "forgeronne", name: "Forgeronne lunaire", k: "gatk", n: 20, f: { e: "lune" }, rar: 1, ico: "blade", img: true },
+    { key: "brumes", name: "Veilleur des brumes", k: "gdef", n: 20, f: { e: "nebuleuse" }, rar: 1, ico: "veil", img: true },
+    { key: "herboriste", name: "Herboriste des comètes", k: "gheal", n: 30, f: { e: "comete" }, rar: 1, ico: "heal", img: true },
     { key: "foyer", name: "Gardien du foyer solaire", k: "gheal", n: 30, f: { e: "soleil" }, rar: 1, ico: "heal", img: false },
-    { key: "chasseuse", name: "Chasseuse d'ombres", k: "gatk", n: 30, f: { e: "vide" }, rar: 2, ico: "blade", img: false },
-    { key: "doyen", name: "Doyen des cimes", k: "gdef", n: 30, f: { t: "adult" }, rar: 2, ico: "veil", img: false },
-    { key: "mentor", name: "Mentor des jeunes pousses", k: "gatk", n: 30, f: { t: "basic" }, rar: 2, ico: "blade", img: false },
-    { key: "soigneuse", name: "Soigneuse des étoiles", k: "gheal", n: 40, f: null, rar: 2, ico: "heal2", img: false },
+    { key: "chasseuse", name: "Chasseuse d'ombres", k: "gatk", n: 30, f: { e: "vide" }, rar: 2, ico: "blade", img: true },
+    { key: "doyen", name: "Doyen des cimes", k: "gdef", n: 30, f: { t: "adult" }, rar: 2, ico: "veil", img: true },
+    { key: "mentor", name: "Mentor des jeunes pousses", k: "gatk", n: 30, f: { t: "basic" }, rar: 2, ico: "blade", img: true },
+    { key: "soigneuse", name: "Soigneuse des étoiles", k: "gheal", n: 40, f: null, rar: 2, ico: "heal2", img: true },
     /* légendaires : un pouvoir exceptionnel */
     { key: "champion", name: "Champion de l'aube", k: "gatk", n: 40, f: null, rar: 3, ico: "blade", img: true },
     { key: "dernier", name: "Gardien du dernier rempart", k: "gdef", n: 40, f: null, rar: 3, ico: "veil", img: true },
     { key: "voleur", name: "Voleur d'étoiles", k: "gdrain", n: 20, f: null, rar: 3, ico: "siphon", img: true },
-    { key: "reine", name: "Reine des marées célestes", k: "gheal", n: 999, f: null, rar: 3, ico: "heal2", img: false },
-    { key: "oracle", name: "Oracle du firmament", k: "gdraw", n: 3, f: null, rar: 3, ico: "cards", img: false }
+    { key: "reine", name: "Reine des marées célestes", k: "gheal", n: 999, f: null, rar: 3, ico: "heal2", img: true },
+    { key: "oracle", name: "Oracle du firmament", k: "gdraw", n: 3, f: null, rar: 3, ico: "cards", img: true }
   ];
 
   var EN = { soleil: "Soleil", lune: "Lune", comete: "Comète", nebuleuse: "Nébuleuse", vide: "Vide" };
