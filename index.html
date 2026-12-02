@@ -1937,6 +1937,8 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
 .adm-th { position: relative; width: 72px; height: 72px; }
 .adm-th img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
 .adm-th button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #E5484D; color: #fff; font-size: 16px; line-height: 1; }
+.adm-sub { display: block; margin-top: 16px; }
+.adm-find.two { grid-template-columns: 1fr 1fr; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -7960,6 +7962,25 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }
       }).catch(function () {});
     }
+    /* progression restaurée par l'admin (compte perdu) : niveau + cartes tirées comme dans des boosters */
+    function restoreCheck() {
+      if (!on || !db) return Promise.resolve();
+      var ref = db.doc("restore/" + uid);
+      return wait(ref.get()).then(function (s) {
+        if (!s.exists) return;
+        var x = s.data() || {}, at = +x.t || 0;
+        if (at && at <= (S.m.rst || 0)) { ref.delete().catch(function () {}); return; }
+        var lv = Math.max(1, Math.min(MAX_LV, Math.floor(+x.lv || 1))), n = Math.max(0, Math.min(total(), Math.floor(+x.cards || 0))), l, need = 0, g = 0, before = owned();
+        if (lv > (S.lv || 1)) { for (l = 1; l < lv; l++) need += needFor(l); S.xp = Math.max(S.xp, need); S.lv = lv; }
+        while (owned() < n && g++ < 4000) drawPack().forEach(function (id) { var isNew = !S.inv[id]; S.inv[id] = (S.inv[id] || 0) + 1; if (isNew) S.fresh[id] = 1; });
+        S.m.rst = at || Date.now(); save();
+        ref.delete().catch(function () {});
+        whenFree(function () {
+          Missions.popup('<h2>Progression restaurée</h2><p class="ms-sm">Niveau ' + (S.lv || 1) + " · " + owned() + " cartes dans ta collection" + (owned() > before ? " (+" + (owned() - before) + ")" : "") + '.</p><p class="ms-sm">Les nouvelles cartes t\'attendent dans ta collection.</p><div class="ms-bt"><button type="button" class="cta sm" data-ok>Super !</button></div>');
+        });
+        try { renderAll(); } catch (e) {}
+      }).catch(function () {});
+    }
     /* barème : 1er et 2e manquement = avertissement, 3e = 30 jours, ensuite = définitif */
     function sanction(target, kind, reason) {
       var ref = db.doc("sanctions/" + target.uid);
@@ -8160,7 +8181,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }).then(function () {
           if (!db || !uid) return;
           on = true; setState("busy");
-          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { pushStats(); try { Inbox.load(); } catch (e) {} }).then(function () { if (/^#(moderation|admin)$/.test(location.hash)) setTimeout(function () { try { Admin.open(); } catch (e) {} }, 900); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
+          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { return restoreCheck(); }).then(function () { pushStats(); try { Inbox.load(); } catch (e) {} }).then(function () { if (/^#(moderation|admin)$/.test(location.hash)) setTimeout(function () { try { Admin.open(); } catch (e) {} }, 900); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
         }).catch(function (e) { noteErr("démarrage", e); setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
@@ -8681,7 +8702,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
         '<label class="adm-ck"><input type="checkbox" id="admRen" checked> Remplacer son nom par un nom aléatoire</label>' +
         '<div class="adm-acts"><button type="button" class="cta sm" data-a="step">Appliquer la sanction suivante</button>' +
         '<button type="button" class="cta sm ghost" data-a="perma">Bannir définitivement</button><button type="button" class="cta sm ghost" data-a="lift">Lever la suspension</button>' +
-        '<button type="button" class="cta sm ghost" data-a="reset">Effacer ses sanctions</button><button type="button" class="cta sm ghost" data-a="pm">Message privé</button></div></div>';
+        '<button type="button" class="cta sm ghost" data-a="reset">Effacer ses sanctions</button><button type="button" class="cta sm ghost" data-a="pm">Message privé</button></div>' +
+        '<b class="adm-sub">Restaurer sa progression</b><small>Pour un joueur qui a perdu son compte. Il reçoit le niveau et des cartes tirées comme dans des boosters à sa prochaine ouverture du jeu (rien n\'est retiré).</small>' +
+        '<div class="adm-find two"><input class="acc-in" id="admLv" type="number" min="1" max="50" placeholder="Niveau"><input class="acc-in" id="admCards" type="number" min="0" max="252" placeholder="Cartes"></div>' +
+        '<button type="button" class="cta sm" data-a="restore">Restaurer</button></div>';
     }
     function find(q) {
       db().doc("names/" + Cloud.nameKey(q)).get().then(function (s) {
@@ -8721,6 +8745,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
       var a = b.dataset.a; SFX.tap();
       if (a === "close") { close(); return; }
+      if (a === "restore") {
+        if (!cur) return;
+        var lv = Math.floor(+el.querySelector("#admLv").value || 0), nc = Math.floor(+el.querySelector("#admCards").value || 0);
+        if (lv < 1 || lv > 50 || nc < 0 || nc > 252) { toast("Niveau de 1 à 50, cartes de 0 à 252"); return; }
+        b.disabled = true;
+        db().doc("restore/" + cur.uid).set({ lv: lv, cards: nc, n: cur.n, t: Date.now() })
+          .then(function () { b.disabled = false; toast("Restauration envoyée à " + cur.n + " : niveau " + lv + ", " + nc + " cartes", true); }, function (x) { b.disabled = false; denied(x); });
+        return;
+      }
       if (a === "find") { var q = el.querySelector("#admQ").value.trim(); if (q) find(q); return; }
       if (a === "nok" || a === "nno") {
         b.disabled = true; var ok = a === "nok", n = b.dataset.n;
