@@ -1826,6 +1826,8 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .acc-legal a { color: #F6E2A8; }
 .acc-del { border: 0; background: none; color: #FFB4AB; font: 600 13px var(--font-display); padding: 8px; }
 .acc-del.sure { background: rgba(255,180,171,.14); border-radius: 12px; }
+.acc-pw { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.07); }
+.acc-pw b { color: #F6E2A8; font: 700 14px var(--font-display); }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -3772,7 +3774,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
         "auth/too-many-requests": "Trop d'essais. Réessaie dans quelques minutes.",
         "auth/network-request-failed": "Pas de connexion internet.",
         "auth/popup-closed-by-user": "Connexion annulée.",
-        "auth/requires-recent-login": "Pour ta sécurité, reconnecte-toi puis recommence.",
+        "auth/requires-recent-login": "Pour ta sécurité, déconnecte-toi, reconnecte-toi avec Google puis recommence.",
+        "auth/provider-already-linked": "Ce compte a déjà un mot de passe.",
+        "auth/credential-already-in-use": "Cette adresse est déjà utilisée par un autre compte.",
         "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).",
         "auth/operation-not-allowed": "Ce mode de connexion n'est pas activé dans Firebase.",
         "auth/web-storage-unsupported": "Ce navigateur bloque la connexion : ouvre le jeu dans Chrome.",
@@ -3792,6 +3796,14 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function emailSignIn(mail, pw) { return fb().then(function (f) { return f.auth().signInWithEmailAndPassword(String(mail).trim(), pw); }); }
     function emailCreate(mail, pw) { return fb().then(function (f) { return f.auth().createUserWithEmailAndPassword(String(mail).trim(), pw); }); }
     function resetPw(mail) { return fb().then(function (f) { return f.auth().sendPasswordResetEmail(String(mail).trim()); }); }
+    /* ajoute un mot de passe à un compte créé avec Google (pour se connecter dans l'appli) */
+    function addPassword(pw) {
+      return fb().then(function (f) {
+        var u = f.auth().currentUser; if (!u || !u.email) throw { code: "none" };
+        return u.linkWithCredential(f.auth.EmailAuthProvider.credential(u.email, pw));
+      });
+    }
+    function hasPassword() { return !!(user && (user.providerData || []).some(function (p) { return p && p.providerId === "password"; })); }
     function signOut() { return fb().then(function (f) { return f.auth().signOut(); }); }
     /* suppression du compte : toutes les fiches du joueur, puis le compte lui-même */
     function deleteAccount() {
@@ -3805,7 +3817,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* au lancement hors Claude : on réveille Firebase pour savoir si le joueur est déjà connecté */
     function start() { if (!inClaude()) return fb().then(function () { return authReady; }).catch(function () { return null; }); return Promise.resolve(null); }
 
-    return { kind: kind, inClaude: inClaude, use: use, start: start, onChange: onChange, current: current, google: google, emailSignIn: emailSignIn, emailCreate: emailCreate, resetPw: resetPw, signOut: signOut, deleteAccount: deleteAccount, msg: msg, lastErr: function () { return lastErr; } };
+    return { kind: kind, inClaude: inClaude, use: use, start: start, onChange: onChange, current: current, google: google, emailSignIn: emailSignIn, emailCreate: emailCreate, resetPw: resetPw, addPassword: addPassword, hasPassword: hasPassword, signOut: signOut, deleteAccount: deleteAccount, msg: msg, lastErr: function () { return lastErr; } };
   })();
   /* outils de test : réservés au propriétaire (le compte de Stella), faux pour tous les autres */
   var DEV_TOOLS = false;
@@ -7584,6 +7596,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var u = Backend.current(); if (!u) { loginSheet(); return; }
       var h = '<div class="cl-sh acc-sh"><p class="cl-n">' + esc(u.email || "Compte") + "</p>" +
         '<p class="acc-note">Ta partie est liée à ce compte : tu la retrouves sur n\'importe quel téléphone en te connectant.</p>' +
+        (u.google && !Backend.hasPassword() ? '<div class="acc-pw"><b>Mot de passe pour l\'appli Android</b><p class="acc-note">Dans l\'appli, la connexion se fait par e-mail. Choisis un mot de passe pour ce compte :</p><input class="acc-in" id="accNewPw" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe (6 caractères minimum)" maxlength="80"><button type="button" class="cta sm" data-a="pw">Enregistrer le mot de passe</button></div>' : "") +
         '<button type="button" class="cta sm ghost" data-a="out">Se déconnecter</button>' +
         '<button type="button" class="acc-del" data-a="del">Supprimer mon compte</button>' +
         '<p class="acc-err" id="accErr" role="alert"></p></div>';
@@ -7591,7 +7604,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var err = root.querySelector("#accErr");
         root.addEventListener("click", function (e) {
           var b = e.target.closest("[data-a]"); if (!b || b.disabled) return; SFX.tap();
-          if (b.dataset.a === "out") {
+          if (b.dataset.a === "pw") {
+            var np = root.querySelector("#accNewPw").value;
+            if (np.length < 6) { err.textContent = "6 caractères minimum."; return; }
+            b.disabled = true;
+            Backend.addPassword(np).then(function () { closeSheet(); toast("Mot de passe enregistré : tu peux te connecter dans l'appli", true); renderAll(); }, function (x) { b.disabled = false; err.textContent = Backend.msg(x); });
+          } else if (b.dataset.a === "out") {
             b.disabled = true;
             (on ? upload(true).catch(function () {}) : Promise.resolve()).then(function () { return Backend.signOut(); }).then(function () { closeSheet(); toast("Déconnectée. La partie reste sur ce téléphone."); }, function (x) { b.disabled = false; err.textContent = Backend.msg(x); });
           } else if (b.dataset.a === "del") {
