@@ -1860,6 +1860,46 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .mod-acts .cta:first-child { grid-column: 1 / -1; }
 .mod-note { margin: 0; color: rgba(255,255,255,.6); font-size: 12px; }
 .ban-why { padding: 10px 12px; border-radius: 12px; background: rgba(255,180,171,.12); color: #FFD3CD !important; }
+/* Boîte de réception */
+.ib-tile { width: 100%; margin-top: 8px; }
+.ib-ic { background: #EFE4C8 !important; position: relative; }
+.ib-ic::before { content: ""; position: absolute; inset: 30% 24%; border: 2px solid #3B4A9C; border-radius: 3px; }
+.ib-ic::after { content: ""; position: absolute; left: 26%; right: 26%; top: 32%; height: 28%; border-left: 2px solid #3B4A9C; border-bottom: 2px solid #3B4A9C; transform: skewY(0) rotate(-45deg) scale(.7); transform-origin: center; }
+.ib-sh { gap: 10px; max-height: 70vh; overflow-y: auto; }
+.ib-it { padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid transparent; text-align: left; }
+.ib-it.new { border-color: rgba(240,207,126,.55); }
+.ib-it header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.ib-k { font: 700 11px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #F6E2A8; }
+.ib-it.k-warn .ib-k, .ib-it.k-msg .ib-k { color: #FFB4AB; }
+.ib-it time { color: rgba(255,255,255,.55); font-size: 12px; }
+.ib-it h3 { margin: 0 0 4px; color: #fff; font: 800 15px var(--font-display); }
+.ib-it p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.5; }
+/* Fenêtre Administration */
+.adm { position: fixed; inset: 0; z-index: 9500; display: flex; flex-direction: column; background: #0f1230; color: #ECE8F6; padding-top: env(safe-area-inset-top); }
+.adm-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.adm-top b { font: 800 19px var(--font-display); color: #F6E2A8; }
+.adm-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; font-size: 24px; line-height: 1; }
+.adm-tabs { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; }
+.adm-tabs button { flex: none; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: #ECE8F6; font: 700 13px var(--font-display); }
+.adm-tabs button.on { background: #F6E2A8; color: #1F2A5C; border-color: #F6E2A8; }
+.adm-body { flex: 1; overflow-y: auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; align-content: start; }
+.adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.adm-tile { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.07); display: grid; gap: 2px; }
+.adm-tile b { font: 800 20px var(--font-display); color: #fff; }
+.adm-tile small { color: rgba(255,255,255,.65); font-size: 12px; }
+.adm-note { margin: 0; color: rgba(255,255,255,.6); font-size: 12.5px; line-height: 1.45; }
+.adm-load { margin: 0; color: rgba(255,255,255,.7); text-align: center; padding: 16px; }
+.adm-find { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+.adm-find .cta { width: auto; }
+.adm-card { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); }
+.adm-card > b { color: #fff; font: 800 17px var(--font-display); }
+.adm-card > small { color: rgba(255,255,255,.7); }
+.adm-card textarea { resize: vertical; font: 500 14px/1.45 inherit; font-family: inherit; }
+.adm-ck { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.adm-ck input { width: 20px; height: 20px; accent-color: #E8C878; }
+.adm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm-acts .cta { width: 100%; font-size: 13px; padding: 10px 8px; }
+.adm-acts .cta:first-child { grid-column: 1 / -1; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -3835,6 +3875,14 @@ var Duel = (function (LINEAGES, ENERGIES) {
         return u.linkWithCredential(f.auth.EmailAuthProvider.credential(u.email, pw));
       });
     }
+    /* reconnexion Google (exigée pour les actions d'administration : connexion de moins de 12 h) */
+    function reauthGoogle() {
+      return fb().then(function (f) {
+        var u = f.auth().currentUser; if (!u) throw { code: "none" };
+        var p = new f.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+        return u.reauthenticateWithPopup(p).then(function () { return u.getIdToken(true); });
+      });
+    }
     function hasPassword() { return !!(user && (user.providerData || []).some(function (p) { return p && p.providerId === "password"; })); }
     function signOut() { return fb().then(function (f) { return f.auth().signOut(); }); }
     /* suppression du compte : toutes les fiches du joueur, puis le compte lui-même */
@@ -3850,7 +3898,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* au lancement hors Claude : on réveille Firebase pour savoir si le joueur est déjà connecté */
     function start() { if (!inClaude()) return fb().then(function () { return authReady; }).catch(function () { return null; }); return Promise.resolve(null); }
 
-    return { kind: kind, inClaude: inClaude, use: use, start: start, onChange: onChange, current: current, google: google, emailSignIn: emailSignIn, emailCreate: emailCreate, resetPw: resetPw, addPassword: addPassword, hasPassword: hasPassword, signOut: signOut, deleteAccount: deleteAccount, msg: msg, lastErr: function () { return lastErr; } };
+    return { kind: kind, inClaude: inClaude, use: use, start: start, onChange: onChange, current: current, google: google, emailSignIn: emailSignIn, emailCreate: emailCreate, resetPw: resetPw, addPassword: addPassword, reauthGoogle: reauthGoogle, hasPassword: hasPassword, signOut: signOut, deleteAccount: deleteAccount, msg: msg, lastErr: function () { return lastErr; } };
   })();
   /* outils de test : réservés au propriétaire (le compte de Stella), faux pour tous les autres */
   var DEV_TOOLS = false;
@@ -6556,6 +6604,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ? '<button type="button" class="mt-t' + (nw ? " rdy" : "") + '" data-go="week"><span class="mt-ic wk"></span><span class="mt-m"><b>Missions de la semaine</b><small>' + wd + " / " + WQ.length + " terminées</small></span>" + (nw ? '<i class="dot">' + nw + "</i>" : "") + "</button>"
         : '<button type="button" class="mt-t' + (ready ? " rdy" : "") + '" data-go="cal"><span class="mt-ic cal"></span><span class="mt-m"><b>' + (ready ? "Jour " + (c.n + 1) + " à récupérer" : "Calendrier · jour " + c.n + "/" + CAL_DAYS) + "</b><small>" + (ready ? "Un cadeau t'attend" : "Prochain dans <span data-cd=\"cal\">" + fmtD(msToMidnight()) + "</span>") + "</small></span>" + (ready ? '<i class="dot"></i>' : "") + "</button>";
       h += '<div class="mt-row">' + first + '<button type="button" class="mt-t' + (nd ? " rdy" : "") + '" data-go="miss"><span class="mt-ic qst"></span><span class="mt-m"><b>Quêtes du jour</b><small>' + dd + " / " + DQ_MAX + " terminées</small></span>" + (nd ? '<i class="dot">' + nd + "</i>" : "") + "</button></div>";
+      if (typeof Inbox !== "undefined") h += Inbox.homeHTML();
       if (typeof League !== "undefined") h += League.homeHTML();
       return h;
     }
@@ -6638,7 +6687,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         ach: cnt(m.ach, 20),
         ctr: { dq: num(ct.dq, 0, 0, 1e6), ko: num(ct.ko, 0, 0, 1e6), evo: num(ct.evo, 0, 0, 1e6), gard: num(ct.gard, 0, 0, 1e6) },
         welcome: m.welcome ? 1 : 0, offer: { t0: num(of.t0, 0, 0, 1e15), bought: of.bought ? 1 : 0 },
-        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999), sban: num(m.sban, -1, -1, 1e15), sseen: num(m.sseen, 0, 0, 99), sreason: str(m.sreason).slice(0, 120),
+        cos: { own: own, eq: eq }, pf: { name: (function (n) { n = String(n || "").replace(/[^A-Za-z0-9À-ÖØ-öø-ÿŒœ]/g, ""); return cleanName(n).ok ? cleanName(n).v : ""; })(obj(m.pf).name), pend: cleanName(obj(m.pf).pend).ok ? cleanName(obj(m.pf).pend).v : "", nts: num(obj(m.pf).nts, 0, 0, 1e15), av: typeof obj(m.pf).av === "string" && /^[a-z0-9-]{1,40}$/.test(obj(m.pf).av) ? obj(m.pf).av : "" }, buys: num(m.buys, 0, 0, 1e6), hist: (Array.isArray(m.hist) ? m.hist : []).slice(0, 50).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { return { t: num(x.t, 0, 0, 1e15), n: str(x.n).slice(0, 40), e: str(x.e).slice(0, 12), s: num(x.s, 0, 0, 1e6) }; }), dev: m.dev ? 1 : 0, cgu: num(m.cgu, 0, 0, 1e15), cguv: num(m.cguv, 0, 0, 999), sban: num(m.sban, -1, -1, 1e15), sseen: num(m.sseen, 0, 0, 99), sren: num(m.sren, 0, 0, 99), ibs: num(m.ibs, 0, 0, 1e15), first: num(m.first, 0, 0, 1e15), sreason: str(m.sreason).slice(0, 120),
         tu: { s: num(tu.s, 0, 0, 20), o: num(tu.o, 0, 0, 1e9), q: num(tu.q, 0, 0, 1e6), end: m.tu ? (tu.end ? 1 : 0) : (m.welcome ? 1 : 0), rw: tu.rw ? 1 : 0, np: tu.np ? 1 : 0, seen: tu.seen ? 1 : 0, hi: (tu.hi || tu.s > 0 || !m.tu) ? 1 : 0, c: tu.c ? 1 : (m.tu ? 0 : (m.welcome ? 1 : 0)) }
       };
     }
@@ -6857,7 +6906,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       requestAnimationFrame(frame);
       if (!root && T() && (!T().end || !T().c) && !OFF && S.m.welcome) build();
       if (!root) return;
-      if (document.getElementById("splash") || document.getElementById("cguGate") || document.getElementById("banGate")) { engaged = false; root.classList.remove("on"); return; }
+      if (document.getElementById("splash") || document.getElementById("cguGate") || document.getElementById("banGate") || document.getElementById("admGate")) { engaged = false; root.classList.remove("on"); return; }
       var st = null;
       if (now - lastLogic > 90) { lastLogic = now; st = logic(); root.__st = st; } else st = root.__st;
       if (!st) { engaged = false; root.classList.remove("on"); return; }
@@ -7200,6 +7249,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* ===== sauvegarde en ligne ===== */
     function upload(force) {
       if (!on || !writable || hold || busy) return Promise.resolve(false);
+      try { pushStats(); } catch (e) {}
       var json = JSON.stringify(S);
       if (json.length > 230000) { setState("err"); return Promise.resolve(false); }
       var hs = hashOf(json); if (!force && hs === lastHash) return Promise.resolve(false);
@@ -7643,7 +7693,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var pend = S.m && S.m.pf && S.m.pf.pend;
       return '<div class="ms-sec"><div class="ms-h"><b>Compte</b></div><div class="cl-rows">' +
         (pend ? '<div class="cl-row"><span class="cl-t"><b>Nom en attente</b><small>« ' + esc(pend) + ' » est en cours de vérification</small></span></div>' : "") +
-        (isMod() ? '<button type="button" class="cl-row" data-cl="mod"><span class="cl-t"><b>Modération</b><small>Noms à valider, avertissements, suspensions (visible par toi seule)</small></span><i class="cl-go" aria-hidden="true"></i></button>' : "") +
+        (isMod() ? '<button type="button" class="cl-row" data-cl="mod"><span class="cl-t"><b>Administration</b><small>' + (Backend.current() && Backend.current().google ? "Statistiques, joueurs, noms, annonces (visible par toi seule)" : "Ouvre le site et connecte-toi avec Google pour y accéder") + '</small></span><i class="cl-go" aria-hidden="true"></i></button>' : "") +
         (u ? '<button type="button" class="cl-row" data-cl="acc"><span class="cl-t"><b>Connecté' + (u.google ? " avec Google" : "") + "</b><small>" + esc(u.email || "compte sans e-mail") + '</small></span><i class="cl-go" aria-hidden="true"></i></button>'
            : '<button type="button" class="cl-row cl-login" data-cl="login"><span class="cl-t"><b>Se connecter</b><small>Sauvegarde, amis, échanges et classement</small></span><i class="cl-go" aria-hidden="true"></i></button>') +
         "</div></div>";
@@ -7705,7 +7755,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         /* e-mail à Stella (service gratuit formsubmit.co : la première fois, il demande de confirmer l'adresse) */
         try {
           fetch("https://formsubmit.co/ajax/" + MOD_MAIL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ _subject: "Constella TCG : nom à valider « " + n + " »", _template: "table", _captcha: "false", Nom: n, Joueur: myName(), Valider: SITE + "#moderation" }) }).catch(function () {});
+            body: JSON.stringify({ _subject: "Constella TCG : nom à valider « " + n + " »", _template: "table", _captcha: "false", Nom: n, Joueur: myName(), Valider: SITE + "#admin" }) }).catch(function () {});
         } catch (e) {}
         return true;
       }, function () { return false; });
@@ -7723,6 +7773,24 @@ var Duel = (function (LINEAGES, ENERGIES) {
           renderAll(); dirty();
         });
       }).catch(function () {});
+    }
+    /* ===== chiffres anonymes pour les moyennes de l'administration (st/<id>, lisible par Stella seule) ===== */
+    var stLast = "";
+    function pushStats() {
+      if (!on || !db || Backend.kind() !== "firebase") return;
+      var lg = S.lg || {};
+      var doc = { lv: S.lv || 1, cards: Object.keys(S.inv || {}).filter(function (k) { return S.inv[k] > 0 && +k < 1000; }).length, opened: S.opened || 0, w: (S.stats && S.stats.w) || 0, l: (S.stats && S.stats.l) || 0,
+        lg: lg.pts || 0, buys: (S.m && S.m.buys) || 0, days: (S.m && S.m.logins) || 0 };
+      var j = JSON.stringify(doc); if (j === stLast) return;
+      doc.t = Date.now(); doc.first = (S.m && S.m.first) || (S.m.first = Date.now(), save(), S.m.first);
+      db.doc("st/" + uid).set(doc).then(function () { stLast = j; }, function () {});
+    }
+    /* nom aléatoire donné après une sanction pour nom interdit */
+    var RND_W = "Etoile Comete Nova Orbite Astre Nebuleuse Aurore Eclipse Zenith Galaxie Lueur Meteore Pulsar Quasar Solstice".split(" ");
+    function randomName(tries) {
+      tries = tries || 0;
+      var n = RND_W[Math.floor(Math.random() * RND_W.length)] + (1000 + Math.floor(Math.random() * 9000));
+      return claimName(n, S.m.pf.name).then(function (r) { if (r.ok) { S.m.pf.name = n; S.m.pf.nts = 0; save(); renderAll(); dirty(); return n; } return tries < 4 ? randomName(tries + 1) : ""; });
     }
     /* ===== Sanctions (barème des CGU) : sanctions/<id joueur>, écrit par Stella seulement ===== */
     var DAY = 86400000;
@@ -7746,12 +7814,13 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var gate = document.getElementById("banGate");
         if (banActive(ban)) { showBan(); return; }
         if (gate) gate.remove();
+        if (x.rename && x.rename > (S.m.sren || 0)) { S.m.sren = x.rename; save(); randomName(); }
         if (n > (S.m.sseen || 0)) {
           S.m.sseen = n; save();
           whenFree(function () {
             Missions.popup('<h2>Avertissement n°' + n + "</h2>" + (x.reason ? '<p class="ms-sm">Motif : ' + esc(x.reason) + "</p>" : "") +
               '<p class="ms-sm">Ton comportement ou ton nom ne respecte pas les conditions d\'utilisation. ' + (n >= 2 ? "<b>Au prochain manquement, ton compte sera suspendu 30 jours.</b>" : "Au 3e manquement, le compte est suspendu 30 jours, puis banni définitivement.") + "</p>" +
-              '<div class="ms-bt"><button type="button" class="cta sm" data-ok>J\'ai compris</button></div>');
+              '<p class="ms-sm">Le détail est dans ta boîte de réception (accueil).</p><div class="ms-bt"><button type="button" class="cta sm" data-ok>J\'ai compris</button></div>');
           });
         }
       }).catch(function () {});
@@ -7926,7 +7995,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("#v-prof [data-cl]"); if (!b) return;
-      if (b.dataset.cl === "mod") { SFX.touch(); modSheet(); return; }
+      if (b.dataset.cl === "mod") { SFX.touch(); Admin.open(); return; }
       if (b.dataset.cl === "login") { SFX.touch(); loginSheet(); } else if (b.dataset.cl === "acc") { SFX.touch(); accountSheet(); } else if (b.dataset.cl === "save") { SFX.touch(); saveSheet(); } else if (b.dataset.cl === "inv") { SFX.touch(); inviteSheet(); } else if (b.dataset.cl === "trade") { SFX.touch(); tradeSheet(); }
     });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && on && C().auto && Date.now() - lastTry > 15000) upload(false); });
@@ -7953,7 +8022,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         }).then(function () {
           if (!db || !uid) return;
           on = true; setState("busy");
-          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { if (location.hash === "#moderation") setTimeout(function () { if (isMod()) modSheet(); }, 800); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
+          return sync(false).then(function () { return ensureName(); }).then(function () { return checkPending(); }).then(function () { return sanctionCheck(); }).then(function () { pushStats(); try { Inbox.load(); } catch (e) {} }).then(function () { if (/^#(moderation|admin)$/.test(location.hash)) setTimeout(function () { try { Admin.open(); } catch (e) {} }, 900); }).then(function () { return ensureInvite(); }).then(function () { return collect(false); }).then(function () { if (League.state().pl) push(); }).then(function () { return trSync(false).then(function () { return incoming().then(function (l) { trCache.inc = l; }, function () {}); }); }).then(function () { renderAll(); try { Pvp.boot(); } catch (e) {} });
         }).catch(function () { setState(on ? "err" : "off"); }).then(function () { booting = false; renderAll(); });
       } catch (e) {}
     }
@@ -7965,7 +8034,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           return ids.map(function (id, i) { var p = a[i]; return { id: id, n: p ? p.n : "Ami", lv: p ? p.lv : 0, mutual: !!(p && p.fr[uid]) }; });
         });
       },
-      boot: boot, accountHTML: accountHTML, nameRule: nameRule, submitName: submitName, modSheet: modSheet, namesOn: namesOn, namesNeedLogin: namesNeedLogin, claimName: claimName, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
+      boot: boot, nameKey: nameKey, pushStats: pushStats, accountHTML: accountHTML, nameRule: nameRule, submitName: submitName, modSheet: modSheet, namesOn: namesOn, namesNeedLogin: namesNeedLogin, claimName: claimName, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
       /* pour les tests */ tr: { sync: trSync, propose: propose, accept: accept, refuse: refuse, cancel: cancel, addFriend: addFriend, incoming: incoming, state: T_, sheet: tradeSheet, limit: limitMsg }, sync: sync, claim: claim, collect: collect, upload: upload, restore: restore, myCode: myCode, codeOf: codeOf, isOn: function () { return on; }, st: function () { return { state: state, hold: hold, remote: remote, uid: uid }; }
     };
   })();
@@ -8262,6 +8331,216 @@ var Duel = (function (LINEAGES, ENERGIES) {
       ping: function () { if (dbm) flush(true); }, status: function () { return status; }, boot: boot, ready: ready, sheet: sheet, send: send, setup: setup, quit: quit, ended: ended, desync: desync,
       /* pour les tests */ st: function () { return { M: M && { started: M.started, me: M.me, inN: M.inN, outN: M.outN, out: M.out.length, setDone: M.setDone }, online: Object.keys(online), invOut: !!invOut, invIn: !!invIn }; }, hash: hashG
     };
+  })();
+  /* ---------- Boîte de réception (joueurs) et fenêtre Administration (Stella seule) ----------
+     Base Firestore :
+       news/<id>            actualités pour tous (mises à jour, événements)      écrit par Stella, lu par tous
+       inbox/<joueur>/m/<id> messages privés (avertissements, messages)           écrit par Stella, lu par le joueur
+       st/<joueur>          chiffres anonymes (niveau, nb de cartes…)            écrit par le joueur, lu par Stella seule (moyennes)
+       sanctions/<joueur>   avertissements / suspensions                         écrit par Stella
+     Sécurité : l'administration n'est ouverte qu'au compte constellatcg.contact@gmail.com connecté AVEC GOOGLE
+     (donc protégé par la validation en deux étapes du compte Google : code par téléphone), et les règles du serveur
+     exigent une connexion Google de moins de 12 h pour toute action d'administration. */
+  var Inbox = (function () {
+    var news = [], mine = [], loaded = false, busy = false;
+    function db() { return Cloud.db(); }
+    function seen() { return (S.m && S.m.ibs) || 0; }
+    function unread() { var s = seen(); return news.concat(mine).filter(function (x) { return x.t > s; }).length; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function when(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
+    function rd(d) { var x = d.data() || {}; return { id: d.id, title: String(x.title || "").slice(0, 80), body: String(x.body || "").slice(0, 1500), kind: String(x.kind || "info"), t: +x.t || 0 }; }
+    function load() {
+      var d = db(), me = Cloud.me(); if (!d || !me || busy) return Promise.resolve();
+      busy = true;
+      return Promise.all([
+        d.collection("news").orderBy("t", "desc").limit(30).get().then(function (q) { news = q.docs.map(rd); }, function () {}),
+        d.collection("inbox/" + me + "/m").orderBy("t", "desc").limit(40).get().then(function (q) { mine = q.docs.map(function (x) { var r = rd(x); r.priv = 1; return r; }); }, function () {})
+      ]).then(function () { busy = false; loaded = true; try { if (typeof view !== "undefined" && view === "menu") Missions.renderHome(); } catch (e) {} });
+    }
+    function homeHTML() {
+      if (!Cloud.db() || !loaded) return "";
+      var n = unread();
+      return '<button type="button" class="mt-t mt-wide ib-tile' + (n ? " rdy" : "") + '" data-ib><span class="mt-ic ib-ic" aria-hidden="true"></span><span class="mt-m"><b>Boîte de réception</b><small>' +
+        (n ? n + " nouveau" + (n > 1 ? "x" : "") + " message" + (n > 1 ? "s" : "") : "Actualités, événements et messages") + "</small></span>" + (n ? '<i class="dot">' + n + "</i>" : "") + "</button>";
+    }
+    var KIND = { maj: "Mise à jour", event: "Événement", info: "Info", warn: "Message privé", msg: "Message privé" };
+    function sheet() {
+      var all = news.concat(mine).sort(function (a, b) { return b.t - a.t; }), s = seen();
+      var h = '<div class="cl-sh ib-sh">' + (all.length ? all.map(function (x) {
+        return '<article class="ib-it k-' + esc(x.kind) + (x.t > s ? " new" : "") + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span><time>" + when(x.t) + "</time></header>" +
+          "<h3>" + esc(x.title) + "</h3><p>" + esc(x.body).replace(/\n/g, "<br>") + "</p></article>";
+      }).join("") : '<p class="cl-n">Aucun message pour le moment.</p>') + "</div>";
+      openSheet("Boîte de réception", h);
+      S.m.ibs = Date.now(); save(); try { Missions.renderHome(); } catch (e) {}
+    }
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ib]"); if (!b) return; SFX.touch(); sheet(); });
+    setInterval(function () { if (!document.hidden && Cloud.db()) load(); }, 5 * 60000);
+    return { load: load, homeHTML: homeHTML, sheet: sheet, unread: unread };
+  })();
+
+  var Admin = (function () {
+    var DAY = 86400000, el = null, tab = "dash";
+    function db() { return Cloud.db(); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function fmtDate(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+    function banActive(b) { return b === -1 || (b > 0 && b > Date.now()); }
+    function sancLabel(x) { var n = +x.n || 0, b = typeof x.ban === "number" ? x.ban : 0; return (b === -1 ? "Banni définitivement" : banActive(b) ? "Suspendu jusqu'au " + fmtDate(b) : n ? n + " avertissement" + (n > 1 ? "s" : "") : "Aucune sanction"); }
+    function allowed() { var u = Backend.current(); return !!(u && u.google && typeof DEV_TOOLS !== "undefined" && DEV_TOOLS && Cloud.isOn()); }
+    function denied(e) {
+      if (e && e.code === "permission-denied") {
+        toast("Sécurité : reconnecte-toi avec Google pour confirmer que c'est bien toi.");
+        Backend.reauthGoogle().then(function () { toast("Identité confirmée. Recommence l'action.", true); }, function () {});
+      } else toast("Impossible pour l'instant");
+    }
+
+    /* ----- barème : 1er et 2e = avertissement, 3e = 30 jours, ensuite définitif ----- */
+    var ORD = ["", "premier", "deuxième", "troisième", "quatrième"];
+    function apply(target, kind, reason, rename) {
+      var ref = db().doc("sanctions/" + target.uid);
+      return ref.get().then(function (s) {
+        var x = s.exists ? s.data() || {} : {}, n = +x.n || 0, ban = typeof x.ban === "number" ? x.ban : 0, log = Array.isArray(x.log) ? x.log.slice(-19) : [], now = Date.now();
+        if (kind === "step") { n += 1; ban = n === 3 ? now + 30 * DAY : n >= 4 ? -1 : ban; }
+        else if (kind === "perma") { n = Math.max(n + 1, 4); ban = -1; }
+        else if (kind === "lift") ban = 0;
+        else if (kind === "reset") { n = 0; ban = 0; }
+        var punish = kind === "step" || kind === "perma";
+        log.push({ t: now, k: kind, n: n, r: String(reason || "").slice(0, 120) });
+        var doc = { n: n, ban: ban, reason: String(reason || x.reason || "").slice(0, 120), name: target.n, log: log, t: now, rename: punish && rename ? n : (+x.rename || 0) };
+        var jobs = [ref.set(doc)];
+        if (punish && rename) jobs.push(db().doc("nameRules/" + Cloud.nameKey(target.n)).set({ ok: false, n: target.n, t: now }));
+        if (punish) {
+          var body = "Tu as reçu un avertissement pour la raison suivante : " + (reason || "non-respect des règles") + ".\n\n";
+          if (ban === -1) body = "Ton compte a été banni définitivement pour la raison suivante : " + (reason || "non-respect des règles") + ".\n\n";
+          else if (n >= 3) body = "Ton compte est suspendu jusqu'au " + fmtDate(ban) + " pour la raison suivante : " + (reason || "non-respect des règles") + ".\n\n";
+          else body += "Ceci est ton " + (ORD[n] || n + "e") + " avertissement, merci de respecter les règles écrites dans les conditions d'utilisation." + (n === 2 ? " Au prochain manquement, ton compte sera suspendu 30 jours." : "");
+          if (rename) body += "\n\nTon nom a été remplacé par un nom aléatoire. Tu peux en choisir un nouveau, conforme aux règles, dans ton profil.";
+          jobs.push(db().collection("inbox/" + target.uid + "/m").add({ title: ban === -1 ? "Bannissement" : n >= 3 ? "Suspension de 30 jours" : "Avertissement n°" + n, body: body, kind: "warn", t: now }));
+        }
+        return Promise.all(jobs).then(function () { return doc; });
+      });
+    }
+
+    /* ----- fenêtre ----- */
+    function open() {
+      if (!allowed()) {
+        var u = Backend.current();
+        toast(u && !u.google ? "L'administration s'ouvre seulement avec une connexion Google (sur le site), pour la sécurité." : "Réservé à l'administratrice.");
+        return;
+      }
+      close();
+      el = document.createElement("div"); el.className = "adm"; el.id = "admGate";
+      el.innerHTML = '<header class="adm-top"><b>Administration</b><button type="button" class="adm-x" data-a="close" aria-label="Fermer">×</button></header>' +
+        '<nav class="adm-tabs">' + [["dash", "Tableau de bord"], ["pl", "Joueurs"], ["names", "Noms"], ["msg", "Messages"]].map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</nav>" +
+        '<main class="adm-body"></main>';
+      document.body.appendChild(el);
+      el.addEventListener("click", onClick);
+      show(tab);
+    }
+    function close() { if (el) { el.remove(); el = null; } }
+    function body() { return el && el.querySelector(".adm-body"); }
+    function show(t) {
+      tab = t; if (!el) return;
+      el.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+      body().innerHTML = '<p class="adm-load">Chargement…</p>';
+      ({ dash: dash, pl: players, names: names, msg: messages })[t]();
+    }
+
+    /* tableau de bord : uniquement des totaux et des moyennes */
+    function dash() {
+      Promise.all([db().collection("st").limit(2000).get(), db().collection("pending").limit(100).get(), db().collection("sanctions").limit(500).get()]).then(function (a) {
+        var L = a[0].docs.map(function (d) { return d.data() || {}; }), now = Date.now(), N = L.length || 1;
+        var act = function (ms) { return L.filter(function (x) { return now - (+x.t || 0) < ms; }).length; };
+        var avg = function (k) { return Math.round(L.reduce(function (s, x) { return s + (+x[k] || 0); }, 0) / N * 10) / 10; };
+        var buyers = L.filter(function (x) { return (+x.buys || 0) > 0; }).length;
+        var S_ = a[2].docs.map(function (d) { return d.data() || {}; }), bans = S_.filter(function (x) { return banActive(x.ban); }).length;
+        var tiles = [["Joueurs", L.length], ["Actifs 24 h", act(DAY)], ["Actifs 7 jours", act(7 * DAY)], ["Actifs 30 jours", act(30 * DAY)], ["Nouveaux 7 jours", L.filter(function (x) { return now - (+x.first || now) < 7 * DAY; }).length],
+          ["Niveau moyen", avg("lv")], ["Cartes moyennes", avg("cards") + " / 252"], ["Boosters ouverts (moy.)", avg("opened")], ["Victoires (moy.)", avg("w")], ["Jours de jeu (moy.)", avg("days")],
+          ["Joueurs ayant acheté", buyers + " (" + Math.round(buyers / N * 100) + " %)"], ["Noms à valider", a[1].size], ["Avertis ou sanctionnés", S_.length], ["Suspendus ou bannis", bans]];
+        body().innerHTML = '<div class="adm-grid">' + tiles.map(function (t) { return '<div class="adm-tile"><b>' + esc(t[1]) + "</b><small>" + esc(t[0]) + "</small></div>"; }).join("") + "</div>" +
+          '<p class="adm-note">Chiffres anonymes : tu ne vois ni les collections ni les sauvegardes des joueurs, seulement des totaux et des moyennes.</p>';
+      }, function (e) { body().innerHTML = '<p class="adm-load">Accès refusé.</p>'; denied(e); });
+    }
+
+    var cur = null;
+    function players() {
+      body().innerHTML = '<div class="adm-find"><input class="acc-in" id="admQ" type="text" placeholder="Nom du joueur" maxlength="16" autocomplete="off"><button type="button" class="cta sm" data-a="find">Chercher</button></div><div id="admP"></div>' +
+        '<p class="adm-note">Barème des CGU : 1er et 2e manquement = avertissement, 3e = suspension 30 jours, 4e = bannissement définitif. Chaque sanction envoie un message privé dans la boîte de réception du joueur.</p>';
+      if (cur) find(cur.n);
+    }
+    function drawP(x) {
+      var p = body().querySelector("#admP"); if (!p || !cur) return;
+      p.innerHTML = '<div class="adm-card"><b>' + esc(cur.n) + "</b><small>" + esc(sancLabel(x || {})) + "</small>" +
+        '<input class="acc-in" id="admWhy" type="text" maxlength="120" placeholder="Raison (ex. : Pseudo raciste)">' +
+        '<label class="adm-ck"><input type="checkbox" id="admRen" checked> Remplacer son nom par un nom aléatoire</label>' +
+        '<div class="adm-acts"><button type="button" class="cta sm" data-a="step">Appliquer la sanction suivante</button>' +
+        '<button type="button" class="cta sm ghost" data-a="perma">Bannir définitivement</button><button type="button" class="cta sm ghost" data-a="lift">Lever la suspension</button>' +
+        '<button type="button" class="cta sm ghost" data-a="reset">Effacer ses sanctions</button><button type="button" class="cta sm ghost" data-a="pm">Message privé</button></div></div>';
+    }
+    function find(q) {
+      db().doc("names/" + Cloud.nameKey(q)).get().then(function (s) {
+        var p = body().querySelector("#admP");
+        if (!s.exists) { cur = null; p.innerHTML = '<p class="adm-load">Aucun joueur avec ce nom.</p>'; return; }
+        var d = s.data() || {}; cur = { uid: d.uid, n: d.n || q };
+        return db().doc("sanctions/" + cur.uid).get().then(function (z) { drawP(z.exists ? z.data() : {}); });
+      }, denied);
+    }
+
+    function names() {
+      db().collection("pending").limit(50).get().then(function (q) {
+        var L = q.docs.map(function (d) { var x = d.data() || {}; return { id: d.id, n: String(x.n || ""), old: String(x.old || ""), t: +x.t || 0 }; }).sort(function (a, b) { return a.t - b.t; });
+        body().innerHTML = L.length ? '<ul class="mod-l">' + L.map(function (x) {
+          return '<li><span><b>' + esc(x.n) + "</b><small>demandé par " + esc(x.old) + '</small></span><button type="button" class="cta sm" data-a="nok" data-u="' + esc(x.id) + '" data-n="' + esc(x.n) + '">Valider</button><button type="button" class="cta sm ghost" data-a="nno" data-u="' + esc(x.id) + '" data-n="' + esc(x.n) + '">Refuser</button></li>';
+        }).join("") + "</ul>" : '<p class="adm-load">Aucun nom en attente.</p>';
+      }, function (e) { body().innerHTML = '<p class="adm-load">Accès refusé.</p>'; denied(e); });
+    }
+
+    function messages() {
+      db().collection("news").orderBy("t", "desc").limit(20).get().then(function (q) {
+        var L = q.docs.map(function (d) { var x = d.data() || {}; return { id: d.id, title: x.title || "", kind: x.kind || "info", t: +x.t || 0 }; });
+        body().innerHTML = '<div class="adm-card"><b>Nouvelle annonce pour tous les joueurs</b>' +
+          '<select class="acc-in" id="admK"><option value="maj">Mise à jour</option><option value="event">Événement</option><option value="info">Info</option></select>' +
+          '<input class="acc-in" id="admT" type="text" maxlength="80" placeholder="Titre">' +
+          '<textarea class="acc-in" id="admB" rows="5" maxlength="1500" placeholder="Texte du message"></textarea>' +
+          '<button type="button" class="cta sm" data-a="post">Publier dans toutes les boîtes de réception</button></div>' +
+          '<h3 class="mod-h">Annonces publiées</h3>' + (L.length ? '<ul class="mod-l">' + L.map(function (x) {
+            return '<li><span><b>' + esc(x.title) + "</b><small>" + fmtDate(x.t) + '</small></span><button type="button" class="cta sm ghost" data-a="del" data-u="' + esc(x.id) + '">Supprimer</button></li>';
+          }).join("") + "</ul>" : '<p class="adm-load">Aucune annonce.</p>');
+      }, function (e) { body().innerHTML = '<p class="adm-load">Accès refusé.</p>'; denied(e); });
+    }
+
+    function onClick(e) {
+      var t = e.target.closest("[data-tab]"); if (t) { SFX.tap(); show(t.dataset.tab); return; }
+      var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+      var a = b.dataset.a; SFX.tap();
+      if (a === "close") { close(); return; }
+      if (a === "find") { var q = el.querySelector("#admQ").value.trim(); if (q) find(q); return; }
+      if (a === "nok" || a === "nno") {
+        b.disabled = true; var ok = a === "nok", n = b.dataset.n;
+        db().doc("nameRules/" + Cloud.nameKey(n)).set({ ok: ok, n: n, t: Date.now() }).then(function () { return db().doc("pending/" + b.dataset.u).delete(); })
+          .then(function () { toast(ok ? "« " + n + " » validé" : "« " + n + " » refusé", ok); names(); }, function (x) { b.disabled = false; denied(x); });
+        return;
+      }
+      if (a === "post") {
+        var T = el.querySelector("#admT").value.trim(), B = el.querySelector("#admB").value.trim(), K = el.querySelector("#admK").value;
+        if (!T || !B) { toast("Titre et texte obligatoires"); return; }
+        b.disabled = true;
+        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now() }).then(function () { toast("Annonce publiée", true); messages(); }, function (x) { b.disabled = false; denied(x); });
+        return;
+      }
+      if (a === "del") { b.disabled = true; db().doc("news/" + b.dataset.u).delete().then(function () { toast("Annonce supprimée"); messages(); }, function (x) { b.disabled = false; denied(x); }); return; }
+      if (!cur) return;
+      var why = (el.querySelector("#admWhy") || {}).value || "", ren = !!(el.querySelector("#admRen") || {}).checked;
+      if (a === "pm") {
+        if (!why.trim()) { toast("Écris le message dans le champ « Raison »"); return; }
+        b.disabled = true;
+        db().collection("inbox/" + cur.uid + "/m").add({ title: "Message de l'équipe", body: why.trim().slice(0, 1500), kind: "msg", t: Date.now() }).then(function () { b.disabled = false; toast("Message envoyé", true); }, function (x) { b.disabled = false; denied(x); });
+        return;
+      }
+      if ((a === "step" || a === "perma") && !why.trim()) { toast("Indique la raison : elle sera envoyée au joueur"); return; }
+      b.disabled = true;
+      apply(cur, a, why.trim(), ren).then(function (x) { toast(sancLabel(x), true); drawP(x); }, function (x) { b.disabled = false; denied(x); });
+    }
+    return { open: open, close: close, allowed: allowed };
   })();
 
   /* ---------- Navigation and boot ---------- */
