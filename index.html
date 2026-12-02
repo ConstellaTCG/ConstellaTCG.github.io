@@ -8224,10 +8224,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
         return [P.hand, P.deck.length, c(P.active), P.bench.map(c), P.pts, P.disc.length];
       })]));
     }
+    var VERS = "";
+    function ver() { if (!VERS) VERS = "v" + h32(JSON.stringify([Duel.SPELLS.map(function (s) { return s.k; }), Duel.GARDIENS.map(function (g) { return g.key + g.k + g.n; }), Duel.R])); return VERS; }
     function myDeck() { var d = curDeck(); if (!d) return { err: "Crée d'abord un deck." }; var v = Duel.validateDeck(d.ids, S.inv); return v.ok ? { ids: d.ids.slice() } : { err: v.errors[0] }; }
     function okDeck(ids) { return Array.isArray(ids) && ids.length <= 40 && ids.every(function (x) { return (x | 0) === x && x > 0 && x < 5000; }) && Duel.validateDeck(ids).ok; }
     function ready() { return (!!room || dbm) && !!me; }
-    function emitL(d) { if (room) room.emit("vs", d).catch(function () {}); else if (dbm) { box.lob = { t: d.t, to: d.to, k: d.k, n: d.n || "", ts: Date.now() }; flush(); } }
+    function emitL(d) { if (room) room.emit("vs", d).catch(function () {}); else if (dbm) { box.lob = { t: d.t, to: d.to, k: d.k, n: d.n || "", v: ver(), ts: Date.now() }; flush(); } }
     /* ----- canal de secours par la base : une fiche px/<id> par joueur, suivie en direct par ses amis ----- */
     function flush(now) {
       if (!dbm) return;
@@ -8264,7 +8266,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
       function poll() { setInterval(function () { if (document.hidden || (!M && pn++ % 3)) return; q.get().then(function (s) { onDocs(s.docs); }, function () {}); }, 900); q.get().then(function (s) { onDocs(s.docs); }, function () {}); }
       refreshHub();
     }
-    function fromBox(x) {
+    /* une erreur pendant le défi : on affiche le vrai message (sinon le téléphone n'écrit que « Script error ») */
+    function fromBox(x) { try { fromBox0(x); } catch (e) { try { console.error(e); window.dispatchEvent(new ErrorEvent("error", { message: "défi : " + (e && e.message || e) })); } catch (z) {} } }
+    function fromBox0(x) {
       var by = M.opp, f = function (d) { onMatch({ by: by, isMe: false, data: d }); };
       if (x.bad) f({ t: "bad" });
       if (M.host && Array.isArray(x.hi)) f({ t: "hi", deck: x.hi });
@@ -8369,13 +8373,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (invIn && invIn.k === d.k) return;
         /* l'invitation est renvoyée toutes les 3,5 s tant qu'on n'a pas répondu : une fois vue, on ne la réaffiche plus */
         if (seenK[d.k]) return;
+        if (d.v !== ver()) { seenK[d.k] = 1; emitL({ t: "ver", to: from, k: d.k }); toast(clean(d.n) + " t'a défiée, mais vous n'avez pas la même version du jeu : mettez-le à jour toutes les deux."); return; }
         invIn = { k: d.k, from: from, name: clean(d.n), t: Date.now() };
         showInvite();
       } else if (d.t === "cx") {
         if (invIn && invIn.k === d.k) { invIn = null; var c = document.getElementById("pvInv"); if (c) c.remove(); toast("Défi annulé."); }
       } else if (invOut && d.k === invOut.k && from === invOut.to) {
         var nm = invOut.name;
-        if (d.t === "ok") { stopInv(); startMatch(true, from, d.k, nm); }
+        if (d.t === "ver" || (d.t === "ok" && d.v !== ver())) { stopInv(); if (d.t === "ok") emitL({ t: "cx", to: from, k: d.k }); toast(nm + " n'a pas la même version du jeu : mettez-le à jour toutes les deux."); if (SHEET) drawSheet(); }
+        else if (d.t === "ok") { stopInv(); startMatch(true, from, d.k, nm); }
         else if (d.t === "no") { stopInv(); toast(nm + " a refusé le défi."); if (SHEET) drawSheet(); }
         else if (d.t === "busy") { stopInv(); toast(nm + " est occupée pour l'instant."); if (SHEET) drawSheet(); }
       }
