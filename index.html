@@ -4966,6 +4966,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   var DS = null;
   /* opts (défi entre amis) : { title, ok(), cancel() } à la place d'un bot */
   function deckSheet(bot, opts) {
+    var old = $("dsh"); if (old) old.remove();
     var cur = S.deckSel || 0, d0 = decks()[cur];
     if (!d0 || !d0.ids || !d0.ids.length) { for (var i = 0; i < SL; i++) if (decks()[i] && decks()[i].ids && decks()[i].ids.length) { cur = i; break; } }
     DS = { bot: bot, sel: cur, o: opts || null };
@@ -8366,6 +8367,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (M && M.over && !D) endMatch();
         if (D || M || invOut) { if (!M || M.k !== d.k) emitL({ t: "busy", to: from, k: d.k }); return; }
         if (invIn && invIn.k === d.k) return;
+        /* l'invitation est renvoyée toutes les 3,5 s tant qu'on n'a pas répondu : une fois vue, on ne la réaffiche plus */
+        if (seenK[d.k]) return;
         invIn = { k: d.k, from: from, name: clean(d.n), t: Date.now() };
         showInvite();
       } else if (d.t === "cx") {
@@ -8377,15 +8380,16 @@ var Duel = (function (LINEAGES, ENERGIES) {
         else if (d.t === "busy") { stopInv(); toast(nm + " est occupée pour l'instant."); if (SHEET) drawSheet(); }
       }
     }
+    var seenK = {};
     function showInvite() {
       var old = document.getElementById("pvInv"); if (old) old.remove();
       var o = el("div", "pv-inv", '<div class="pv-card" role="dialog" aria-modal="true" aria-label="Défi"><p class="ms-k">Défi entre amis</p><h2>' + invIn.name + ' te défie !</h2><p class="pv-sub">Match amical en direct avec ton deck actuel.</p><div class="cl-2"><button type="button" class="cta sm ghost" data-pi="no">Refuser</button><button type="button" class="cta sm" data-pi="ok">Accepter</button></div></div>');
       o.id = "pvInv"; document.body.appendChild(o); try { SFX.levelUp(); } catch (e) {}
       var k = invIn.k;
-      setTimeout(function () { if (invIn && invIn.k === k) { invIn = null; o.remove(); } }, 60000);
+      setTimeout(function () { if (invIn && invIn.k === k) { invIn = null; seenK[k] = 1; o.remove(); } }, 60000);
       o.addEventListener("click", function (e) {
         var b = e.target.closest("[data-pi]"); if (!b || !invIn) return;
-        var inv = invIn; invIn = null; o.remove();
+        var inv = invIn; invIn = null; o.remove(); seenK[inv.k] = 1;
         if (b.dataset.pi === "no") { emitL({ t: "no", to: inv.from, k: inv.k }); return; }
         deckSheet(null, { title: "Ton deck contre " + inv.name,
           ok: function () {
