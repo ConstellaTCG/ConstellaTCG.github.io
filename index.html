@@ -8620,8 +8620,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (!T || !B) { toast("Titre et texte obligatoires"); return; }
         b.disabled = true;
         var imgs = picked.news.slice();
-        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now(), ni: imgs.length })
-          .then(function (ref) { return saveImgs("news/" + ref.id, imgs); })
+        var nref = db().collection("news").doc();
+        saveImgs("news/" + nref.id, imgs)
+          .then(function () { return nref.set({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now(), ni: imgs.length }); })
           .then(function () { picked.news = []; toast("Annonce publiée", true); messages(); try { Inbox.load(); } catch (e) {} }, function (x) { b.disabled = false; denied(x); });
         return;
       }
@@ -8633,8 +8634,9 @@ var Duel = (function (LINEAGES, ENERGIES) {
         if (!why.trim()) { toast("Écris le message dans le champ « Raison »"); return; }
         b.disabled = true;
         var pim = picked.pm.slice(), uidP = cur.uid;
-        db().collection("inbox/" + uidP + "/m").add({ title: "Message de l'équipe", body: why.trim().slice(0, 1500), kind: "msg", t: Date.now(), ni: pim.length })
-          .then(function (ref) { return saveImgs("inbox/" + uidP + "/m/" + ref.id, pim); })
+        var mref = db().collection("inbox/" + uidP + "/m").doc();
+        saveImgs("inbox/" + uidP + "/m/" + mref.id, pim)
+          .then(function () { return mref.set({ title: "Message de l'équipe", body: why.trim().slice(0, 1500), kind: "msg", t: Date.now(), ni: pim.length }); })
           .then(function () { b.disabled = false; picked.pm = []; drawThumbs("pm"); toast("Message envoyé", true); }, function (x) { b.disabled = false; denied(x); });
         return;
       }
