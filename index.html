@@ -6439,8 +6439,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var st = [[owned() + "/" + total(), "Cartes"], [S.opened, "Boosters ouverts"], [S.stats.w, "Victoires"], [ownedG() + "/20", "Gardiens"], [ownedZ() + "/12", "Constellations"], [S.m.logins, "Jours de connexion"]];
       var h = '<header class="ms-top pf-top"><button type="button" class="m-round paper" data-pback aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Profil</h1><button type="button" class="m-round paper" data-pgear aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>';
       h += '<div class="ms-sec pf-id"><button type="button" class="m-av pf-big pf-avb" data-pav aria-label="Changer d\'avatar"><img alt="" src="' + avSrc() + '"><b>' + li.lv + '</b><i class="pf-pen" aria-hidden="true"></i></button><div class="pf-nm"><b>' + esc(pfName()) + "</b><small>Niveau " + li.lv + " · " + li.cur + " / " + li.need + ' XP</small><div class="q-bar"><i style="width:' + Math.min(100, li.cur / li.need * 100).toFixed(1) + '%"></i></div></div><button type="button" class="pf-ed' + (left ? " off" : "") + '" data-pname>' + (left ? "Modifiable dans " + days + " j" : "Modifier le nom") + "</button></div>";
+      if (typeof Cloud !== "undefined") h += Cloud.accountHTML() + Cloud.profileHTML();
       h += '<div class="ms-sec"><div class="ms-h"><b>Cadre d\'avatar</b></div>' + cosTiles("frame") + '</div><div class="ms-sec"><div class="ms-h"><b>Dos de carte</b></div>' + cosTiles("back") + '</div><div class="ms-sec"><div class="ms-h"><b>Arène de combat</b></div>' + cosTiles("field") + "</div>";
-      if (typeof Cloud !== "undefined") h += Cloud.profileHTML();
       h += '<div class="ms-sec"><div class="ms-h"><b>Ma collection</b></div><div class="pf-st">' + st.map(function (x) { return "<div><b>" + nf(x[0]) + "</b><small>" + x[1] + "</small></div>"; }).join("") + "</div></div>";
       h += '<div class="ms-sec"><div class="ms-h"><b>Succès</b>' + (na ? "<span><b>" + na + " à récupérer</b></span>" : "") + "</div>" + achHTML() + "</div>";
       var keep = v.scrollTop; v.innerHTML = h; v.scrollTop = keep;
@@ -7533,7 +7533,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         "</div></div>";
     }
     function profileHTML() {
-      var acc = accountHTML();
+      var acc = "";
       if (!on) return acc;
       var s = ST[state] || ST.off, sub = state === "ok" && remote ? "À jour · " + ago(remote.t) : s[0];
       return '<div class="ms-sec"><div class="ms-h"><b>En ligne</b></div><div class="cl-rows">' +
@@ -7660,7 +7660,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
           return ids.map(function (id, i) { var p = a[i]; return { id: id, n: p ? p.n : "Ami", lv: p ? p.lv : 0, mutual: !!(p && p.fr[uid]) }; });
         });
       },
-      boot: boot, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
+      boot: boot, accountHTML: accountHTML, loginSheet: loginSheet, accountSheet: accountSheet, sanitize: norm, dirty: dirty, push: push, mountBoard: mountBoard, profileHTML: profileHTML,
       /* pour les tests */ tr: { sync: trSync, propose: propose, accept: accept, refuse: refuse, cancel: cancel, addFriend: addFriend, incoming: incoming, state: T_, sheet: tradeSheet, limit: limitMsg }, sync: sync, claim: claim, collect: collect, upload: upload, restore: restore, myCode: myCode, codeOf: codeOf, isOn: function () { return on; }, st: function () { return { state: state, hold: hold, remote: remote, uid: uid }; }
     };
   })();
