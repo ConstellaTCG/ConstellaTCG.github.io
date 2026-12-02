@@ -1913,6 +1913,17 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
 .ib-full h2 { margin: 0; font: 800 28px/1.2 var(--font-display); color: #fff; text-wrap: balance; }
 .ib-full time { color: rgba(255,255,255,.6); font-size: 14px; }
 .ib-txt { margin-top: 8px; padding: 18px; border-radius: 18px; background: rgba(255,255,255,.07); font-size: 17px; line-height: 1.6; color: rgba(255,255,255,.92); }
+.ib-att { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(240,207,126,.16); color: #F6E2A8; font: 700 11.5px var(--font-display); }
+.ib-imgs { display: grid; gap: 10px; }
+.ib-imgs img { width: 100%; border-radius: 16px; display: block; background: rgba(255,255,255,.05); cursor: zoom-in; }
+.ib-zoom { position: fixed; inset: 0; z-index: 9300; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 12px; cursor: zoom-out; }
+.ib-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.adm-pick { display: grid; gap: 8px; }
+.adm-file { width: 100%; text-align: center; cursor: pointer; }
+.adm-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-th { position: relative; width: 72px; height: 72px; }
+.adm-th img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.adm-th button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #E5484D; color: #fff; font-size: 16px; line-height: 1; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -8364,7 +8375,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function unread() { return news.concat(mine).filter(function (x) { return !isRead(x); }).length; }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function when(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
-    function rd(d) { var x = d.data() || {}; return { id: d.id, title: String(x.title || "").slice(0, 80), body: String(x.body || "").slice(0, 1500), kind: String(x.kind || "info"), t: +x.t || 0 }; }
+    function rd(d) { var x = d.data() || {}; return { id: d.id, title: String(x.title || "").slice(0, 80), body: String(x.body || "").slice(0, 1500), kind: String(x.kind || "info"), t: +x.t || 0, ni: Math.max(0, Math.min(6, +x.ni || 0)), path: d.ref && d.ref.path }; }
     function load() {
       var d = db(), me = Cloud.me(); if (!d || !me || busy) return Promise.resolve();
       busy = true;
@@ -8392,7 +8403,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var h = '<div class="cl-sh ib-sh">' + (all.length ? all.map(function (x) {
         var nw = !isRead(x), pv = x.body.replace(/\s+/g, " ");
         return '<button type="button" class="ib-it k-' + esc(x.kind) + (nw ? " new" : "") + '" data-ibo="' + esc(x.id) + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span>" + (nw ? '<span class="ib-new">Nouveau</span>' : "") + "<time>" + when(x.t) + "</time></header>" +
-          "<h3>" + esc(x.title) + "</h3><p>" + esc(pv.length > 110 ? pv.slice(0, 108) + "…" : pv) + "</p></button>";
+          "<h3>" + esc(x.title) + "</h3><p>" + esc(pv.length > 110 ? pv.slice(0, 108) + "…" : pv) + "</p>" + (x.ni ? '<span class="ib-att">' + x.ni + " photo" + (x.ni > 1 ? "s" : "") + " jointe" + (x.ni > 1 ? "s" : "") + "</span>" : "") + "</button>";
       }).join("") : '<p class="cl-n">Aucun message pour le moment.</p>') + "</div>";
       sheetEl.querySelector(".ib-sh").outerHTML = h;
     }
@@ -8401,9 +8412,18 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var old = document.getElementById("ibFull"); if (old) old.remove();
       var f = document.createElement("div"); f.id = "ibFull"; f.className = "ib-full k-" + x.kind; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true");
       var d = ""; try { d = new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
-      f.innerHTML = '<div class="ib-fbox"><button type="button" class="ib-back" data-ibx>‹ Retour</button><span class="ib-k">' + (KIND[x.kind] || "Info") + '</span><h2>' + esc(x.title) + '</h2><time>' + esc(d) + '</time><div class="ib-txt">' + esc(x.body).replace(/\n/g, "<br>") + "</div></div>";
+      f.innerHTML = '<div class="ib-fbox"><button type="button" class="ib-back" data-ibx>‹ Retour</button><span class="ib-k">' + (KIND[x.kind] || "Info") + '</span><h2>' + esc(x.title) + '</h2><time>' + esc(d) + '</time><div class="ib-txt">' + esc(x.body).replace(/\n/g, "<br>") + "</div>" + (x.ni ? '<div class="ib-imgs"><p class="cl-n">Chargement des photos…</p></div>' : "") + "</div>";
       document.body.appendChild(f);
-      f.addEventListener("click", function (e) { if (e.target.closest("[data-ibx]") || e.target === f) { SFX.tap(); f.remove(); draw(); } });
+      if (x.ni && x.path) db().collection(x.path + "/img").get().then(function (q) {
+        var box = f.querySelector(".ib-imgs"); if (!box) return;
+        var L = q.docs.map(function (d) { return d.data() || {}; }).filter(function (y) { return typeof y.d === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(y.d); }).sort(function (a, b) { return (a.i | 0) - (b.i | 0); });
+        box.innerHTML = L.map(function (y) { return '<img src="' + y.d + '" alt="Photo jointe" loading="lazy">'; }).join("") || '<p class="cl-n">Photos indisponibles.</p>';
+      }, function () { var box = f.querySelector(".ib-imgs"); if (box) box.innerHTML = '<p class="cl-n">Photos indisponibles.</p>'; });
+      f.addEventListener("click", function (e) {
+        var im = e.target.closest(".ib-imgs img");
+        if (im) { var z = document.createElement("div"); z.className = "ib-zoom"; z.innerHTML = '<img alt="" src="' + im.src + '">'; z.addEventListener("click", function () { z.remove(); }); document.body.appendChild(z); return; }
+        if (e.target.closest("[data-ibx]") || e.target === f) { SFX.tap(); f.remove(); draw(); }
+      });
     }
     function refresh() { try { Missions.paint(); if (typeof view !== "undefined" && view === "menu") Missions.renderHome(); } catch (e) {} }
     document.addEventListener("click", function (e) {
@@ -8459,6 +8479,40 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
     }
 
+    /* ----- photos jointes : réduites (1280 px max) et compressées en JPEG, rangées dans la base (pas de stockage payant) ----- */
+    var picked = { news: [], pm: [] };
+    function shrink(file) {
+      return new Promise(function (res, rej) {
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          var q = 0.85, d = c.toDataURL("image/jpeg", q);
+          while (d.length > 700000 && q > 0.4) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+          if (d.length > 900000) { c.width = Math.round(c.width * 0.6); c.height = Math.round(c.height * 0.6); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); d = c.toDataURL("image/jpeg", 0.7); }
+          res(d);
+        };
+        im.onerror = function () { URL.revokeObjectURL(url); rej(); };
+        im.src = url;
+      });
+    }
+    function pickerHTML(k) {
+      return '<div class="adm-pick" data-pk="' + k + '"><label class="cta sm ghost adm-file">Joindre des photos (4 max)<input type="file" accept="image/*" multiple hidden data-pkin="' + k + '"></label><div class="adm-thumbs"></div></div>';
+    }
+    function drawThumbs(k) {
+      var box = el && el.querySelector('[data-pk="' + k + '"] .adm-thumbs'); if (!box) return;
+      box.innerHTML = picked[k].map(function (d, i) { return '<span class="adm-th"><img src="' + d + '" alt=""><button type="button" data-a="unpick" data-k="' + k + '" data-i="' + i + '" aria-label="Retirer">×</button></span>'; }).join("");
+    }
+    function onPick(e) {
+      var inp = e.target.closest && e.target.closest("[data-pkin]"); if (!inp) return;
+      var k = inp.dataset.pkin, files = Array.prototype.slice.call(inp.files || []).filter(function (f) { return /^image\//.test(f.type); });
+      var room = 4 - picked[k].length; if (files.length > room) toast("4 photos maximum");
+      Promise.all(files.slice(0, Math.max(0, room)).map(shrink)).then(function (L) { picked[k] = picked[k].concat(L); drawThumbs(k); inp.value = ""; }, function () { toast("Photo illisible"); });
+    }
+    function saveImgs(path, L) {
+      return Promise.all(L.map(function (d, i) { return db().doc(path + "/img/" + i).set({ d: d, i: i }); }));
+    }
     /* ----- fenêtre ----- */
     function open() {
       if (!allowed()) {
@@ -8473,6 +8527,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         '<main class="adm-body"></main>';
       document.body.appendChild(el);
       el.addEventListener("click", onClick);
+      el.addEventListener("change", onPick);
       show(tab);
     }
     function close() { if (el) { el.remove(); el = null; } }
@@ -8509,7 +8564,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function drawP(x) {
       var p = body().querySelector("#admP"); if (!p || !cur) return;
       p.innerHTML = '<div class="adm-card"><b>' + esc(cur.n) + "</b><small>" + esc(sancLabel(x || {})) + "</small>" +
-        '<input class="acc-in" id="admWhy" type="text" maxlength="120" placeholder="Raison (ex. : Pseudo raciste)">' +
+        '<textarea class="acc-in" id="admWhy" rows="2" maxlength="1500" placeholder="Raison (ex. : Pseudo raciste) ou texte du message privé"></textarea>' + pickerHTML("pm") +
         '<label class="adm-ck"><input type="checkbox" id="admRen" checked> Remplacer son nom par un nom aléatoire</label>' +
         '<div class="adm-acts"><button type="button" class="cta sm" data-a="step">Appliquer la sanction suivante</button>' +
         '<button type="button" class="cta sm ghost" data-a="perma">Bannir définitivement</button><button type="button" class="cta sm ghost" data-a="lift">Lever la suspension</button>' +
@@ -8539,11 +8594,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
         body().innerHTML = '<div class="adm-card"><b>Nouvelle annonce pour tous les joueurs</b>' +
           '<select class="acc-in" id="admK"><option value="maj">Mise à jour</option><option value="event">Événement</option><option value="info">Info</option></select>' +
           '<input class="acc-in" id="admT" type="text" maxlength="80" placeholder="Titre">' +
-          '<textarea class="acc-in" id="admB" rows="5" maxlength="1500" placeholder="Texte du message"></textarea>' +
+          '<textarea class="acc-in" id="admB" rows="5" maxlength="1500" placeholder="Texte du message"></textarea>' + pickerHTML("news") +
           '<button type="button" class="cta sm" data-a="post">Publier dans toutes les boîtes de réception</button></div>' +
           '<h3 class="mod-h">Annonces publiées</h3>' + (L.length ? '<ul class="mod-l">' + L.map(function (x) {
             return '<li><span><b>' + esc(x.title) + "</b><small>" + fmtDate(x.t) + '</small></span><button type="button" class="cta sm ghost" data-a="del" data-u="' + esc(x.id) + '">Supprimer</button></li>';
           }).join("") + "</ul>" : '<p class="adm-load">Aucune annonce.</p>');
+        drawThumbs("news");
       }, function (e) { body().innerHTML = '<p class="adm-load">Accès refusé.</p>'; denied(e); });
     }
 
@@ -8563,16 +8619,23 @@ var Duel = (function (LINEAGES, ENERGIES) {
         var T = el.querySelector("#admT").value.trim(), B = el.querySelector("#admB").value.trim(), K = el.querySelector("#admK").value;
         if (!T || !B) { toast("Titre et texte obligatoires"); return; }
         b.disabled = true;
-        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now() }).then(function () { toast("Annonce publiée", true); messages(); try { Inbox.load(); } catch (e) {} }, function (x) { b.disabled = false; denied(x); });
+        var imgs = picked.news.slice();
+        db().collection("news").add({ title: T.slice(0, 80), body: B.slice(0, 1500), kind: K, t: Date.now(), ni: imgs.length })
+          .then(function (ref) { return saveImgs("news/" + ref.id, imgs); })
+          .then(function () { picked.news = []; toast("Annonce publiée", true); messages(); try { Inbox.load(); } catch (e) {} }, function (x) { b.disabled = false; denied(x); });
         return;
       }
-      if (a === "del") { b.disabled = true; db().doc("news/" + b.dataset.u).delete().then(function () { toast("Annonce supprimée"); messages(); }, function (x) { b.disabled = false; denied(x); }); return; }
+      if (a === "unpick") { picked[b.dataset.k].splice(+b.dataset.i, 1); drawThumbs(b.dataset.k); return; }
+      if (a === "del") { b.disabled = true; var nid = b.dataset.u; db().collection("news/" + nid + "/img").get().then(function (q) { return Promise.all(q.docs.map(function (d) { return d.ref.delete(); })); }, function () {}).then(function () { return db().doc("news/" + nid).delete(); }).then(function () { toast("Annonce supprimée"); messages(); }, function (x) { b.disabled = false; denied(x); }); return; }
       if (!cur) return;
       var why = (el.querySelector("#admWhy") || {}).value || "", ren = !!(el.querySelector("#admRen") || {}).checked;
       if (a === "pm") {
         if (!why.trim()) { toast("Écris le message dans le champ « Raison »"); return; }
         b.disabled = true;
-        db().collection("inbox/" + cur.uid + "/m").add({ title: "Message de l'équipe", body: why.trim().slice(0, 1500), kind: "msg", t: Date.now() }).then(function () { b.disabled = false; toast("Message envoyé", true); }, function (x) { b.disabled = false; denied(x); });
+        var pim = picked.pm.slice(), uidP = cur.uid;
+        db().collection("inbox/" + uidP + "/m").add({ title: "Message de l'équipe", body: why.trim().slice(0, 1500), kind: "msg", t: Date.now(), ni: pim.length })
+          .then(function (ref) { return saveImgs("inbox/" + uidP + "/m/" + ref.id, pim); })
+          .then(function () { b.disabled = false; picked.pm = []; drawThumbs("pm"); toast("Message envoyé", true); }, function (x) { b.disabled = false; denied(x); });
         return;
       }
       if ((a === "step" || a === "perma") && !why.trim()) { toast("Indique la raison : elle sera envoyée au joueur"); return; }
