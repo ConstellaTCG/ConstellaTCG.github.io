@@ -22,6 +22,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # garde les fichiers Java téléchargés d'une fois sur l'autre
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-v1-${{ hashFiles('.apk/package.json') }}
+          restore-keys: gradle-v1-
+      # le serveur Maven Central refuse parfois (erreur 429) : on passe par le miroir de Google
+      - name: Miroir Maven
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/miroir.gradle <<'GRADLE'
+          def M = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def fix = { rs -> rs.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains("repo.maven.apache.org")) r.url = M } }
+          settingsEvaluated { st -> fix(st.pluginManagement.repositories) }
+          allprojects { fix(buildscript.repositories); fix(repositories) }
+          GRADLE
       - name: Préparer le projet
         run: |
           mkdir -p build/www
