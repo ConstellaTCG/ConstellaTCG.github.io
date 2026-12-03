@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Constella TCG</title>
+<style>html,body{margin:0;height:100%;background:#0B0830}</style></head>
+<body><script>
+/* Lanceur de l'appli : charge toujours la dernière version du jeu publiée sur le site,
+   sans réinstaller l'APK. Sans connexion, il ouvre la version rangée dans l'appli. */
+(function () {
+  var R = window.__R || "https://constellatcg.github.io/";
+  function put(h, remote) {
+    if (remote) h = h.replace(/<head([^>]*)>/i, '<head$1><base href="' + R + '">');
+    document.open(); document.write(h); document.close();
+  }
+  function local() { fetch("game.html").then(function (r) { return r.text(); }).then(function (h) { put(h, false); }); }
+  var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { c && c.abort(); }, 5000), done = false;
+  fetch(R + "index.html?v=" + Date.now(), { cache: "no-store", signal: c ? c.signal : undefined })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (h) { clearTimeout(t); if (h.length < 100000 || h.indexOf("__fight") < 0 && h.indexOf("Constella") < 0) throw 0; done = true; put(h, true); })
+    .catch(function () { if (!done) local(); });
+})();
+</script></body></html>

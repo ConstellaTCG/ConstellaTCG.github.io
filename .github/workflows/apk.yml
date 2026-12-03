@@ -44,6 +44,8 @@ jobs:
         run: |
           mkdir -p build/www
           rsync -a --exclude '.git' --exclude '.github' --exclude '.apk' --exclude 'build' ./ build/www/
+          # l'appli charge la dernière version du site au démarrage (plus besoin de réinstaller)
+          mv build/www/index.html build/www/game.html && cp .apk/boot.html build/www/index.html
           cp .apk/package.json .apk/capacitor.config.json build/
           cd build && npm install --no-audit --no-fund
           npx cap add android
