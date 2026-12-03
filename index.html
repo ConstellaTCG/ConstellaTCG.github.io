@@ -2024,6 +2024,11 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
 .adm-find.two { grid-template-columns: 1fr 1fr; }
 .adm-rar { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px 8px; }
 .adm-rar label { display: grid; gap: 3px; font-size: 12px; opacity: .85; }
+/* combat aléatoire : recherche */
+.pv-inv.mm .mm-ring { position: relative; width: 92px; height: 92px; margin: 4px auto; display: grid; place-items: center; }
+.pv-inv.mm .mm-ring i { position: absolute; inset: 0; border-radius: 50%; border: 4px solid rgba(242, 194, 101, .2); border-top-color: #F2C265; animation: mmspin 1s linear infinite; }
+.pv-inv.mm .mm-ring b { font: 800 30px/1 var(--font-display); color: #FFE7A3; font-variant-numeric: tabular-nums; }
+@keyframes mmspin { to { transform: rotate(360deg); } }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -5009,6 +5014,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       return h + "</div></section>";
     }
     h += League.homeHTML() + '<div class="tls">' + tile("big", "solo", IC.solo, "Solo") + tile("big", "league", IC.versus, "Ligue", League.tag()) +
+      tile("big wide", "rnd", IC.versus, "Combat aléatoire", "Pour s'amuser") +
       (typeof Pvp !== "undefined" && Pvp.ready() ? tile("big wide", "duo", IC.versus, "Défi entre amis", "En direct") : "") + tile("sm", "decks", IC.decks, "Decks") + tile("sm", "rules", IC.rules, "Règles") + "</div>";
     h += '<dl class="fv-stats"><div><dd>' + st.w + "</dd><dt>victoires</dt></div><div><dd>" + st.l + "</dd><dt>défaites</dt></div><div><dd>" + st.d + "</dd><dt>nuls</dt></div></dl>";
     return h;
@@ -5110,6 +5116,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     else if (a === "back") { FH = "hub"; renderFight(); }
     else if (a === "rules") rulesSheet();
     else if (a === "duo") Pvp.sheet();
+    else if (a === "rnd") randomFight();
   });
   function pickStarter(i) {
     var s = STARTERS[i], ids = Duel.starterDeck(s.k[0], s.k[1]);
@@ -6229,7 +6236,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var G = D.G, w = G.winner, res = w === D.me ? "win" : (w === null ? "draw" : "lose"), fs = fightState(), xpi = null, gain = 0;
     var dust = { n: 0 };
     if (D.pvp) { pvpEnd(res); return; }
-    if (fs.n < DAILY_FIGHTS) { gain = res === "win" ? D.bot.win : D.bot.lose; fs.n++; xpi = grantXp(gain); dust = Missions.dustDrop(); }
+    if (fs.n < DAILY_FIGHTS && !D.bot.fun) { gain = res === "win" ? D.bot.win : D.bot.lose; fs.n++; xpi = grantXp(gain); dust = Missions.dustDrop(); }
     if (res === "win") { fs.b = fs.b || {}; fs.b[D.bot.id] = (fs.b[D.bot.id] || 0) + 1; S.stats.w++; } else if (res === "lose") S.stats.l++; else S.stats.d++;
     var lgi = D.bot.lg ? League.result(res) : null; League.fightEnd(res, mine().es || []);
     save(); renderHUD();
@@ -6250,7 +6257,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (xpi) {
       var f0 = Math.round(100 * xpi.before.cur / xpi.before.need), f1 = xpi.after.lv > xpi.before.lv ? 100 : Math.round(100 * xpi.after.cur / xpi.after.need);
       xpb = '<div class="end-xp"><div class="xp-t"><b>+' + gain + ' XP</b><span>Niveau ' + xpi.before.lv + (xpi.ups.length ? " · niveau " + xpi.after.lv + " atteint !" : "") + '</span></div><div class="xp-bar"><i style="width:' + f0 + '%" data-to="' + f1 + '"></i></div></div>';
-    } else xpb = '<div class="end-xp none"><b>Limite de récompenses du jour atteinte</b></div>';
+    } else xpb = '<div class="end-xp none"><b>' + (D.bot.fun ? "Combat pour le plaisir : pas de récompense" : "Limite de récompenses du jour atteinte") + "</b></div>";
     if (lgi) xpb += League.endHTML(lgi);
     if (dust.n) xpb += '<div class="end-dust' + (dust.big ? " big" : "") + '">' + Missions.DUST + "+" + dust.n + " poussière" + (dust.n > 1 ? "s" : "") + " d'étoiles</div>";
     var sub = G.reason === "afk" ? why : (res === "lose" ? "Modifie ton deck et retente." : why);
@@ -6267,7 +6274,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var G = D.G, P = mine(), Q = theirs();
     var why = { afk: G.winner === D.me ? D.name + " est absent : abandon" : "Abandon : tu étais absent", quit: D.name + " a abandonné", left: D.name + " a quitté la partie", desync: "Connexion perdue entre vos deux téléphones", points: "Objectif de points atteint", "no-creature": "Plus aucune créature en jeu", limit: "Limite de tours : plus de points", "limit-hp": "Limite de tours : plus de vie restante" }[G.reason] || "Fin de la partie";
     var title = G.reason === "left" || G.reason === "desync" ? "Partie interrompue" : (res === "win" ? "Victoire !" : (res === "lose" ? "Défaite" : "Égalité"));
-    var h = '<div class="du-end ' + (title === "Partie interrompue" ? "draw" : res) + '"><i class="rays"></i><div class="end-c"><p class="end-who">Défi entre amis · ' + pesc(D.name) + '</p><h2><span>' + title + "</span></h2>" +
+    var h = '<div class="du-end ' + (title === "Partie interrompue" ? "draw" : res) + '"><i class="rays"></i><div class="end-c"><p class="end-who">' + (D.pvp.rnd ? "Combat aléatoire" : "Défi entre amis") + " · " + pesc(D.name) + '</p><h2><span>' + title + "</span></h2>" +
       '<p class="end-why">' + pesc(why) + '</p><div class="end-pts"><b>' + P.pts + "</b><span>contre</span><b>" + Q.pts + '</b></div><div class="end-xp none"><b>Match amical : pas de récompense</b></div>' +
       '<div class="end-b"><button type="button" class="cta" data-end="home">Retour</button></div></div></div>';
     var box = el("div", "", h); $("duel").appendChild(box.firstChild);
@@ -6278,7 +6285,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var xpi = D.xpi, bot = D.bot, wasPvp = !!D.pvp; closeDuel();
     if (wasPvp) return;
     if (xpi && xpi.ups.length) levelPopup(xpi.ups);
-    if (w === "again") deckSheet(bot);
+    if (w === "again") { if (bot.fun) randomFight(); else deckSheet(bot); }
+  }
+  /* combat aléatoire : un vrai joueur si quelqu'un cherche aussi, sinon un bot ; jamais de récompense ni de trophée */
+  var RND_BOT = { id: "rnd", n: "Combat aléatoire", lv: 2, str: 2, win: 0, lose: 0, fun: 1 };
+  function randomFight() {
+    deckSheet(null, { title: "Combat aléatoire · ton deck", ok: function () {
+      var bot = function () { startDuel(RND_BOT); };
+      if (typeof Pvp !== "undefined" && Pvp.ready()) Pvp.random({ bot: bot }); else bot();
+    } });
   }
   /* pilote automatique pour les tests : un coup légal du joueur local */
   function autoStep() {
@@ -8488,7 +8503,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (!dbm) return;
       clearTimeout(flushT);
       flushT = setTimeout(function () {
-        var doc = { fr: Cloud.friendIds().slice(0, 30), t: Date.now(), lob: box.lob || null, mk: box.mk || "", to: box.to || "", hi: box.hi || null, go: box.go || null, out: (box.out || []).slice(0, 30).map(function (e) { return Object.assign({}, e, { a: JSON.stringify(e.a || []) }); }), k: box.k || 0, q: box.q ? 1 : 0, x: box.x ? 1 : 0, bad: box.bad ? 1 : 0 };
+        var doc = { fr: Cloud.friendIds().slice(0, 30), t: Date.now(), lob: box.lob || null, mk: box.mk || "", to: box.to || "", hi: box.hi || null, go: box.go || null, out: (box.out || []).slice(0, 30).map(function (e) { return Object.assign({}, e, { a: JSON.stringify(e.a || []) }); }), k: box.k || 0, q: box.q ? 1 : 0, x: box.x ? 1 : 0, bad: box.bad ? 1 : 0, mm: box.mm || null };
         var j = JSON.stringify(Object.assign({}, doc, { t: 0 }));
         if (j === boxJ && !now) return; boxJ = j;
         /* Firestore refuse les tableaux dans des tableaux : les actions partent en texte (JSON) */
@@ -8665,12 +8680,66 @@ var Duel = (function (LINEAGES, ENERGIES) {
       });
     }
 
+    /* ----- combat aléatoire : on cherche un joueur qui cherche aussi, sinon un bot prend le relais -----
+       Chaque joueur en recherche publie mm = { ts, v, n, p, k } dans sa fiche px. Le plus petit identifiant des deux propose
+       (p = l'autre, k = salle), l'autre accepte en recopiant p et k, puis la partie se joue comme un défi entre amis. */
+    var SK = null, SEEK_MS = 20000;
+    function random(o) {
+      if (SK) return;
+      if (M && M.over && !D) endMatch();
+      if (M) return;
+      var dk = myDeck(); if (dk.err) { toast(dk.err); return; }
+      if (!ready() || !db) { o.bot(); return; }
+      SK = { t0: Date.now(), p: "", k: "", pt: 0, ex: {}, o: o, iv: 0, el: null };
+      seekUI(); seekTick(); SK.iv = setInterval(seekTick, 1500);
+    }
+    function seekUI() {
+      var o = el("div", "pv-inv mm", '<div class="pv-card" role="dialog" aria-modal="true" aria-label="Combat aléatoire"><p class="ms-k">Combat aléatoire</p><h2>Recherche d\'un adversaire…</h2><div class="mm-ring"><i></i><b id="mmS">20</b></div><p class="pv-sub" id="mmT">Si personne n\'est disponible, un bot prend le relais.</p><div class="pv-b"><button type="button" class="cta ghost" data-mm="cx">Annuler</button></div></div>');
+      document.body.appendChild(o); SK.el = o;
+      o.addEventListener("click", function (e) { if (e.target.closest("[data-mm]")) stopSeek(true); });
+    }
+    function stopSeek(keep) {
+      if (!SK) return; clearInterval(SK.iv); if (SK.el) SK.el.remove();
+      var o = SK.o; SK = null; if (!keep) { box.mm = null; flush(true); }
+      return o;
+    }
+    function seekTick() {
+      if (!SK) return;
+      var now = Date.now(), left = SEEK_MS - (now - SK.t0), s = document.getElementById("mmS");
+      if (s) s.textContent = Math.max(0, Math.ceil(left / 1000));
+      if (SK.go) return;
+      if (left <= 0 && !SK.p) { var o = stopSeek(); toast("Aucun joueur disponible : place à un bot !"); o.bot(); return; }
+      if (SK.p && now - SK.pt > 7000) { SK.ex[SK.p] = 1; SK.p = ""; SK.k = ""; }
+      box.mm = { ts: now, v: ver(), n: clean(Cloud.myName()), p: SK.p, k: SK.k }; flush(true);
+      db.collection("px").where("mm.ts", ">", now - 9000).get().then(function (snap) {
+        if (!SK) return;
+        var oth = []; snap.docs.forEach(function (d) { var x = d.data() || {}, m = x.mm; if (d.id === me || !m || m.v !== ver() || SK.ex[d.id] || typeof m.n !== "string" || !(+m.ts > now - 9000)) return; oth.push({ id: d.id, m: m }); });
+        /* une proposition pour moi ? */
+        var pr = oth.filter(function (x) { return x.m.p === me && /^[a-z0-9]{10}$/.test(x.m.k || ""); })[0];
+        if (pr) {
+          if (pr.id < me && (!SK.p || SK.p === pr.id)) { SK.p = pr.id; SK.k = pr.m.k; box.mm = { ts: Date.now(), v: ver(), n: clean(Cloud.myName()), p: pr.id, k: pr.m.k }; flush(true); go(false, pr); return; }
+          if (pr.id > me && SK.p === pr.id && pr.m.k === SK.k) { go(true, pr); return; }
+        }
+        if (SK.p) return;
+        var c = oth.filter(function (x) { return !x.m.p || x.m.p === me; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; })[0];
+        if (c && me < c.id) { SK.p = c.id; SK.k = rid(); SK.pt = Date.now(); box.mm.p = SK.p; box.mm.k = SK.k; flush(true); }
+      }, function () {});
+    }
+    /* l'acceptation reste visible quelques secondes (rafraîchie) pour que l'autre la voie, puis on l'efface */
+    function go(host, x) {
+      var k = SK.k; stopSeek(true);
+      if (!host) { var n = 0, iv = setInterval(function () { if (++n > 8 || (M && M.started)) { clearInterval(iv); if (box.mm && box.mm.k === k) { box.mm = null; flush(true); } return; } if (box.mm) { box.mm.ts = Date.now(); flush(true); } }, 1200); }
+      else { box.mm = null; flush(true); }
+      SFX.levelUp && SFX.levelUp(); toast("Adversaire trouvé : " + clean(x.m.n) + " !");
+      startMatch(host, x.id, k, clean(x.m.n), true);
+    }
+
     /* ----- salle privée : la partie ----- */
-    function startMatch(host, opp, k, name) {
+    function startMatch(host, opp, k, name, rnd) {
       closeSheet(); SHEET = null;
       var dk = myDeck(); if (dk.err) { toast(dk.err); return; }
       if (host) box.lob = null;
-      M = { host: host, opp: opp, k: k, name: name, me: host ? 0 : 1, deck: dk.ids, out: [], outN: 0, inN: 0, buf: {}, setups: [null, null], setDone: false, started: false, go: null, r: null, t0: Date.now(), gone: 0, over: false };
+      M = { rnd: !!rnd, host: host, opp: opp, k: k, name: name, me: host ? 0 : 1, deck: dk.ids, out: [], outN: 0, inN: 0, buf: {}, setups: [null, null], setDone: false, started: false, go: null, r: null, t0: Date.now(), gone: 0, over: false };
       toast("Connexion à " + name + "…", true);
       (room ? room.join("vs-" + k) : Promise.resolve(dbRoom(k, opp))).then(function (r) {
         if (!M || M.k !== k) { r.leave(); return; }
@@ -8715,7 +8784,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     function begin(g) {
       M.started = true; M.go = M.go || g;
       if (D) { try { closeDuel(); } catch (e) {} }
-      startDuel(null, { d0: g.d0, d1: g.d1, seed: g.seed | 0, first: g.first, me: M.me, name: M.name });
+      startDuel(null, { d0: g.d0, d1: g.d1, seed: g.seed | 0, first: g.first, me: M.me, name: M.name, rnd: M.rnd });
     }
     function send(f, args) {
       if (!M || !M.started) return;
@@ -8764,7 +8833,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     function endMatch() { clearInterval(tick); if (M && M.r) { try { M.r.leave(); } catch (e) {} } M = null; }
     return {
-      ping: function () { if (dbm) flush(true); }, status: function () { return status; }, boot: boot, ready: ready, sheet: sheet, send: send, setup: setup, quit: quit, ended: ended, desync: desync,
+      ping: function () { if (dbm) flush(true); }, status: function () { return status; }, boot: boot, ready: ready, sheet: sheet, random: random, seeking: function () { return !!SK; }, send: send, setup: setup, quit: quit, ended: ended, desync: desync,
       /* pour les tests */ st: function () { return { M: M && { started: M.started, me: M.me, inN: M.inN, outN: M.outN, out: M.out.length, setDone: M.setDone }, online: Object.keys(online), invOut: !!invOut, invIn: !!invIn }; }, hash: hashG
     };
   })();
