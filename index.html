@@ -941,7 +941,11 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .fan .fc { position: absolute; left: 50%; top: calc(var(--a) * -.5); width: calc(var(--a) * .64); margin-left: calc(var(--a) * -.32); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
 .duel .row { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--a) * .1); padding-top: calc(var(--a) * .22); }
 .duel .hz { position: relative; flex: none; height: calc(var(--a) * .26); }
-.duel .msg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; max-width: calc(42% - 10px); padding: 0; background: none; color: #FFF4DC; font: 700 11.5px/1.3 var(--font-display); text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(10, 6, 30, .9); z-index: 5; pointer-events: none; }
+.duel .msg { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: calc(50% - var(--a) * .62 - 14px); max-height: 3.2em; overflow: hidden; z-index: 6; pointer-events: none; text-align: center; color: #FFF4DC; font: 700 11px/1.25 var(--font-display); letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(10, 6, 30, .9); text-wrap: balance; }
+/* chrono du tour, sur la bande, côté droit */
+.duel .tmr { position: absolute; right: 8px; top: 50%; translate: 0 -50%; z-index: 6; pointer-events: none; min-width: 52px; padding: 4px 10px; border-radius: 999px; text-align: center; color: #FFF4DC; font: 800 13px/1 var(--font-display); font-variant-numeric: tabular-nums; background: linear-gradient(90deg, rgba(242, 194, 101, .55) calc(var(--p, 1) * 100%), rgba(10, 6, 30, .55) 0); box-shadow: 0 0 0 1.5px rgba(242, 194, 101, .7); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+.duel .tmr.low { background: linear-gradient(90deg, rgba(230, 60, 80, .8) calc(var(--p, 1) * 100%), rgba(10, 6, 30, .6) 0); box-shadow: 0 0 0 1.5px #FF8C9A; animation: tlow 1s ease-in-out infinite; }
+@keyframes tlow { 50% { transform: scale(1.08); } }
 .duel .msg:empty { display: none; }
 .duel .msg.pulse { animation: lp .45s ease-out; }
 @keyframes lp { 0% { opacity: 0; transform: translateX(-8px); } 100% { opacity: 1; transform: none; } }
@@ -5322,6 +5326,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   /* action du joueur local : appliquée tout de suite, et envoyée à l'ami en défi */
   function act(f) {
     var args = Array.prototype.slice.call(arguments, 1), r = Duel[f].apply(null, [D.G].concat(args));
+    if (r !== false && !D.autoing) D.miss = 0;
     if (r !== false && D.pvp) Pvp.send(f, args);
     return r;
   }
@@ -5350,10 +5355,77 @@ var Duel = (function (LINEAGES, ENERGIES) {
     initDrag(root); initOrbDrag(root); initPreview(root);
     root.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     root.innerHTML = duelShell(); layout(); render();
-    coinFlow();
+    coinFlow(); startClock();
   }
   function pesc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function closeDuel() { if (D && D.pvp) Pvp.ended(); var r = $("duel"); if (r) r.remove(); document.querySelectorAll(".dgh").forEach(function (g) { g.remove(); }); D = null; renderFight(); renderAll(); }
+  function closeDuel() { stopClock(); if (D && D.pvp) Pvp.ended(); var r = $("duel"); if (r) r.remove(); document.querySelectorAll(".dgh").forEach(function (g) { g.remove(); }); D = null; renderFight(); renderAll(); }
+
+  /* --- chrono : 1 minute pour jouer son tour ---
+     Temps écoulé : seules les actions obligatoires se font toutes seules (piocher, choisir une créature, attaquer si possible,
+     sinon fin du tour). Pas d'orbe ni d'évolution. Deux absences de suite : abandon, l'adversaire gagne. */
+  var TURN_MS = 60000, clk = null;
+  function startClock() { stopClock(); D.miss = 0; D.tk = null; clk = setInterval(function () { tickClock(250); }, 250); }
+  function stopClock() { if (clk) clearInterval(clk); clk = null; }
+  function myMoment() {
+    var G = D.G;
+    if (G.over || D.over || D.coin) return null;
+    if (G.phase === "setup") return G.setupDone[D.me] || D.waitSetup ? null : "s";
+    if (G.need.indexOf(D.me) >= 0) return "n" + G.t;
+    if (G.phase === "turn" && G.cur === D.me && !G.need.length) return "t" + G.t;
+    return null;
+  }
+  function clockPaused() {
+    if (D.busy || document.querySelector(".scs")) return true;
+    if (document.querySelector(".tu.on") || (S.m && S.m.tu && !S.m.tu.c)) return true; /* tutoriel : pas de chrono */
+    if (!D.pvp && document.querySelector("#duel .du-conf, .sheet-bg")) return true;  /* pause en solo */
+    return false;
+  }
+  function tickClock(dt) {
+    if (!D || !$("duTmr")) { if (!D) stopClock(); return; }
+    var k = myMoment(), t = $("duTmr");
+    if (!k) { D.tk = null; t.hidden = true; return; }
+    if (D.tk !== k) { D.tk = k; D.left = TURN_MS; D.warned = false; }
+    if (!clockPaused()) D.left -= dt;
+    var sec = Math.max(0, Math.ceil(D.left / 1000));
+    t.hidden = false; t.textContent = sec + " s"; t.classList.toggle("low", sec <= 15);
+    t.style.setProperty("--p", Math.max(0, D.left / TURN_MS));
+    if (sec <= 15 && !D.warned) { D.warned = true; SFX.tick && SFX.tick(); }
+    if (D.left <= 0 && !D.busy) timeUp();
+  }
+  function timeUp() {
+    D.tk = "x" + Date.now(); D.miss = (D.miss || 0) + 1; closeInspect();
+    var c = document.querySelector("#duel .du-conf"); if (c) c.remove();
+    if (D.miss >= 2) { afk(); return; }
+    toast("Temps écoulé ! Encore une absence et tu perds la partie.");
+    autoTurn();
+  }
+  /* abandon pour absence */
+  function afk() {
+    var G = D.G; stopClock();
+    G.over = true; G.phase = "over"; G.winner = D.botP; G.reason = "afk";
+    if (D.pvp) Pvp.quit();
+    showEnd();
+  }
+  async function autoTurn() {
+    var G = D.G, P = mine(), me = D.me, n = 0;
+    D.autoing = true;
+    try {
+      if (G.phase === "setup") { autoStep(); return; }
+      while (!G.over && n++ < 6) {
+        var i0 = G.ev.length;
+        if (G.need.indexOf(me) >= 0) {
+          var best = P.bench.slice().sort(function (a, b) { return Duel.hpLeft(b) - Duel.hpLeft(a); })[0];
+          act("promote", me, best.uid); await afterAction(i0); continue;
+        }
+        if (G.cur !== me || G.phase !== "turn" || G.need.length) break;
+        if (!P.drew && P.deck.length) { act("drawTap", me); await playEvents(G.ev.slice(i0), false); render(); continue; }
+        var atk = Duel.actions(G, me).filter(function (x) { return x.k === "attack"; }), d = P.active ? Duel.def(P.active.id) : null;
+        atk.sort(function (a, b) { return (d.atks[b.ai].dmg || 0) - (d.atks[a.ai].dmg || 0); });
+        if (atk.length) act("attack", me, atk[0].ai); else act("endTurn");
+        await afterAction(i0); break;
+      }
+    } finally { if (D) D.autoing = false; }
+  }
 
   /* --- pile ou face --- */
   function coinFlow() {
@@ -5373,10 +5445,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
   function duelShell() {
     return '<div class="arena" aria-hidden="true"><div class="ar-disc"><i class="ar-u"></i><i class="ar-d"></i><i class="ar-band"></i><i class="ar-core"></i></div></div>' +
       '<div class="board" id="board"><div class="fan opp" id="fanOpp"></div><div class="row bench opp" id="benchOpp"></div><div class="row act opp" id="actOpp"></div>' +
-      '<div class="hz"><div class="msg" id="duLog" role="status" aria-live="polite"></div><button type="button" class="endb" id="endBtn" data-act="end"><b>Fin du tour</b><small></small></button></div>' +
+      '<div class="hz"><button type="button" class="endb" id="endBtn" data-act="end"><b>Fin du tour</b><small></small></button></div>' +
       '<div class="row act me" id="actMe"></div><div class="row bench me" id="benchMe"></div><div class="hand" id="duHand"></div></div>' +
       '<button type="button" class="dial opp" id="dialOpp" data-dial="opp" aria-label="Ciel de l\'adversaire"></button><button type="button" class="dial me" id="dialMe" data-dial="me" aria-label="Ton Ciel"></button>' +
-      '<div class="tag opp" id="tagOpp"></div><div class="tag me" id="tagMe"></div>' +
+      '<div class="msg" id="duLog" role="status" aria-live="polite"></div><div class="tmr" id="duTmr" hidden></div><div class="tag opp" id="tagOpp"></div><div class="tag me" id="tagMe"></div>' +
       '<button type="button" class="menu-b" data-q="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>';
   }
   function layout() {
@@ -5519,6 +5591,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     eb.classList.toggle("ready", setup);
     if (setup) { eb.disabled = D.setup.active == null || D.coin; eb.dataset.act = "ready"; eb.firstChild.textContent = "Prêt"; eb.lastChild.textContent = D.setup.active == null ? "place une active" : "lancer le combat"; }
     else { eb.dataset.act = "end"; eb.disabled = !my; eb.firstChild.textContent = my ? "Fin du tour" : (drawPending() ? "Pioche d'abord" : (G.need.indexOf(D.me) >= 0 ? "Choisis" : "Tour adverse")); eb.lastChild.textContent = "tour " + Math.max(1, Math.ceil(G.t / 2)) + " sur " + Duel.R.MAX_TURNS; }
+    tickClock(0); { }
     D.newOrbs = null;
     D.pop = null; D.fresh = null;
   }
@@ -6160,7 +6233,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (res === "win") { fs.b = fs.b || {}; fs.b[D.bot.id] = (fs.b[D.bot.id] || 0) + 1; S.stats.w++; } else if (res === "lose") S.stats.l++; else S.stats.d++;
     var lgi = D.bot.lg ? League.result(res) : null; League.fightEnd(res, mine().es || []);
     save(); renderHUD();
-    var why = { points: "Objectif de points atteint", "no-creature": "Plus aucune créature en jeu", limit: "Limite de tours : plus de points", "limit-hp": "Limite de tours : plus de vie restante", draw: "Égalité parfaite", guard: "Égalité" }[G.reason] || "";
+    var why = { afk: "Abandon : tu étais absent deux fois", points: "Objectif de points atteint", "no-creature": "Plus aucune créature en jeu", limit: "Limite de tours : plus de points", "limit-hp": "Limite de tours : plus de vie restante", draw: "Égalité parfaite", guard: "Égalité" }[G.reason] || "";
     var title = res === "win" ? "Victoire !" : (res === "lose" ? "Défaite" : "Égalité");
     var P = mine(), Q = theirs(), fp = res === "lose" ? Q : P, feat = (fp.active && fp.active.id) || (fp.bench[0] && fp.bench[0].id) || fp.disc && fp.disc[0] || P.deck[0] || P.hand[0];
     var fd = feat ? Duel.def(feat) : null;
@@ -6180,7 +6253,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     } else xpb = '<div class="end-xp none"><b>Limite de récompenses du jour atteinte</b></div>';
     if (lgi) xpb += League.endHTML(lgi);
     if (dust.n) xpb += '<div class="end-dust' + (dust.big ? " big" : "") + '">' + Missions.DUST + "+" + dust.n + " poussière" + (dust.n > 1 ? "s" : "") + " d'étoiles</div>";
-    var sub = res === "lose" ? "Modifie ton deck et retente." : why;
+    var sub = G.reason === "afk" ? why : (res === "lose" ? "Modifie ton deck et retente." : why);
     var h = '<div class="du-end ' + res + '"><i class="rays"></i>' + conf + '<div class="end-c"><p class="end-who">' + D.bot.n + " · " + D.name + '</p><h2><span>' + title + "</span></h2>" +
       (fd ? '<div class="end-stage"><div class="end-card"><div class="cw300">' + faceHTML(feat) + '</div><i class="end-shine"></i></div></div>' : "") +
       '<p class="end-why">' + sub + '</p><div class="end-pts">' + endStars(P.pts, "me", 0.7) + "<span>contre</span>" + endStars(Q.pts, "opp", 1.0) + "</div>" +
@@ -6192,7 +6265,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   }
   function pvpEnd(res) {
     var G = D.G, P = mine(), Q = theirs();
-    var why = { quit: D.name + " a abandonné", left: D.name + " a quitté la partie", desync: "Connexion perdue entre vos deux téléphones", points: "Objectif de points atteint", "no-creature": "Plus aucune créature en jeu", limit: "Limite de tours : plus de points", "limit-hp": "Limite de tours : plus de vie restante" }[G.reason] || "Fin de la partie";
+    var why = { afk: G.winner === D.me ? D.name + " est absent : abandon" : "Abandon : tu étais absent", quit: D.name + " a abandonné", left: D.name + " a quitté la partie", desync: "Connexion perdue entre vos deux téléphones", points: "Objectif de points atteint", "no-creature": "Plus aucune créature en jeu", limit: "Limite de tours : plus de points", "limit-hp": "Limite de tours : plus de vie restante" }[G.reason] || "Fin de la partie";
     var title = G.reason === "left" || G.reason === "desync" ? "Partie interrompue" : (res === "win" ? "Victoire !" : (res === "lose" ? "Défaite" : "Égalité"));
     var h = '<div class="du-end ' + (title === "Partie interrompue" ? "draw" : res) + '"><i class="rays"></i><div class="end-c"><p class="end-who">Défi entre amis · ' + pesc(D.name) + '</p><h2><span>' + title + "</span></h2>" +
       '<p class="end-why">' + pesc(why) + '</p><div class="end-pts"><b>' + P.pts + "</b><span>contre</span><b>" + Q.pts + '</b></div><div class="end-xp none"><b>Match amical : pas de récompense</b></div>' +
