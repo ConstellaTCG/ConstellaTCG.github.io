@@ -57,6 +57,9 @@ jobs:
         run: |
           KS="$GITHUB_WORKSPACE/.apk/debug.keystore"
           # même signature pour toutes les versions (sinon Android refuse la mise à jour) + numéro de version croissant
+          # jeu bloqué en portrait : l'écran ne tourne pas quand on tourne le téléphone
+          sed -i 's/<activity\b/<activity android:screenOrientation="portrait"/' build/android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation="portrait"' build/android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"0.${{ github.run_number }}\"/" build/android/app/build.gradle
           cat >> build/android/app/build.gradle <<GRADLE
           android {
