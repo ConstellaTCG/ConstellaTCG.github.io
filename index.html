@@ -941,10 +941,11 @@ img { -webkit-user-drag: none; user-drag: none; }
 .duel .fan .fc { position: absolute; left: 50%; top: calc(var(--a) * -.5); width: calc(var(--a) * .64); margin-left: calc(var(--a) * -.32); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
 .duel .row { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--a) * .1); padding-top: calc(var(--a) * .22); }
 .duel .hz { position: relative; flex: none; height: calc(var(--a) * .26); }
-.duel .msg { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: calc(50% - var(--a) * .62 - 14px); max-height: 3.2em; overflow: hidden; z-index: 6; pointer-events: none; text-align: center; color: #FFF4DC; font: 700 11px/1.25 var(--font-display); letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(10, 6, 30, .9); text-wrap: balance; }
+.duel .msg { position: absolute; left: 6px; top: 50%; translate: 0 -50%; width: calc(50% - var(--a) * .6 - 10px); z-index: 6; pointer-events: none; text-align: center; color: #FFF4DC; font: 700 10.5px/1.15 var(--font-display); text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(10, 6, 30, .9); text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 2px 0; }
 /* chrono du tour, sur la bande, côté droit */
-.duel .tmr { position: absolute; right: 8px; top: 50%; translate: 0 -50%; z-index: 6; pointer-events: none; min-width: 52px; padding: 4px 10px; border-radius: 999px; text-align: center; color: #FFF4DC; font: 800 13px/1 var(--font-display); font-variant-numeric: tabular-nums; background: linear-gradient(90deg, rgba(242, 194, 101, .55) calc(var(--p, 1) * 100%), rgba(10, 6, 30, .55) 0); box-shadow: 0 0 0 1.5px rgba(242, 194, 101, .7); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
-.duel .tmr.low { background: linear-gradient(90deg, rgba(230, 60, 80, .8) calc(var(--p, 1) * 100%), rgba(10, 6, 30, .6) 0); box-shadow: 0 0 0 1.5px #FF8C9A; animation: tlow 1s ease-in-out infinite; }
+/* chrono : pastille sur le coin du bouton Fin du tour */
+.duel .tmr { position: absolute; right: -4px; top: -13px; z-index: 2; pointer-events: none; min-width: 40px; padding: 4px 7px; border-radius: 999px; text-align: center; font-style: normal; color: #FFF4DC; font: 800 12px/1 var(--font-display); font-variant-numeric: tabular-nums; background: linear-gradient(90deg, #C98A1E calc(var(--p, 1) * 100%), #2A2462 0); box-shadow: 0 0 0 2px #FFF4DC, 0 3px 6px rgba(0, 0, 0, .45); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.duel .tmr.low { background: linear-gradient(90deg, #D8344E calc(var(--p, 1) * 100%), #2A2462 0); box-shadow: 0 0 0 2px #FFD0D6, 0 3px 6px rgba(0, 0, 0, .45); animation: tlow 1s ease-in-out infinite; }
 @keyframes tlow { 50% { transform: scale(1.08); } }
 .duel .msg:empty { display: none; }
 .duel .msg.pulse { animation: lp .45s ease-out; }
@@ -5452,10 +5453,10 @@ var Duel = (function (LINEAGES, ENERGIES) {
   function duelShell() {
     return '<div class="arena" aria-hidden="true"><div class="ar-disc"><i class="ar-u"></i><i class="ar-d"></i><i class="ar-band"></i><i class="ar-core"></i></div></div>' +
       '<div class="board" id="board"><div class="fan opp" id="fanOpp"></div><div class="row bench opp" id="benchOpp"></div><div class="row act opp" id="actOpp"></div>' +
-      '<div class="hz"><button type="button" class="endb" id="endBtn" data-act="end"><b>Fin du tour</b><small></small></button></div>' +
+      '<div class="hz"><button type="button" class="endb" id="endBtn" data-act="end"><b>Fin du tour</b><i class="tmr" id="duTmr" hidden></i><small></small></button></div>' +
       '<div class="row act me" id="actMe"></div><div class="row bench me" id="benchMe"></div><div class="hand" id="duHand"></div></div>' +
       '<button type="button" class="dial opp" id="dialOpp" data-dial="opp" aria-label="Ciel de l\'adversaire"></button><button type="button" class="dial me" id="dialMe" data-dial="me" aria-label="Ton Ciel"></button>' +
-      '<div class="msg" id="duLog" role="status" aria-live="polite"></div><div class="tmr" id="duTmr" hidden></div><div class="tag opp" id="tagOpp"></div><div class="tag me" id="tagMe"></div>' +
+      '<div class="msg" id="duLog" role="status" aria-live="polite"></div><div class="tag opp" id="tagOpp"></div><div class="tag me" id="tagMe"></div>' +
       '<button type="button" class="menu-b" data-q="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>';
   }
   function layout() {
