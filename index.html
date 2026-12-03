@@ -7306,13 +7306,14 @@ var Duel = (function (LINEAGES, ENERGIES) {
   var League = (function () {
     var RANKS = [
       { n: "Bronze", at: 0, c: ["#E9B88E", "#A9683A"], r: { s: 5 } },
-      { n: "Argent", at: 150, c: ["#EEF1F6", "#98A2B8"], r: { s: 8, d: 30 } },
-      { n: "Or", at: 400, c: ["#FFE08A", "#E0A02E"], r: { s: 12, d: 60 } },
-      { n: "Platine", at: 750, c: ["#CFF3F2", "#4DB7C2"], r: { s: 20, d: 120 } },
-      { n: "Diamant", at: 1200, c: ["#C9DBFF", "#4F6FE0"], r: { s: 30, d: 250, b: 1 } },
-      { n: "Constellation", at: 1800, c: ["#E3C8FF", "#7A47D6"], r: { s: 60, d: 500, b: 2 } }  /* des boosters plutôt que des cartes : les Constellations restent les plus rares, obtenables seulement en booster */
+      { n: "Argent", at: 200, c: ["#EEF1F6", "#98A2B8"], r: { s: 8, d: 30 } },
+      { n: "Or", at: 500, c: ["#FFE08A", "#E0A02E"], r: { s: 12, d: 60 } },
+      { n: "Platine", at: 900, c: ["#CFF3F2", "#4DB7C2"], r: { s: 20, d: 120 } },
+      { n: "Diamant", at: 1400, c: ["#C9DBFF", "#4F6FE0"], r: { s: 30, d: 250, b: 1 } },
+      { n: "Constellation", at: 2000, c: ["#E3C8FF", "#7A47D6"], r: { s: 60, d: 500, b: 2 } }  /* des boosters plutôt que des cartes : les Constellations restent les plus rares, obtenables seulement en booster */
     ];
-    var CAP = 12, WIN = 25, LOSE = 12, DRAW = 5;
+    /* plus on monte, moins une victoire rapporte et plus une défaite coûte */
+    var CAP = 12, WIN = [25, 22, 20, 18, 16, 14], LOSE = [8, 12, 15, 18, 20, 22], DRAW = 5;
     var EV_NAME = { soleil: "Semaine du Soleil", lune: "Semaine de la Lune", comete: "Semaine de la Comète", nebuleuse: "Semaine de la Nébuleuse", vide: "Semaine du Vide" };
     var EV_TIERS = [[3, { s: 5 }], [6, { s: 8, d: 25 }], [10, { s: 12, d: 50 }], [15, { s: 15, d: 100 }]];
     var uid = 0;
@@ -7363,7 +7364,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var l = L(), before = l.pts, rk0 = rankIdx(before);
       if (l.dc >= CAP) return { cap: 1, pts: before, rk0: rk0, rk1: rk0, d: 0 };
       l.dc++; l.pl++;
-      var np = before + (res === "win" ? WIN : (res === "lose" ? -LOSE : DRAW));
+      var np = before + (res === "win" ? WIN[rk0] : (res === "lose" ? -LOSE[rk0] : DRAW));
       np = Math.max(RANKS[rk0].at, Math.min(9999, np));
       l.pts = np; if (res === "win") l.w++; else if (res === "lose") l.lo++;
       save();
@@ -7393,7 +7394,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       h += '<div class="lg-bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div><p class="lg-nx">' + (nx ? (nx.at - l.pts) + " points avant " + nx.n : "Rang maximum atteint") + "</p>";
       h += '<button type="button" class="cta lg-play' + (lock || capped ? " off" : "") + '" data-lg="play"' + (lock || capped ? " disabled" : "") + ">Combattre</button>";
       h += '<p class="lg-s">' + (lock ? "Gagne un combat solo pour débloquer la ligue." : (capped ? "Limite du jour atteinte. Reviens demain." : "Matchs classés du jour : " + l.dc + " / " + CAP)) + "</p>";
-      h += '<p class="lg-s">Victoire +' + WIN + " · défaite −" + LOSE + ". Tu ne perds jamais de rang pendant la saison.</p>";
+      h += '<p class="lg-s">Rang ' + R.n + " : victoire +" + WIN[rk] + " · défaite −" + LOSE[rk] + ". Plus tu montes, plus c'est dur. Tu ne perds jamais de rang pendant la saison.</p>";
       h += '<h3 class="fv-h lg-h">Récompenses de fin de saison</h3><ul class="lg-rk">';
       for (var i = RANKS.length - 1; i >= 0; i--) h += '<li class="' + (i === rk ? "on" : (i < rk ? "past" : "")) + '">' + emblem(i, 46) + '<span class="lg-rt"><b>' + RANKS[i].n + "</b><small>" + RANKS[i].at + " points</small></span><span class=\"lg-rw\">" + rwTxt(RANKS[i].r) + "</span></li>";
       return h + '</ul><p class="lg-s">En fin de saison, tu redescends d\'un rang et tu reçois la récompense du rang atteint.</p>';
