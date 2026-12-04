@@ -2030,6 +2030,7 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
 .pv-inv.mm .mm-ring i { position: absolute; inset: 0; border-radius: 50%; border: 4px solid rgba(242, 194, 101, .2); border-top-color: #F2C265; animation: mmspin 1s linear infinite; }
 .pv-inv.mm .mm-ring b { font: 800 30px/1 var(--font-display); color: #FFE7A3; font-variant-numeric: tabular-nums; }
 @keyframes mmspin { to { transform: rotate(360deg); } }
+.acc-delw { display: grid; gap: 8px; margin-top: 4px; }
 
 
 /* ---------- Écran de lancement : logo Constella TCG ---------- */
@@ -4054,7 +4055,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
         "auth/too-many-requests": "Trop d'essais. Réessaie dans quelques minutes.",
         "auth/network-request-failed": "Pas de connexion internet.",
         "auth/popup-closed-by-user": "Connexion annulée.",
-        "auth/requires-recent-login": "Pour ta sécurité, déconnecte-toi, reconnecte-toi avec Google puis recommence.",
+        "auth/requires-recent-login": "Pour ta sécurité, déconnecte-toi, reconnecte-toi puis recommence.", "auth/missing-password": "Entre ton mot de passe pour confirmer.",
         "auth/provider-already-linked": "Ce compte a déjà un mot de passe.",
         "auth/credential-already-in-use": "Cette adresse est déjà utilisée par un autre compte.",
         "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).",
@@ -4093,14 +4094,27 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     function hasPassword() { return !!(user && (user.providerData || []).some(function (p) { return p && p.providerId === "password"; })); }
     function signOut() { return fb().then(function (f) { return f.auth().signOut(); }); }
-    /* suppression du compte : toutes les fiches du joueur, puis le compte lui-même */
-    function deleteAccount() {
+    /* suppression du compte (exigée par Google Play) :
+       1. on revérifie l'identité (mot de passe ou Google) pour que la suppression du compte ne soit pas refusée à mi-chemin ;
+       2. on efface toutes les fiches du joueur ; 3. on supprime le compte. Le joueur ne garde que les sanctions (anti-abus). */
+    function deleteAccount(pw) {
       return fb().then(function (f) {
         var u = f.auth().currentUser; if (!u) throw { code: "none" };
         var db = f.firestore(), id = u.uid;
-        var nk = String((typeof S !== "undefined" && S.m && S.m.pf && S.m.pf.name) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 32);
-        var refs = (nk ? ["names/" + nk] : []).concat(["data/users/" + id + "/save", "invites/" + id, "claims/" + id, "lb/" + id, "pl/" + id, "to/" + id, "ta/" + id, "px/" + id]);
-        return Promise.all(refs.map(function (p) { return db.doc(p).delete().catch(function () {}); })).then(function () { return u.delete(); });
+        var pwd = (u.providerData || []).some(function (p) { return p && p.providerId === "password"; });
+        var re = pwd && pw ? u.reauthenticateWithCredential(f.auth.EmailAuthProvider.credential(u.email, pw))
+          : (!pwd ? u.reauthenticateWithPopup(new f.auth.GoogleAuthProvider()) : Promise.reject({ code: "auth/missing-password" }));
+        return re.then(function () {
+          var refs = ["data/users/" + id + "/save", "invites/" + id, "claims/" + id, "lb/" + id, "pl/" + id, "to/" + id, "ta/" + id, "px/" + id, "pending/" + id, "st/" + id, "restore/" + id];
+          var del = function (p) { return db.doc(p).delete().catch(function () {}); };
+          var names = db.collection("names").where("uid", "==", id).get().then(function (q) { return Promise.all(q.docs.map(function (d) { return d.ref.delete().catch(function () {}); })); }, function () {});
+          var inbox = db.collection("inbox/" + id + "/m").get().then(function (q) {
+            return Promise.all(q.docs.map(function (d) {
+              return d.ref.collection("img").get().then(function (iq) { return Promise.all(iq.docs.map(function (x) { return x.ref.delete().catch(function () {}); })); }, function () {}).then(function () { return d.ref.delete().catch(function () {}); });
+            }));
+          }, function () {});
+          return Promise.all(refs.map(del).concat([names, inbox]));
+        }).then(function () { return u.delete(); });
       });
     }
     /* au lancement hors Claude : on réveille Firebase pour savoir si le joueur est déjà connecté */
@@ -5383,7 +5397,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     return null;
   }
   function clockPaused() {
-    if (D.busy || document.querySelector(".scs")) return true;
+    if (D.busy || document.querySelector(".scs, #duel .atkb, #duel .kost")) return true;
     if (document.querySelector(".tu.on") || (S.m && S.m.tu && !S.m.tu.c)) return true; /* tutoriel : pas de chrono */
     if (!D.pvp && document.querySelector("#duel .du-conf, .sheet-bg")) return true;  /* pause en solo */
     return false;
@@ -5395,6 +5409,8 @@ var Duel = (function (LINEAGES, ENERGIES) {
     if (D.tk !== k) { D.tk = k; D.left = TURN_MS; D.warned = false; }
     if (!clockPaused()) D.left -= dt;
     var sec = Math.max(0, Math.ceil(D.left / 1000));
+    /* pas de chrono tant que les animations du tour adverse se jouent */
+    if (D.left >= TURN_MS && clockPaused()) { t.hidden = true; return; }
     t.hidden = false; t.textContent = sec + " s"; t.classList.toggle("low", sec <= 15);
     t.style.setProperty("--p", Math.max(0, D.left / TURN_MS));
     if (sec <= 15 && !D.warned) { D.warned = true; SFX.tick && SFX.tick(); }
@@ -7765,13 +7781,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
 
     /* ===== classement de la saison ===== */
     function myName() { var n = S.m && S.m.pf && typeof S.m.pf.name === "string" ? S.m.pf.name.replace(/\s+/g, " ").trim().slice(0, 16) : ""; return n || ("Joueur " + myCode().slice(0, 3)); }
+    /* heure du serveur (Firebase) : les règles de la base s'en servent pour limiter la vitesse de gain des points */
+    function srvTime() { try { var F = window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue; if (F && Backend.kind() === "firebase") return F.serverTimestamp(); } catch (e) {} return Date.now(); }
     function push() {
       if (!on || !writable) return;
       clearTimeout(pushT);
       pushT = setTimeout(function () {
         try {
           var l = League.state(); if (!l || !l.pl) return;
-          db.doc("lb/" + uid).set({ n: myName(), pts: Math.max(0, Math.min(9999, l.pts | 0)), rk: League.rankIdx(l.pts), w: l.wk, t: Date.now() }).then(function () { lbAt = 0; }, function () {});
+          db.doc("lb/" + uid).set({ n: myName(), pts: Math.max(0, Math.min(4000, l.pts | 0)), rk: League.rankIdx(l.pts), w: l.wk, pl: Math.min(84, l.pl | 0), t: Date.now(), at: srvTime() }).then(function () { lbAt = 0; }, function () {});
         } catch (e) {}
       }, 2500);
     }
@@ -7779,7 +7797,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       if (!on || lbBusy) return; lbBusy = true;
       var wk = League.state().wk;
       wait(db.collection("lb").where("w", "==", wk).limit(300).get()).then(function (q) {
-        lbRows = q.docs.slice().sort(function (a, b) { return (+(b.data() || {}).pts || 0) - (+(a.data() || {}).pts || 0); }).slice(0, 50).map(function (d) { var x = d.data() || {}; return { id: d.id, n: String(x.n || "Joueur").slice(0, 16), pts: Math.max(0, Math.min(9999, +x.pts || 0)), rk: Math.max(0, Math.min(League.RANKS.length - 1, +x.rk || 0)) }; });
+        lbRows = q.docs.slice().sort(function (a, b) { return (+(b.data() || {}).pts || 0) - (+(a.data() || {}).pts || 0); }).slice(0, 50).map(function (d) { var x = d.data() || {}; return { id: d.id, n: String(x.n || "Joueur").slice(0, 16), pts: Math.max(0, Math.min(9999, +x.pts || 0)), rk: League.rankIdx(Math.max(0, Math.min(9999, +x.pts || 0))) }; });
         lbAt = Date.now(); lbBusy = false; cb();
       }, function () { lbBusy = false; lbRows = lbRows || []; cb(); });
     }
@@ -8395,9 +8413,20 @@ var Duel = (function (LINEAGES, ENERGIES) {
             b.disabled = true;
             (on ? upload(true).catch(function () {}) : Promise.resolve()).then(function () { return Backend.signOut(); }).then(function () { closeSheet(); toast("Déconnectée. La partie reste sur ce téléphone."); }, function (x) { b.disabled = false; err.textContent = Backend.msg(x); });
           } else if (b.dataset.a === "del") {
-            if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Appuie encore : tout sera effacé définitivement"; return; }
-            b.disabled = true;
-            Backend.deleteAccount().then(function () { closeSheet(); toast("Compte supprimé."); }, function (x) { b.disabled = false; err.textContent = Backend.msg(x); });
+            if (!b.classList.contains("sure")) {
+              b.classList.add("sure"); b.textContent = "Confirmer : tout sera effacé définitivement";
+              var w = document.createElement("div"); w.className = "acc-delw";
+              w.innerHTML = '<p class="acc-note">Ta collection, tes decks, ta progression, tes amis et ton classement seront supprimés pour toujours, sur tous tes appareils.</p>' + (Backend.hasPassword() ? '<input class="acc-in" id="accDelPw" type="password" autocomplete="current-password" placeholder="Ton mot de passe pour confirmer">' : '<p class="acc-note">Google va te demander de confirmer ton compte.</p>');
+              b.parentNode.insertBefore(w, b); return;
+            }
+            var pi = root.querySelector("#accDelPw"); if (pi && !pi.value) { err.textContent = "Entre ton mot de passe pour confirmer."; pi.focus(); return; }
+            b.disabled = true; b.textContent = "Suppression…"; on = false;
+            Backend.deleteAccount(pi ? pi.value : "").then(function () {
+              /* plus rien sur ce téléphone non plus : on repart d'une partie neuve */
+              try { Object.keys(localStorage).forEach(function (k) { if (/constella/i.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+              window.__noSave = true; closeSheet(); toast("Compte supprimé. Toutes tes données ont été effacées.");
+              setTimeout(function () { location.reload(); }, 1800);
+            }, function (x) { on = !!Backend.current(); b.disabled = false; b.textContent = "Confirmer : tout sera effacé définitivement"; err.textContent = Backend.msg(x); });
           }
         });
       });
@@ -9233,7 +9262,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     });
     document.addEventListener("pointerdown", function () { if (!armed) push(); }, true);
   })();
-  window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { Duel: Duel, L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
+  window.__faceHTML = faceHTML; window.__hdify = hdify; window.__game = { B: typeof Backend !== "undefined" ? Backend : null, Duel: Duel, L: League, M: Missions, C: Cloud, P: Pvp, cardHTML: cardHTML, LINEAGES: LINEAGES, ICONS: ICONS, S: function () { return S; }, drawPack: drawPack, ODDS: ODDS, levelInfo: levelInfo };
 })();
 </script>
 
