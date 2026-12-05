@@ -615,13 +615,14 @@ img { -webkit-user-drag: none; user-drag: none; }
 @keyframes zdline { to { stroke-dashoffset: 0; } }
 @keyframes zdtw { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .zd-cn { position: absolute; z-index: 5; width: 3.2cqw; height: 3.2cqw; background: #FFE2A0; rotate: 45deg; box-shadow: 0 0 2cqw rgba(255, 214, 120, .9); pointer-events: none; }
-.zd-cn.a { left: 1.4cqw; top: 1.4cqw; } .zd-cn.b { right: 1.4cqw; top: 1.4cqw; } .zd-cn.c { left: 1.4cqw; bottom: 1.4cqw; } .zd-cn.d { right: 1.4cqw; bottom: 1.4cqw; }
+.zd-cn.k1 { left: 1.4cqw; top: 1.4cqw; } .zd-cn.k2 { right: 1.4cqw; top: 1.4cqw; } .zd-cn.k3 { left: 1.4cqw; bottom: 1.4cqw; } .zd-cn.k4 { right: 1.4cqw; bottom: 1.4cqw; }
 .rc[data-t="7"] .nm h2 { background: linear-gradient(90deg, #FFF3C8, #FFD27A 45%, #FFFFFF); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 .3cqw .8cqw rgba(0, 0, 0, .8)); }
 .rc[data-t="7"] .stage-l { color: #FFE2A0; opacity: 1; letter-spacing: .14em; }
 .rc[data-t="7"] .gem { background: #FFE2A0; box-shadow: 0 0 1.6cqw #FFD27A; }
 .rc[data-t="7"] .hp { box-shadow: inset 0 0 0 .5cqw #FFE2A0, 0 0 2cqw rgba(255, 214, 120, .5); background: rgba(10, 6, 34, .78); }
 .rc[data-t="7"]:not(.noart) .fa-top { background: linear-gradient(rgba(6, 4, 24, .88), rgba(6, 4, 24, 0)); }
-.rc[data-t="7"]::before { background: linear-gradient(115deg, transparent 20%, rgba(255, 228, 160, .6) 36%, rgba(255, 255, 255, .75) 50%, rgba(255, 190, 120, .55) 64%, transparent 80%); background-size: 260% 260%; }
+/* reflet doré : il restait figé en bande dans le coin haut gauche des Constellations, retiré */
+.rc[data-t="7"]::before { display: none; }
 .rc:not([data-t="6"]):not([data-t="7"])::before, .rc:not([data-t="6"]):not([data-t="7"])::after { display: none; }
 .rar.t7 { font-size: 24px; background: linear-gradient(90deg, #FFF3C8, #FFD27A, #FFFFFF, #FFD27A, #FFF3C8); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 3s linear 2; filter: drop-shadow(0 0 12px rgba(255, 206, 110, .85)); }
 .op-dots i.done.t7 { background: conic-gradient(#FFF3C8, #D9A441, #FFF8E0, #C98A2B, #FFF3C8); }
@@ -2525,12 +2526,12 @@ button.ib-it { display: block; width: 100%; font: inherit; color: inherit; curso
   function zglyph(sign) { return (ZGLYPH[sign] || "") + "\uFE0E"; }
   function zodHTML(li) {
     var L = LINEAGES[li], Z = L.zod, E = ENERGIES[L.k], st = L.st[0], img = imgOf(L, 0), name = L.forms[0];
-    var hd = '<div class="nm"><span class="stage-l">' + zglyph(Z.sign) + " Signe du " + Z.sign + " · " + Z.no + "</span><h2>" + name + '</h2></div><div class="hp"><b>' + st.hp + "</b><small>Vie</small></div>";
+    var hd = '<div class="nm"><span class="stage-l">Signe du ' + Z.sign + " · " + Z.no + "</span><h2>" + name + '</h2></div><div class="hp"><b>' + st.hp + "</b><small>Vie</small></div>";
     var ft = '<div class="ft"><span class="wk">Faiblesse ' + ico(E.weak, ENERGIES[E.weak].n) + '+' + Duel.R.WEAK + '</span><span class="no"><i class="gem"></i>Constellation ' + String(Z.n).padStart(2, "0") + "/12</span></div>";
     return '<article class="rc fa zod" data-t="7" data-e="' + L.k + '" aria-label="' + name + ", signe du " + Z.sign + ", énergie " + E.n + ', rareté constellation"><div class="rc-in">' +
       '<div class="zd-sky"></div><div class="fx-stars"></div><div class="zd-art"><img src="' + img + '" alt="" onerror="var a=this.closest(\'.rc\');if(a)a.classList.add(\'noart\');this.remove()"></div>' +
       '<div class="zd-void"><span class="zd-wm">' + zglyph(Z.sign) + '</span></div>' + constSvg(Z) + '<div class="fx-drift"></div>' +
-      '<i class="zd-cn a"></i><i class="zd-cn b"></i><i class="zd-cn c"></i><i class="zd-cn d"></i>' +
+      '<i class="zd-cn k1"></i><i class="zd-cn k2"></i><i class="zd-cn k3"></i><i class="zd-cn k4"></i>' +
       '<div class="fa-top">' + hd + '</div><div class="fa-bottom">' + attacks(L, 0) + ft + "</div></div></article>";
   }
   function cardHTML(li, t) {
