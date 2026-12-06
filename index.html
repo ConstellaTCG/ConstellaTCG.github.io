@@ -1734,6 +1734,10 @@ html[data-frame="fr-vide2"] .m-av, .frp[data-pf="fr-vide2"] { --ring: url("cos/f
 .cgu-ck b { color: #F6E2A8; }
 .cgu-box .cta { width: 100%; }
 .cgu-box .cta:disabled { opacity: .45; filter: grayscale(.5); }
+/* message de bienvenue : bouton cadeau */
+.ib-full .ib-gift { display: block; width: 100%; margin-top: 16px; }
+.ib-full .ib-gift.done { text-align: center; font: 700 14px/1.3 var(--font-display); color: #7FD9A8; }
+.ib-it.k-bvn .ib-k { background: rgba(242, 194, 101, .2); color: #FFE2A0; }
 
 /* ----- tutoriel guidé ----- */
 .tu { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity .22s; }
@@ -4148,6 +4152,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
     var dev = DEV_TOOLS;
     var h = row("swSound", "Sons", "Bruitages doux : cartes, orbes, combats, fanfares.", S.sound !== false) +
       row("swMusic", "Musique", "Accueil et combat.", S.music !== false) +
+      (typeof Notif !== "undefined" && Notif.available() ? row("swNotif", "Notifications", "Boosters gratuits prêts, missions, fin de Ligue. Une par jour au plus.", !S.m.noff) : "") +
       (dev ? row("swDisc", "Mode découverte (test)", "Raretés plus fréquentes.", S.disc) +
       row("swUnl", "Étoiles illimitées (test)", "Aucune étoile dépensée.", S.unl) +
       '<div class="dev-g">' + DEV_BTNS.map(function (b) { return '<button type="button" class="dev-b" data-dev="' + b[0] + '">' + b[1] + "</button>"; }).join("") + "</div>" : "") +
@@ -4161,6 +4166,12 @@ var Duel = (function (LINEAGES, ENERGIES) {
       }
       bindSw("swSound", "sound", function () { if (S.sound) SFX.tap(); });
       bindSw("swMusic", "music", function () { Music.refresh(); });
+      var nb = root.querySelector("#swNotif");
+      if (nb) nb.addEventListener("click", function () {
+        S.m.noff = !S.m.noff; nb.setAttribute("aria-checked", String(!S.m.noff)); save();
+        if (!S.m.noff) Notif.ask(true).then(function (ok) { if (!ok) toast("Autorise les notifications de Constella TCG dans les réglages du téléphone."); });
+        else Notif.schedule();
+      });
       bindSw("swDisc", "disc");
       bindSw("swUnl", "unl", renderCharges);
       Array.prototype.forEach.call(root.querySelectorAll("[data-dev]"), function (bt) { bt.addEventListener("click", function () { devAct(bt.dataset.dev); }); });
@@ -7611,6 +7622,71 @@ var Duel = (function (LINEAGES, ENERGIES) {
     }
     return { emblem: emblem, cheat: cheat, html: html, homeHTML: homeHTML, result: result, endHTML: endHTML, fightEnd: fightEnd, badge: badge, boot: boot, sanitize: norm, checkSeason: checkSeason, RANKS: RANKS, enc: enc, dec: dec, state: L, rankIdx: rankIdx, locked: locked, tag: function () { return locked() ? "1 victoire" : RANKS[rankIdx(L().pts)].n; } };
   })();
+  /* ---------- Notifications du téléphone (appli Android seulement) ----------
+     Programmées par le téléphone lui-même, sans serveur : à chaque fois que le joueur quitte le jeu, on annule
+     et on reprogramme. Elles ne sonnent donc que si le joueur n'est pas revenu entre-temps.
+       1. boosters gratuits rechargés   2. missions du jour (lendemain 18 h 30)
+       3. fin de saison de Ligue (dimanche 18 h, s'il a joué en Ligue cette semaine)   4. retour après 3 jours d'absence
+     Jamais entre 21 h et 9 h. Réglage on/off dans les Réglages. */
+  var Notif = (function () {
+    var IDS = [101, 102, 103, 104];
+    function plug() {
+      var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+      try { return (C.Plugins && C.Plugins.LocalNotifications) || (C.registerPlugin ? C.registerPlugin("LocalNotifications") : null); } catch (e) { return null; }
+    }
+    function on() { return !S.m.noff; }
+    /* heure correcte : entre 9 h et 21 h, sinon repoussée à 10 h */
+    function quiet(t) {
+      var d = new Date(t), h = d.getHours();
+      if (h >= 21) { d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); }
+      else if (h < 9) d.setHours(10, 0, 0, 0);
+      return d.getTime();
+    }
+    function at(dayOffset, h, m) { var d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d.getTime(); }
+    function plan() {
+      var now = Date.now(), L = [];
+      if (S.free < FREE_MAX && S.freeAt && S.freeAt > now + 60000)
+        L.push({ id: 101, at: quiet(S.freeAt), title: "Tes boosters gratuits sont prêts ✨", body: FREE_MAX + " boosters t'attendent. Viens découvrir quelles créatures les étoiles t'envoient !" });
+      L.push({ id: 102, at: at(1, 18, 30), title: "Tes missions du jour t'attendent", body: "Termine-les pour gagner des étoiles et de la poussière d'étoiles." });
+      try {
+        var lg = League.state && League.state();
+        var sun = new Date(); sun.setDate(sun.getDate() + ((7 - sun.getDay()) % 7)); sun.setHours(18, 0, 0, 0);
+        if (lg && (lg.pl | 0) > 0 && sun.getTime() > now + 3600000)
+          L.push({ id: 103, at: sun.getTime(), title: "La saison de Ligue se termine ce soir", body: "Derniers combats pour grimper d'un rang avant minuit !" });
+      } catch (e) {}
+      L.push({ id: 104, at: quiet(at(3, 19, 0)), title: "Les étoiles te réclament…", body: "De nouvelles créatures attendent dans tes boosters gratuits. Reviens les chercher !" });
+      /* au plus une notification par jour : on garde la première de chaque journée */
+      L.sort(function (a, b) { return a.at - b.at; });
+      var seen = {}; return L.filter(function (n) { var k = new Date(n.at).toDateString(); if (seen[k]) return false; seen[k] = 1; return true; });
+    }
+    function schedule() {
+      var P = plug(); if (!P) return;
+      var cancel = P.cancel({ notifications: IDS.map(function (id) { return { id: id }; }) }).catch(function () {});
+      if (!on()) return;
+      cancel.then(function () {
+        return P.checkPermissions().then(function (r) {
+          if (!r || r.display !== "granted") return;
+          return P.schedule({ notifications: plan().map(function (n) { return { id: n.id, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: false }, smallIcon: "ic_stat_star", iconColor: "#F2C265" }; }) });
+        });
+      }).catch(function () {});
+    }
+    /* la demande d'autorisation arrive une seule fois, après le tutoriel, au bon moment */
+    function ask(force) {
+      var P = plug(); if (!P) return Promise.resolve(false);
+      if (!force && (S.m.nq || !(S.m.tu && S.m.tu.end))) return Promise.resolve(false);
+      S.m.nq = 1; save();
+      return P.requestPermissions().then(function (r) { var ok = r && r.display === "granted"; if (ok) schedule(); return ok; }, function () { return false; });
+    }
+    document.addEventListener("visibilitychange", function () { if (document.hidden) schedule(); });
+    window.addEventListener("pagehide", schedule);
+    /* à l'ouverture : on retire les notifications en attente (le joueur est là) puis on demande l'autorisation si besoin */
+    setTimeout(function () {
+      var P = plug(); if (!P) return;
+      P.cancel({ notifications: IDS.map(function (id) { return { id: id }; }) }).catch(function () {});
+      setTimeout(function () { ask(false); }, 4000);
+    }, 1500);
+    return { available: function () { return !!plug(); }, schedule: schedule, ask: ask, plan: plan };
+  })();
   /* ---------- En ligne : sauvegarde dans le cloud, codes d'invitation, classement de la Ligue ----------
      Tout passe par la base de l'artefact (capacités db + user). Sans elle (lien public, hors ligne), le jeu fonctionne comme avant et rien n'est affiché.
      Pour la vraie sortie, ce fichier est la seule couche à remplacer par un serveur : db.get / db.set / db.query deviennent des appels réseau,
@@ -8883,7 +8959,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
     /* lu / non lu : chaque message garde sa pastille « Nouveau » jusqu'à ce qu'on l'ouvre */
     function isRead(x) { return (S.m.ibr || []).indexOf(x.id) !== -1; }
     function markRead(x) { var r = S.m.ibr || (S.m.ibr = []); if (r.indexOf(x.id) === -1) { r.push(x.id); if (r.length > 150) r.splice(0, r.length - 150); save(); } }
-    function unread() { return news.concat(mine).filter(function (x) { return !isRead(x); }).length; }
+    /* message de bienvenue : dans le jeu lui-même, visible par tous (même sans compte), avec un cadeau */
+    var GIFT = 50;
+    function welcome() {
+      if (!S.m.wt) { S.m.wt = Date.now(); save(); }
+      return { id: "bienvenue", kind: "bvn", t: S.m.wt, ni: 0, gift: 1, title: "Bienvenue dans Constella TCG !",
+        body: "Merci d'avoir téléchargé Constella TCG ✨\n\nLes étoiles t'ont confié une mission : devenir Gardienne ou Gardien des constellations. Ouvre tes boosters, découvre des créatures nées du ciel, construis ton deck et grimpe dans la Ligue jusqu'au rang Constellation.\n\nPour bien commencer, voici un petit cadeau : " + GIFT + " étoiles, de quoi ouvrir " + (GIFT / COST) + " boosters.\n\nUne idée, un bug ? Écris-nous à constellatcg.contact@gmail.com\n\nBonne chasse aux étoiles !\nL'équipe Constella TCG" };
+    }
+    function allMsgs() { return news.concat(mine).concat([welcome()]); }
+    function unread() { return allMsgs().filter(function (x) { return !isRead(x); }).length; }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function when(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
     function rd(d) { var x = d.data() || {}; return { id: d.id, title: String(x.title || "").slice(0, 80), body: String(x.body || "").slice(0, 1500), kind: String(x.kind || "info"), t: +x.t || 0, ni: Math.max(0, Math.min(6, +x.ni || 0)), path: d.ref && d.ref.path }; }
@@ -8896,21 +8980,22 @@ var Duel = (function (LINEAGES, ENERGIES) {
       ]).then(function () { busy = false; loaded = true; refresh(); });
     }
     function homeHTML() {
-      if (!Cloud.db() || !loaded) return "";
+      if (Cloud.db() && !loaded) return "";
       var n = unread();
       return '<button type="button" class="mt-t mt-wide ib-tile' + (n ? " rdy" : "") + '" data-ib><span class="mt-ic ib-ic" aria-hidden="true"></span><span class="mt-m"><b>Boîte de réception</b><small>' +
         (n ? n + " nouveau" + (n > 1 ? "x" : "") + " message" + (n > 1 ? "s" : "") : "Actualités, événements et messages") + "</small></span>" + (n ? '<i class="dot">' + n + "</i>" : "") + "</button>";
     }
-    var KIND = { maj: "Mise à jour", event: "Événement", info: "Info", warn: "Message privé", msg: "Message privé" };
+    var KIND = { bvn: "Bienvenue", maj: "Mise à jour", event: "Événement", info: "Info", warn: "Message privé", msg: "Message privé" };
     /* à l'ouverture : on recharge toujours, pour voir les annonces publiées depuis le lancement du jeu */
     function sheet() {
       openSheet("Boîte de réception", '<div class="cl-sh ib-sh"><p class="cl-n">Chargement…</p></div>');
       busy = false;
+      if (!Cloud.db()) { draw(); return; }
       load().then(draw, draw);
     }
     function draw() {
       if (!sheetEl || !sheetEl.querySelector(".ib-sh")) return;
-      var all = news.concat(mine).sort(function (a, b) { return b.t - a.t; });
+      var all = allMsgs().sort(function (a, b) { return b.t - a.t; });
       var h = '<div class="cl-sh ib-sh">' + (all.length ? all.map(function (x) {
         var nw = !isRead(x), pv = x.body.replace(/\s+/g, " ");
         return '<button type="button" class="ib-it k-' + esc(x.kind) + (nw ? " new" : "") + '" data-ibo="' + esc(x.id) + '"><header><span class="ib-k">' + (KIND[x.kind] || "Info") + "</span>" + (nw ? '<span class="ib-new">Nouveau</span>' : "") + "<time>" + when(x.t) + "</time></header>" +
@@ -8923,7 +9008,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
       var old = document.getElementById("ibFull"); if (old) old.remove();
       var f = document.createElement("div"); f.id = "ibFull"; f.className = "ib-full k-" + x.kind; f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true");
       var d = ""; try { d = new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
-      f.innerHTML = '<div class="ib-fbox"><button type="button" class="ib-back" data-ibx>‹ Retour</button><span class="ib-k">' + (KIND[x.kind] || "Info") + '</span><h2>' + esc(x.title) + '</h2><time>' + esc(d) + '</time><div class="ib-txt">' + esc(x.body).replace(/\n/g, "<br>") + "</div>" + (x.ni ? '<div class="ib-imgs"><p class="cl-n">Chargement des photos…</p></div>' : "") + "</div>";
+      f.innerHTML = '<div class="ib-fbox"><button type="button" class="ib-back" data-ibx>‹ Retour</button><span class="ib-k">' + (KIND[x.kind] || "Info") + '</span><h2>' + esc(x.title) + '</h2><time>' + esc(d) + '</time><div class="ib-txt">' + esc(x.body).replace(/\n/g, "<br>") + "</div>" + (x.gift ? (S.m.wg ? '<p class="ib-gift done">Cadeau récupéré ✓</p>' : '<button type="button" class="cta ib-gift" data-gift>Récupérer mon cadeau</button>') : "") + (x.ni ? '<div class="ib-imgs"><p class="cl-n">Chargement des photos…</p></div>' : "") + "</div>";
       document.body.appendChild(f);
       if (x.ni && x.path) db().collection(x.path + "/img").get().then(function (q) {
         var box = f.querySelector(".ib-imgs"); if (!box) return;
@@ -8933,13 +9018,15 @@ var Duel = (function (LINEAGES, ENERGIES) {
       f.addEventListener("click", function (e) {
         var im = e.target.closest(".ib-imgs img");
         if (im) { var z = document.createElement("div"); z.className = "ib-zoom"; z.innerHTML = '<img alt="" src="' + im.src + '">'; z.addEventListener("click", function () { z.remove(); }); document.body.appendChild(z); return; }
+        var g = e.target.closest("[data-gift]");
+        if (g) { if (S.m.wg) return; S.m.wg = 1; S.charges += GIFT; save(); try { renderCharges(); } catch (er) {} SFX.levelUp && SFX.levelUp(); toast("+" + GIFT + " étoiles !"); g.outerHTML = '<p class="ib-gift done">Cadeau récupéré ✓</p>'; return; }
         if (e.target.closest("[data-ibx]") || e.target === f) { SFX.tap(); f.remove(); draw(); }
       });
     }
     function refresh() { try { Missions.paint(); if (typeof view !== "undefined" && view === "menu") Missions.renderHome(); } catch (e) {} }
     document.addEventListener("click", function (e) {
       var o = e.target.closest && e.target.closest("[data-ibo]"); if (!o) return;
-      var x = news.concat(mine).filter(function (m) { return m.id === o.dataset.ibo; })[0]; if (!x) return;
+      var x = allMsgs().filter(function (m) { return m.id === o.dataset.ibo; })[0]; if (!x) return;
       SFX.touch(); full(x);
     });
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ib]"); if (!b) return; SFX.touch(); sheet(); });

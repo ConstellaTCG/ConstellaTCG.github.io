@@ -2,6 +2,16 @@
   "appId": "com.noxella.constellatcg",
   "appName": "Constella TCG",
   "webDir": "www",
-  "android": { "allowMixedContent": false },
-  "server": { "androidScheme": "https" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_star",
+      "iconColor": "#F2C265"
+    }
+  }
 }

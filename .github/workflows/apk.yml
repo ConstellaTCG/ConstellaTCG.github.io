@@ -57,6 +57,8 @@ jobs:
         run: |
           KS="$GITHUB_WORKSPACE/.apk/debug.keystore"
           # même signature pour toutes les versions (sinon Android refuse la mise à jour) + numéro de version croissant
+          # petite étoile blanche pour la barre de notifications
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p build/android/app/src/main/res/drawable-$d; cp .apk/notif/ic_stat_star-$d.png build/android/app/src/main/res/drawable-$d/ic_stat_star.png; done
           # jeu bloqué en portrait : l'écran ne tourne pas quand on tourne le téléphone
           sed -i 's/<activity\b/<activity android:screenOrientation="portrait"/' build/android/app/src/main/AndroidManifest.xml
           grep -q 'screenOrientation="portrait"' build/android/app/src/main/AndroidManifest.xml
