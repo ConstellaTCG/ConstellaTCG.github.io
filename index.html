@@ -4134,7 +4134,7 @@ var Duel = (function (LINEAGES, ENERGIES) {
   }
   checkOwner();
   Backend.onChange(function () { DEV_TOOLS = false; checkOwner(); });
-  var DEV_BTNS = [["stel", "+100 Stellaires"], ["dust", "+500 poussières"], ["star", "+100 étoiles"], ["cards", "Toutes les cartes"], ["gard", "Tous les Gardiens"], ["cal", "Jour suivant (calendrier)"], ["lg", "Ligue +200 pts"], ["lgend", "Fin de saison"], ["ev", "Événement +5 victoires"], ["win", "1 victoire (débloque la ligue)"], ["cel", "Prochain booster céleste"]];
+  var DEV_BTNS = [["notif", "Tester les notifications"], ["stel", "+100 Stellaires"], ["dust", "+500 poussières"], ["star", "+100 étoiles"], ["cards", "Toutes les cartes"], ["gard", "Tous les Gardiens"], ["cal", "Jour suivant (calendrier)"], ["lg", "Ligue +200 pts"], ["lgend", "Fin de saison"], ["ev", "Événement +5 victoires"], ["win", "1 victoire (débloque la ligue)"], ["cel", "Prochain booster céleste"]];
   function devAct(k) {
     if (k === "stel") { S.stel += 100; toast("+100 Stellaires"); }
     else if (k === "dust") { S.dust += 500; toast("+500 poussières"); }
@@ -4143,6 +4143,11 @@ var Duel = (function (LINEAGES, ENERGIES) {
     else if (k === "gard") { Duel.GARDIENS.forEach(function (g, i) { if (g.img && !S.inv[2001 + i]) S.inv[2001 + i] = 1; }); toast("Tous les Gardiens ajoutés"); }
     else if (k === "cal") { S.m.cal.last = ""; S.m.cal.ts = 0; S.m.lastLogin = ""; S.m.d.day = ""; S.m.w.wk = ""; save(); Missions.touch(); toast("Jour suivant : calendrier et quêtes remis à neuf"); }
     else if (k === "win") { S.stats.w++; toast("1 victoire ajoutée"); }
+    else if (k === "notif") {
+      if (!Notif.available()) { toast("Seulement dans l'appli Android"); return; }
+      Notif.test().then(function (ok) { toast(ok ? "4 notifications dans 10, 20, 30 et 40 s : quitte le jeu !" : "Autorise les notifications dans les réglages du téléphone"); });
+      return;
+    }
     else if (k === "cel") { window.__celNext = 1; toast("Le prochain booster sera céleste"); }
     else { League.cheat(k); toast(k === "lg" ? "+200 points de ligue" : (k === "ev" ? "+5 victoires d'événement" : "Fin de saison simulée")); }
     save(); renderAll();
@@ -7685,7 +7690,20 @@ var Duel = (function (LINEAGES, ENERGIES) {
       P.cancel({ notifications: IDS.map(function (id) { return { id: id }; }) }).catch(function () {});
       setTimeout(function () { ask(false); }, 4000);
     }, 1500);
-    return { available: function () { return !!plug(); }, schedule: schedule, ask: ask, plan: plan };
+    /* test (Stella) : les 4 notifications, 10 s d'écart, sans les règles d'horaire */
+    function test() {
+      var P = plug(); if (!P) return Promise.resolve(false);
+      return P.requestPermissions().then(function (r) {
+        if (!r || r.display !== "granted") return false;
+        var T = [["Tes boosters gratuits sont prêts ✨", FREE_MAX + " boosters t'attendent. Viens découvrir quelles créatures les étoiles t'envoient !"],
+          ["Tes missions du jour t'attendent", "Termine-les pour gagner des étoiles et de la poussière d'étoiles."],
+          ["La saison de Ligue se termine ce soir", "Derniers combats pour grimper d'un rang avant minuit !"],
+          ["Les étoiles te réclament…", "De nouvelles créatures attendent dans tes boosters gratuits. Reviens les chercher !"]];
+        var now = Date.now();
+        return P.schedule({ notifications: T.map(function (x, i) { return { id: 201 + i, title: x[0], body: x[1], schedule: { at: new Date(now + 10000 * (i + 1)), allowWhileIdle: true }, smallIcon: "ic_stat_star", iconColor: "#F2C265" }; }) }).then(function () { return true; });
+      }, function () { return false; });
+    }
+    return { available: function () { return !!plug(); }, schedule: schedule, ask: ask, plan: plan, test: test };
   })();
   /* ---------- En ligne : sauvegarde dans le cloud, codes d'invitation, classement de la Ligue ----------
      Tout passe par la base de l'artefact (capacités db + user). Sans elle (lien public, hors ligne), le jeu fonctionne comme avant et rien n'est affiché.
